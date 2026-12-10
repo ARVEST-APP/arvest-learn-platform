@@ -13,9 +13,11 @@
 // description and thumbnail (PATCH), then the record's description in the IIIF manifest
 // (PATCH /manifest/updateJson).
 
+import { t } from "./i18n.js";
+
 const TARGETS = {
     live: { label: "arvest.app", api: "https://api.arvest.app", resources: "https://resource.arvest.app", app: "https://workspace.arvest.app/playground" },
-    local: { label: "local Arvest", api: "http://localhost:3100", resources: "http://localhost:9100", app: "http://localhost:3000" },
+    local: { label: t("local Arvest"), api: "http://localhost:3100", resources: "http://localhost:9100", app: "http://localhost:3000" },
 };
 
 const MAX_FIELD = 255;            // Arvest's title and description columns: longer fails the PATCH
@@ -80,26 +82,26 @@ export class Arvest {
     }
 
     async _fetch(path, options = {}, { auth = true } = {}) {
-        if (auth && !this.token) throw new ArvestError("expired", "You are not connected to Arvest.");
+        if (auth && !this.token) throw new ArvestError("expired", t("You are not connected to Arvest."));
         const headers = { ...(options.headers ?? {}) };
         if (auth) headers.Authorization = `Bearer ${this.token}`;
         let response;
         try {
             response = await fetch(path.startsWith("http") ? path : this.target.api + path, { ...options, headers });
         } catch (e) {
-            throw new ArvestError("network", `${this.target.label} could not be reached. Check your connection, then try again.`);
+            throw new ArvestError("network", t("{x} could not be reached. Check your connection, then try again.", { x: this.target.label }));
         }
         if (auth && response.status === 401) {
             // Never send a refused token again: Arvest bans an address after too many.
             this._forget();
-            throw new ArvestError("expired", "Arvest no longer accepts this session. Connect again.");
+            throw new ArvestError("expired", t("Arvest no longer accepts this session. Connect again."));
         }
         return response;
     }
 
     async _json(path, options = {}, what = "Arvest") {
         const response = await this._fetch(path, options);
-        if (!response.ok) throw new ArvestError("http", `${what} answered ${response.status}.`);
+        if (!response.ok) throw new ArvestError("http", t("{x} answered {n}.", { x: what, n: response.status }));
         return response.json();
     }
 
@@ -124,11 +126,11 @@ export class Arvest {
             body: JSON.stringify({ mail: email, password }),
         }, { auth: false });
         if (response.status === 401 || response.status === 403 || response.status === 404) {
-            throw new ArvestError("refused", "Arvest did not accept this email and password.");
+            throw new ArvestError("refused", t("Arvest did not accept this email and password."));
         }
-        if (!response.ok) throw new ArvestError("http", `Arvest could not log you in (${response.status}). Try again later.`);
+        if (!response.ok) throw new ArvestError("http", t("Arvest could not log you in ({n}). Try again later.", { n: response.status }));
         const data = await response.json().catch(() => null);
-        if (!data?.access_token) throw new ArvestError("http", "Arvest answered without a session.");
+        if (!data?.access_token) throw new ArvestError("http", t("Arvest answered without a session."));
         this.token = data.access_token;
         this.storage?.setItem(this.key, this.token);
         try {
@@ -146,7 +148,7 @@ export class Arvest {
     }
 
     async _manifests() {
-        return this._json("/link-manifest-group/manifests", {}, "Arvest's list of documents");
+        return this._json("/link-manifest-group/manifests", {}, t("Arvest's list of documents"));
     }
 
     /**
@@ -168,10 +170,10 @@ export class Arvest {
     async _add_document(doc, on_step) {
         const title = clip(doc.title, 200);
         const images = doc.images.slice(0, MAX_IMAGES);
-        on_step("Reading your documents…");
+        on_step(t("Reading your documents…"));
         const before = new Set((await this._manifests()).map((m) => m.id));
 
-        on_step(doc.video ? "Sending the video's address…" : images.length > 1 ? `Sending ${images.length} images…` : "Sending the image…");
+        on_step(doc.video ? t("Sending the video's address…") : images.length > 1 ? t("Sending {n} images…", { n: images.length }) : t("Sending the image…"));
         // A video (YouTube, PeerTube): Arvest's server reads its size and length from the site.
         const media = doc.video
             ? [{ title, type: "Video", value: doc.video, thumbnailUrl: doc.thumbnail ?? "" }]
@@ -187,17 +189,17 @@ export class Arvest {
             }),
         });
         if (response.status !== 201 && !response.ok) {
-            throw new ArvestError("http", `Arvest could not make the document (${response.status}).`);
+            throw new ArvestError("http", t("Arvest could not make the document ({n}).", { n: response.status }));
         }
 
-        on_step("Finding the new document…");
+        on_step(t("Finding the new document…"));
         const mine = (m) => !m.shared && String(m.idCreator) === String(this.profile.id);
         const made = (await this._manifests())
             .filter((m) => !before.has(m.id) && mine(m))
             .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
-        if (!made) throw new ArvestError("made-unknown", "Arvest says it made the document, but it is not in your list. Look in Arvest before adding it again.");
+        if (!made) throw new ArvestError("made-unknown", t("Arvest says it made the document, but it is not in your list. Look in Arvest before adding it again."));
 
-        on_step(doc.folder ? "Writing its title, description and folder…" : "Writing its title and description…");
+        on_step(doc.folder ? t("Writing its title, description and folder…") : t("Writing its title and description…"));
         // The folder is the document's own: metadata.folder, as Arvest's Documents page keeps it
         // (arvest-playground docs/folders.md). Whatever else its metadata holds is kept.
         let metadata = made.metadata;
@@ -216,9 +218,9 @@ export class Arvest {
             }),
         });
         const notes = [];
-        if (!saved.ok) notes.push(doc.folder ? "its description and folder could not be written" : "its description could not be written");
+        if (!saved.ok) notes.push(doc.folder ? t("its description and folder could not be written") : t("its description could not be written"));
 
-        on_step("Writing the archival description…");
+        on_step(t("Writing the archival description…"));
         const json_url = `${this.target.resources}/${made.hash}/${path_in_url(made.path)}`;
         try {
             const manifest = await (await fetch(json_url, { cache: "no-cache" })).json();
@@ -233,10 +235,10 @@ export class Arvest {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ json: manifest, manifestId: made.id, origin: made.origin, path: made.path, hash: made.hash }),
             });
-            if (!wrote.ok) notes.push("its archival description could not be written");
+            if (!wrote.ok) notes.push(t("its archival description could not be written"));
         } catch (e) {
             if (e.kind === "expired") throw e;
-            notes.push("its archival description could not be written");
+            notes.push(t("its archival description could not be written"));
         }
         return { id: made.id, title, url: `${this.target.app}/documents`, notes, cut: doc.images.length - images.length };
     }

@@ -5,16 +5,17 @@
 import { Catalogue, FACETS, SORTERS, fold } from "./catalogue.js";
 import { ArvestError, MAX_IMAGES, clip } from "./arvest.js";
 import { account, arvest, toast } from "./account.js";
+import { t, loc } from "./i18n.js";
 
 const PER_PAGE = 48;
 const FACET_SHOWN = 8;
 const MAX_BATCH = 50;
 const BIG_KB = 20000;       // corpora this big are not ticked at first (the ecclesiastics: 31 MB)
 const SORTS = [
-    ["order", "Archival order"],
-    ["date", "Date"],
-    ["title", "Title"],
-    ["call", "Call number"],
+    ["order", t("Archival order")],
+    ["date", t("Date")],
+    ["title", t("Title")],
+    ["call", t("Call number")],
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -64,6 +65,8 @@ const added = new Map();     // record key -> Arvest document id (this visit)
 let adding = null;           // { keys, done, step } while documents are being made
 
 const corpus_of = (id) => config.corpora.find((c) => c.id === id);
+/** A corpus's title as shown (in the page's language); its folder in Arvest keeps `c.title`. */
+const ctitle = (c) => loc(c, "title");
 
 // ------------------------------------------------------------------ the pages of a dossier
 // Most records list their images. Some link only the first one (corpora.json `pages`), and the
@@ -204,7 +207,7 @@ function draw_corpora() {
     box.replaceChildren();
     const open = folds.corpora;
     const ticked = [...state.corpora].filter((id) => built[id]);
-    $("corpora-n").textContent = ticked.length ? `${ticked.length} ticked` : "";
+    $("corpora-n").textContent = ticked.length ? t("{n} ticked", { n: ticked.length }) : "";
     $("fold-corpora").setAttribute("aria-expanded", String(open));
     $("all-corpora").hidden = $("no-corpora").hidden = !open;
     const later = [];
@@ -213,40 +216,40 @@ function draw_corpora() {
         if (!here) { later.push(c); continue; }
         if (!open && !state.corpora.has(c.id)) continue;   // folded: only what is ticked
         const status = loading.get(c.id);
-        const line = status === "loading" ? h("span", { class: "state" }, h("span", { class: "spinner" }), `Loading ${nf.format(here.kb)} KB…`)
-            : status === "error" ? h("span", { class: "state warn" }, "Could not be loaded. ", h("button", { type: "button", class: "linkbtn", onclick: () => load_corpus(c.id) }, "Try again"))
-            : here.missing ? h("span", { class: "state warn", "data-tip": `${here.missing} of its finding aids are still to be downloaded.` }, `${here.finding_aids} of ${here.finding_aids + here.missing} finding aids`)
-            : here.total > here.saved ? h("span", { class: "state", "data-tip": `${nf.format(here.saved)} of its ${nf.format(here.total)} records are saved here so far.` }, `${nf.format(here.saved)} of ${nf.format(here.total)} saved so far`)
-            : status !== "ready" && here.kb >= BIG_KB ? h("span", { class: "state" }, `${nf.format(Math.round(here.kb / 1024))} MB to load when ticked`)
+        const line = status === "loading" ? h("span", { class: "state" }, h("span", { class: "spinner" }), t("Loading {n} KB…", { n: nf.format(here.kb) }))
+            : status === "error" ? h("span", { class: "state warn" }, t("Could not be loaded.") + " ", h("button", { type: "button", class: "linkbtn", onclick: () => load_corpus(c.id) }, t("Try again")))
+            : here.missing ? h("span", { class: "state warn", "data-tip": t("{n} of its finding aids are still to be downloaded.", { n: here.missing }) }, t("{a} of {b} finding aids", { a: here.finding_aids, b: here.finding_aids + here.missing }))
+            : here.total > here.saved ? h("span", { class: "state", "data-tip": t("{a} of its {b} records are saved here so far.", { a: nf.format(here.saved), b: nf.format(here.total) }) }, t("{a} of {b} saved so far", { a: nf.format(here.saved), b: nf.format(here.total) }))
+            : status !== "ready" && here.kb >= BIG_KB ? h("span", { class: "state" }, t("{n} MB to load when ticked", { n: nf.format(Math.round(here.kb / 1024)) }))
             : null;
         box.append(h("label", { class: "corpus" },
-            h("input", { type: "checkbox", checked: state.corpora.has(c.id), "aria-label": c.title, onchange: (e) => toggle_corpus(c.id, e.target.checked) }),
-            h("span", { class: "name" }, c.title),
+            h("input", { type: "checkbox", checked: state.corpora.has(c.id), "aria-label": ctitle(c), onchange: (e) => toggle_corpus(c.id, e.target.checked) }),
+            h("span", { class: "name" }, ctitle(c)),
             h("span", { class: "n" }, nf.format(here.records)),
             info_button(c),
             line));
     }
     if (!open) {
-        if (!ticked.length) box.append(h("div", { class: "folded-note" }, "No corpus ticked."));
+        if (!ticked.length) box.append(h("div", { class: "folded-note" }, t("No corpus ticked.")));
         return;
     }
     if (!later.length) return;
-    box.append(h("div", { class: "later" }, h("h3", {}, "Not available here yet"),
+    box.append(h("div", { class: "later" }, h("h3", {}, t("Not available here yet")),
         later.map((c) => h("div", { class: "later-row" },
-            c.link ? h("a", { class: "name", href: c.link, target: "_blank", rel: "noopener" }, `${c.title} ↗`) : h("span", { class: "name" }, c.title),
-            h("span", { class: "n" }, c.views),
+            c.link ? h("a", { class: "name", href: c.link, target: "_blank", rel: "noopener" }, `${ctitle(c)} ↗`) : h("span", { class: "name" }, ctitle(c)),
+            h("span", { class: "n" }, loc(c, "views")),
             info_button(c)))));
 }
 
 function info_button(c) {
-    return h("button", { type: "button", class: "info-btn", "aria-label": `About ${c.title}`, "data-tip": "About this corpus",
+    return h("button", { type: "button", class: "info-btn", "aria-label": t("About {x}", { x: ctitle(c) }), "data-tip": t("About this corpus"),
         onclick: (e) => { e.preventDefault(); e.stopPropagation(); corpus_info(c); } }, "i");
 }
 
 /** A card over the page (Arvest's dialog look): Esc, a click outside or Close shut it. */
 function open_card(title, body, { wide = false } = {}) {
     const before = document.activeElement;
-    const close_btn = h("button", { type: "button", class: "btn" }, "Close");
+    const close_btn = h("button", { type: "button", class: "btn" }, t("Close"));
     const card = h("div", { class: "modal" + (wide ? " info" : ""), role: "dialog", "aria-modal": "true", "aria-label": title },
         h("h2", {}, title), ...body, h("div", { class: "modal-buttons" }, close_btn));
     const back = h("div", { class: "modal-back" }, card);
@@ -264,17 +267,17 @@ function open_card(title, body, { wide = false } = {}) {
 function corpus_info(c) {
     const here = built[c.id];
     const aids = catalogue.loaded.get(c.id)?.finding_aids ?? c.irs.map((ir) => ({ id: ir.id, title: ir.title }));
-    const facts = [c.typology, `${c.views} views`, here ? `${nf.format(here.records)} records here` : null].filter(Boolean).join(" · ");
-    open_card(c.title, [
+    const facts = [loc(c, "typology"), t("{n} views", { n: loc(c, "views") }), here ? t("{n} records here", { n: nf.format(here.records) }) : null].filter(Boolean).join(" · ");
+    open_card(ctitle(c), [
         h("div", { class: "facts" }, facts),
-        h("p", {}, c.about),
-        c.ai ? h("p", { class: "ai" }, h("b", {}, `${config.challenge_label ?? "Exercise"}: `), c.ai) : null,
-        c.rights ? h("p", {}, h("b", {}, "Rights: "), c.rights) : null,
-        c.no_images ? h("p", {}, h("b", {}, "Note: "), c.no_images) : null,
-        !here && c.why ? h("p", {}, h("b", {}, "Not here yet: "), c.why) : null,
-        c.link ? h("p", {}, h("a", { href: c.link, target: "_blank", rel: "noopener" }, "Open it on its site ↗")) : null,
+        h("p", {}, loc(c, "about")),
+        c.ai ? h("p", { class: "ai" }, h("b", {}, `${loc(config, "challenge_label") ?? t("Exercise")}${t(": ")}`), loc(c, "ai")) : null,
+        c.rights ? h("p", {}, h("b", {}, t("Rights") + t(": ")), loc(c, "rights")) : null,
+        c.no_images ? h("p", {}, h("b", {}, t("Note") + t(": ")), loc(c, "no_images")) : null,
+        !here && c.why ? h("p", {}, h("b", {}, t("Not here yet") + t(": ")), loc(c, "why")) : null,
+        c.link ? h("p", {}, h("a", { href: c.link, target: "_blank", rel: "noopener" }, t("Open it on its site ↗"))) : null,
         aids.length ? h("div", { class: "aids" },
-            h("div", { class: "facts" }, aids.length > 1 ? `${nf.format(aids.length)} finding aids` : "Finding aid"),
+            h("div", { class: "facts" }, aids.length > 1 ? t("{n} finding aids", { n: nf.format(aids.length) }) : t("Finding aid")),
             ...aids.map((fa) => h("a", { href: aid_url(fa.id), target: "_blank", rel: "noopener" }, `${fa.id} · ${fa.title}`))) : null,
     ].filter(Boolean), { wide: true });
 }
@@ -310,13 +313,13 @@ function toggle_corpus(id, on) {
 // ------------------------------------------------------------------ filters
 
 function facet_label(f, single) {
-    if (f.level != null) return single?.levels?.[f.level] ?? `Level ${f.level + 1}`;
-    if (f.id === "aid" && single?.aid_label) return single.aid_label;
-    return f.label;
+    if (f.level != null) return loc(single, "levels")?.[f.level] ?? t("Level {n}", { n: f.level + 1 });
+    if (f.id === "aid" && single?.aid_label) return loc(single, "aid_label");
+    return t(f.label);
 }
 
 function value_label(facet_id, value) {
-    if (facet_id === "corpus") return corpus_of(value)?.title ?? value;
+    if (facet_id === "corpus") return (corpus_of(value) && ctitle(corpus_of(value))) ?? value;
     if (facet_id === "aid") {
         for (const c of config.corpora) {
             const ir = c.irs.find((i) => i.id === value);
@@ -344,17 +347,17 @@ function draw_filters(result) {
     const single = ready.length === 1 ? corpus_of(ready[0]) : null;
     const chosen_n = Object.values(state.filters).reduce((n, v) => n + (v?.length ?? 0), 0) + (state.years.some((y) => y != null) ? 1 : 0) + (state.images_only ? 0 : 1);
     $("clear-filters").hidden = !chosen_n;
-    $("filters-n").textContent = chosen_n ? `${chosen_n} chosen` : "";
+    $("filters-n").textContent = chosen_n ? t("{n} chosen", { n: chosen_n }) : "";
     $("fold-filters").setAttribute("aria-expanded", String(folds.filters));
     if (!folds.filters) {
         // Folded: only what is chosen, each removable.
         const row = (k, v, remove) => h("div", { class: "chosen-row" }, h("span", { class: "k" }, `${k}:`), h("span", { class: "v", "data-tip": v.length > 30 ? v : null }, v),
-            h("button", { type: "button", class: "iconbtn", "aria-label": `Remove ${v}`, onclick: remove }, "×"));
+            h("button", { type: "button", class: "iconbtn", "aria-label": t("Remove {x}", { x: v }), onclick: remove }, "×"));
         for (const f of FACETS) for (const v of state.filters[f.id] ?? []) box.append(row(facet_label(f, single), value_label(f.id, v), () => toggle_value(f.id, v)));
         const [from, to] = state.years;
-        if (from != null || to != null) box.append(row("Dates", `${from ?? "…"} – ${to ?? "…"}`, () => { state.years = [null, null]; refresh(); }));
-        if (!state.images_only) box.append(row("Images", "with or without", () => { state.images_only = true; refresh(); }));
-        if (!chosen_n) box.append(h("div", { class: "folded-note" }, "No filter chosen: open to filter by place, date, ", single?.levels?.[0]?.toLowerCase() ?? "level", "…"));
+        if (from != null || to != null) box.append(row(t("Dates"), `${from ?? "…"} – ${to ?? "…"}`, () => { state.years = [null, null]; refresh(); }));
+        if (!state.images_only) box.append(row(t("Images"), t("with or without"), () => { state.images_only = true; refresh(); }));
+        if (!chosen_n) box.append(h("div", { class: "folded-note" }, t("No filter chosen: open to filter by place, date, "), loc(single, "levels")?.[0]?.toLowerCase() ?? t("level"), "…"));
         return;
     }
 
@@ -362,7 +365,7 @@ function draw_filters(result) {
     const span = catalogue.year_span(ready);
     const year_input = (n) => h("input", {
         type: "number", inputmode: "numeric", value: state.years[n] ?? "", placeholder: span ? String(span[n]) : "",
-        "aria-label": n ? "To year" : "From year",
+        "aria-label": n ? t("To year") : t("From year"),
         onchange: (e) => {
             const v = e.target.value.trim();
             state.years[n] = /^\d{3,4}$/.test(v) ? Number(v) : null;
@@ -371,11 +374,11 @@ function draw_filters(result) {
             refresh();
         },
     });
-    box.append(h("div", { class: "facet" }, h("h3", {}, "Dates"),
-        h("div", { class: "years" }, year_input(0), h("span", { class: "muted" }, "to"), year_input(1))));
+    box.append(h("div", { class: "facet" }, h("h3", {}, t("Dates")),
+        h("div", { class: "years" }, year_input(0), h("span", { class: "muted" }, t("to")), year_input(1))));
     box.append(h("div", { class: "facet" }, h("label", { class: "check" },
         h("input", { type: "checkbox", checked: state.images_only, onchange: (e) => { state.images_only = e.target.checked; state.page = 0; refresh(); } }),
-        "Only documents with images")));
+        t("Only documents with images"))));
 
     for (const f of FACETS) {
         if (f.level != null && !single) continue;
@@ -392,7 +395,7 @@ function draw_filters(result) {
         const section = h("div", { class: "facet" },
             h("h3", {}, facet_label(f, single), h("span", { class: "n" }, nf.format(counts.size))));
         if (expanded && counts.size > FACET_SHOWN) {
-            const input = h("input", { type: "search", class: "find", placeholder: `Find a ${facet_label(f, single).toLowerCase()}…`, value: find, "aria-label": `Find in ${facet_label(f, single)}`,
+            const input = h("input", { type: "search", class: "find", placeholder: t("Find a {x}…", { x: facet_label(f, single).toLowerCase() }), value: find, "aria-label": t("Find in {x}", { x: facet_label(f, single) }),
                 oninput: (e) => { state.facet_find[f.id] = e.target.value; draw_filters(last_result); document.querySelector(`[data-find="${f.id}"]`)?.focus(); } });
             input.dataset.find = f.id;
             section.append(input);
@@ -408,7 +411,7 @@ function draw_filters(result) {
             section.append(h("button", { type: "button", class: "linkbtn more", onclick: () => {
                 if (expanded) { state.expanded.delete(f.id); delete state.facet_find[f.id]; } else state.expanded.add(f.id);
                 draw_filters(last_result);
-            } }, expanded ? "Show fewer" : `Show all ${nf.format(values.length)}`));
+            } }, expanded ? t("Show fewer") : t("Show all {n}", { n: nf.format(values.length) })));
         }
         box.append(section);
     }
@@ -420,13 +423,13 @@ function draw_active() {
     for (const [id, values] of Object.entries(state.filters)) {
         for (const v of values ?? []) {
             box.append(h("span", { class: "chip" }, h("span", {}, value_label(id, v)),
-                h("button", { type: "button", class: "x", "aria-label": `Remove ${value_label(id, v)}`, onclick: () => toggle_value(id, v) }, "×")));
+                h("button", { type: "button", class: "x", "aria-label": t("Remove {x}", { x: value_label(id, v) }), onclick: () => toggle_value(id, v) }, "×")));
         }
     }
     const [from, to] = state.years;
     if (from != null || to != null) {
         box.append(h("span", { class: "chip" }, h("span", {}, `${from ?? "…"} – ${to ?? "…"}`),
-            h("button", { type: "button", class: "x", "aria-label": "Remove the dates", onclick: () => { state.years = [null, null]; refresh(); } }, "×")));
+            h("button", { type: "button", class: "x", "aria-label": t("Remove the dates"), onclick: () => { state.years = [null, null]; refresh(); } }, "×")));
     }
 }
 
@@ -449,14 +452,14 @@ function refresh() {
 function thumb(r, large = false) {
     const box = h("div", { class: "thumb" });
     if (!r.m?.length) {
-        box.append(h("span", { class: "none" }, "No image online"));
+        box.append(h("span", { class: "none" }, t("No image online")));
         return box;
     }
     const img = h("img", { src: image_url(r.tn ?? r.m[0], r.k), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
-    img.addEventListener("error", () => img.replaceWith(h("span", { class: "none" }, "Image unavailable")));
+    img.addEventListener("error", () => img.replaceWith(h("span", { class: "none" }, t("Image unavailable"))));
     box.append(img);
     if (r.v) box.append(h("span", { class: "pages" }, `▶ ${video_site(r)}`));
-    else if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, `${r.m.length} images`));
+    else if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, t("{n} images", { n: r.m.length })));
     return box;
 }
 
@@ -468,20 +471,20 @@ function draw_results() {
     const waiting = [...state.corpora].some((id) => loading.get(id) === "loading");
     const items = last_result.items;
     $("count").replaceChildren(ready.length
-        ? h("span", {}, h("b", {}, nf.format(items.length)), ` of ${nf.format(last_result.total_in_corpora)} documents`)
+        ? h("span", {}, h("b", {}, nf.format(items.length)), t(" of {n} documents", { n: nf.format(last_result.total_in_corpora) }))
         : "");
 
     if (!state.corpora.size) {
-        box.append(h("div", { class: "empty" }, h("h2", {}, "Tick a corpus"), h("p", {}, "Its documents show here, to browse; the search and the filters narrow them.")));
+        box.append(h("div", { class: "empty" }, h("h2", {}, t("Tick a corpus")), h("p", {}, t("Its documents show here, to browse; the search and the filters narrow them."))));
         return;
     }
     if (!ready.length && waiting) {
-        box.append(h("div", { class: "empty" }, h("p", {}, h("span", { class: "spinner" }), " Loading the corpora…")));
+        box.append(h("div", { class: "empty" }, h("p", {}, h("span", { class: "spinner" }), " " + t("Loading the corpora…"))));
         return;
     }
     if (!items.length) {
-        box.append(h("div", { class: "empty" }, h("h2", {}, "Nothing matches"),
-            h("p", {}, state.text ? `No document of the corpora ticked has “${state.text}” with these filters.` : "No document matches these filters.")));
+        box.append(h("div", { class: "empty" }, h("h2", {}, t("Nothing matches")),
+            h("p", {}, state.text ? t("No document of the corpora ticked has “{q}” with these filters.", { q: state.text }) : t("No document matches these filters."))));
         return;
     }
     const start = state.page * PER_PAGE;
@@ -490,10 +493,10 @@ function draw_results() {
     const pages = Math.ceil(items.length / PER_PAGE);
     if (pages > 1) {
         const go = (p) => { state.page = p; draw_results(); $("results").scrollTop = 0; };
-        box.append(h("nav", { class: "pager", "aria-label": "Pages" },
-            h("button", { type: "button", class: "btn small", disabled: state.page === 0, onclick: () => go(state.page - 1) }, "‹ Previous"),
-            h("span", {}, `Page ${state.page + 1} of ${nf.format(pages)}`),
-            h("button", { type: "button", class: "btn small", disabled: state.page >= pages - 1, onclick: () => go(state.page + 1) }, "Next ›")));
+        box.append(h("nav", { class: "pager", "aria-label": t("Pages") },
+            h("button", { type: "button", class: "btn small", disabled: state.page === 0, onclick: () => go(state.page - 1) }, t("‹ Previous")),
+            h("span", {}, t("Page {a} of {b}", { a: state.page + 1, b: nf.format(pages) })),
+            h("button", { type: "button", class: "btn small", disabled: state.page >= pages - 1, onclick: () => go(state.page + 1) }, t("Next ›"))));
     }
     box.scrollTop = scroll_top;
 }
@@ -507,13 +510,13 @@ function grid_view(shown, several) {
             onmousedown: (e) => { if (e.shiftKey) e.preventDefault(); },
             onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
             thumb(r),
-            h("label", { class: "card-sel", "data-tip": "Choose it, to add several to Arvest at once (or ⌘/Ctrl-click the card; Shift-click: all from the last one)" },
-                h("input", { type: "checkbox", checked: picked, "aria-label": `Choose ${r.t}`, onclick: (e) => box_click(e, r) })),
-            added.has(r.key) ? h("span", { class: "added" }, "In Arvest") : null,
+            h("label", { class: "card-sel", "data-tip": t("Choose it, to add several to Arvest at once (or ⌘/Ctrl-click the card; Shift-click: all from the last one)") },
+                h("input", { type: "checkbox", checked: picked, "aria-label": t("Choose {x}", { x: r.t }), onclick: (e) => box_click(e, r) })),
+            added.has(r.key) ? h("span", { class: "added" }, t("In Arvest")) : null,
             h("div", { class: "card-body" },
                 h("div", { class: "card-title" }, r.t),
                 h("div", { class: "card-meta" }, [r.d, r.c].filter(Boolean).join(" · ") || " "),
-                several ? h("div", { class: "card-corpus" }, corpus_of(r.k)?.title) : null)));
+                several ? h("div", { class: "card-corpus" }, ctitle(corpus_of(r.k))) : null)));
     }
     return grid;
 }
@@ -522,15 +525,15 @@ function grid_view(shown, several) {
 function list_view(shown, several) {
     const single = !several ? corpus_of([...state.corpora].find((id) => loading.get(id) === "ready")) : null;
     const columns = [
-        ["title", "Title", "t", (r) => [r.t, added.has(r.key) ? h("span", { class: "added" }, "In Arvest") : null]],
-        ["date", "Date", "d", (r) => r.d ?? ""],
-        ["call", "Call number", "c", (r) => r.c ?? ""],
-        several ? ["corpus", "Corpus", "k", (r) => corpus_of(r.k)?.title ?? ""] : null,
-        ["path", single?.levels?.length ? single.levels.slice(0, 2).join(" › ") : "Classification", "p", (r) => (r.p ?? []).join(" › ")],
-        ["images", "Images", "n", (r) => (r.v ? "video" : r.m?.length ? (paged(r) && !known(r).ended ? `${known(r).count}+` : String(known(r).count || r.m.length)) : "–")],
+        ["title", t("Title"), "t", (r) => [r.t, added.has(r.key) ? h("span", { class: "added" }, t("In Arvest")) : null]],
+        ["date", t("Date"), "d", (r) => r.d ?? ""],
+        ["call", t("Call number"), "c", (r) => r.c ?? ""],
+        several ? ["corpus", t("Corpus"), "k", (r) => ctitle(corpus_of(r.k)) ?? ""] : null,
+        ["path", single?.levels?.length ? loc(single, "levels").slice(0, 2).join(" › ") : t("Classification"), "p", (r) => (r.p ?? []).join(" › ")],
+        ["images", t("Images"), "n", (r) => (r.v ? t("video") : r.m?.length ? (paged(r) && !known(r).ended ? `${known(r).count}+` : String(known(r).count || r.m.length)) : "–")],
     ].filter(Boolean);
     const head = h("tr", {},
-        h("th", { class: "sel plain" }, h("input", { type: "checkbox", "aria-label": "Choose all on this page", "data-tip": "Choose all on this page",
+        h("th", { class: "sel plain" }, h("input", { type: "checkbox", "aria-label": t("Choose all on this page"), "data-tip": t("Choose all on this page"),
             checked: shown.length > 0 && shown.every((r) => state.picked.has(r.key)),
             onclick: (e) => { const all = shown.every((r) => state.picked.has(r.key)); pick_many(shown.map((r) => r.key), !all); } })),
         h("th", { class: "mini plain" }, ""),
@@ -544,7 +547,7 @@ function list_view(shown, several) {
             onclick: (e) => { if (!e.target.closest(".sel")) item_click(e, r); },
             onmousedown: (e) => { if (e.shiftKey) e.preventDefault(); },
             onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
-            h("td", { class: "sel" }, h("input", { type: "checkbox", checked: picked, "aria-label": `Choose ${r.t}`, onclick: (e) => box_click(e, r) })),
+            h("td", { class: "sel" }, h("input", { type: "checkbox", checked: picked, "aria-label": t("Choose {x}", { x: r.t }), onclick: (e) => box_click(e, r) })),
             h("td", { class: "mini" }, thumb(r)),
             ...columns.map(([, , cls, cell]) => h("td", { class: cls }, cell(r)))));
     }
@@ -606,8 +609,8 @@ function about_aids(c) {
     const aids = catalogue.loaded.get(c.id)?.finding_aids ?? [];
     if (!aids.length) return [];
     if (aids.length > 6) {
-        return [" · ", h("span", { "data-tip": `Their finding aids: ${aids.map((fa) => fa.id).join(", ")}. Choose one in the filters, “${c.aid_label ?? "Finding aid"}”.` },
-            `${nf.format(aids.length)} finding aids`)];
+        return [" · ", h("span", { "data-tip": t("Their finding aids: {ids}. Choose one in the filters, “{label}”.", { ids: aids.map((fa) => fa.id).join(", "), label: loc(c, "aid_label") ?? t("Finding aid") }) },
+            t("{n} finding aids", { n: nf.format(aids.length) }))];
     }
     return [" · ", ...aids.flatMap((fa, n) => [n ? ", " : "", h("a", { href: aid_url(fa.id), target: "_blank", rel: "noopener", "data-tip": fa.title }, fa.id)])];
 }
@@ -635,7 +638,7 @@ function draw_detail() {
     const k = known(r);
     if (n) {
         const name = nth_image(r, state.image) ?? r.m[0];
-        const img = h("img", { src: image_url(name, r.k), alt: `${r.t}, image ${state.image + 1}`, draggable: "false" });
+        const img = h("img", { src: image_url(name, r.k), alt: t("{x}, image {n}", { x: r.t, n: state.image + 1 }), draggable: "false" });
         img.addEventListener("error", () => {
             if (paged(r) && state.image > 0 && state.open === r.key) {
                 // The page asked for is not there: the dossier ends before it.
@@ -644,7 +647,7 @@ function draw_detail() {
                 draw_detail();
                 return;
             }
-            img.replaceWith(h("span", { class: "muted" }, "Image unavailable"));
+            img.replaceWith(h("span", { class: "muted" }, t("Image unavailable")));
         });
         img.addEventListener("load", () => {
             if (paged(r) && state.image >= known(r).count) pages_known.set(r.key, { count: state.image + 1, ended: !nth_image(r, state.image + 1) });
@@ -657,16 +660,16 @@ function draw_detail() {
             const more = state.image + 1 < kk.count || (!kk.ended && !!nth_image(r, state.image + 1));
             const total = kk.ended ? String(kk.count) : `${kk.count}+`;
             nav.replaceChildren(
-                h("button", { type: "button", class: "iconbtn", "aria-label": "Previous image", disabled: state.image === 0, onclick: () => { state.image -= 1; draw_detail(); } }, "‹"),
+                h("button", { type: "button", class: "iconbtn", "aria-label": t("Previous image"), disabled: state.image === 0, onclick: () => { state.image -= 1; draw_detail(); } }, "‹"),
                 `${state.image + 1} / ${total}`,
-                h("button", { type: "button", class: "iconbtn", "aria-label": "Next image", disabled: !more,
-                    "data-tip": paged(r) && !kk.ended && state.image + 1 >= kk.count ? "The next page is asked for when you turn to it" : null,
+                h("button", { type: "button", class: "iconbtn", "aria-label": t("Next image"), disabled: !more,
+                    "data-tip": paged(r) && !kk.ended && state.image + 1 >= kk.count ? t("The next page is asked for when you turn to it") : null,
                     onclick: () => { state.image += 1; draw_detail(); } }, "›"));
             nav.hidden = kk.ended && kk.count <= 1;
         };
         draw_viewer_nav();
         viewer.append(nav);
-    } else viewer.append(h("span", { class: "muted" }, corpus_of(r.k)?.no_images ?? "No image online for this record."));
+    } else viewer.append(h("span", { class: "muted" }, loc(corpus_of(r.k), "no_images") ?? t("No image online for this record.")));
 
     const field = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
     const aid_title = c.irs.find((i) => i.id === r.a)?.title ?? r.a;
@@ -676,31 +679,31 @@ function draw_detail() {
     box.replaceChildren(
         h("div", { class: "detail-head" },
             h("h2", {}, r.t),
-            h("button", { type: "button", class: "iconbtn", "aria-label": "Close", onclick: () => { state.open = null; draw_detail(); draw_results(); } }, "✕")),
+            h("button", { type: "button", class: "iconbtn", "aria-label": t("Close"), onclick: () => { state.open = null; draw_detail(); draw_results(); } }, "✕")),
         h("div", { class: "detail-body" },
             viewer,
             r.p?.length ? h("div", { class: "crumbs" }, ...r.p.map((p) => h("span", {}, p))) : null,
             h("dl", { class: "fields" },
-                ...field("Call number", r.c),
-                ...field("Date", r.d),
-                ...field("Corpus", c.title),
-                ...field(c.aid_label ?? "Finding aid", r.a ? h("a", { href: aid_url(r.a), target: "_blank", rel: "noopener" }, aid_title) : ""),
-                ...field("Places", r.g?.join(" ; ")),
-                ...field("People", r.h?.join(" ; ")),
-                ...field("Subjects", r.s?.join(" ; ")),
-                ...field("Note", r.n),
-                ...field("Video", r.v ? h("a", { href: r.v, target: "_blank", rel: "noopener" }, `on ${video_site(r)}`) : ""),
-                ...field("Images", !n || r.v ? "" : paged(r)
-                    ? (k.ended ? `${k.count}${k.count > MAX_IMAGES ? ` (the first ${MAX_IMAGES} go to Arvest)` : ""}` : `${k.count} seen so far: the dossier's pages are found when you turn them, or when it is added`)
-                    : n > MAX_IMAGES ? `${n} (the first ${MAX_IMAGES} go to Arvest)` : String(n)))),
+                ...field(t("Call number"), r.c),
+                ...field(t("Date"), r.d),
+                ...field(t("Corpus"), ctitle(c)),
+                ...field(loc(c, "aid_label") ?? t("Finding aid"), r.a ? h("a", { href: aid_url(r.a), target: "_blank", rel: "noopener" }, aid_title) : ""),
+                ...field(t("Places"), r.g?.join(" ; ")),
+                ...field(t("People"), r.h?.join(" ; ")),
+                ...field(t("Subjects"), r.s?.join(" ; ")),
+                ...field(t("Note"), r.n),
+                ...field(t("Video"), r.v ? h("a", { href: r.v, target: "_blank", rel: "noopener" }, t("on {site}", { site: video_site(r) })) : ""),
+                ...field(t("Images"), !n || r.v ? "" : paged(r)
+                    ? (k.ended ? `${k.count}${k.count > MAX_IMAGES ? t(" (the first {n} go to Arvest)", { n: MAX_IMAGES }) : ""}` : t("{n} seen so far: the dossier's pages are found when you turn them, or when it is added", { n: k.count }))
+                    : n > MAX_IMAGES ? `${n}${t(" (the first {n} go to Arvest)", { n: MAX_IMAGES })}` : String(n)))),
         h("div", { class: "detail-foot" },
             status ? h("div", { class: "status " + status.kind, role: status.kind === "err" ? "alert" : "status" },
                 status.kind === "busy" ? h("span", { class: "spinner" }) : null, status.text) : null,
-            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.v ? `Watch on ${video_site(r)} ↗` : r.a || r.u ? `On the site of ${c.source ?? config.source} ↗` : `The image on the site of ${c.source ?? config.source} ↗`),
+            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.v ? t("Watch on {site} ↗", { site: video_site(r) }) : r.a || r.u ? t("On the site of {src} ↗", { src: loc(c, "source") ?? loc(config, "source") }) : t("The image on the site of {src} ↗", { src: loc(c, "source") ?? loc(config, "source") })),
             h("span", { class: "spacer" }),
             n ? h("button", { type: "button", class: "btn create", disabled: busy,
                 onclick: () => add_records([r.key]) },
-                busy && status?.kind === "busy" ? "Adding…" : in_arvest ? "Add again" : "Add to Arvest") : null));
+                busy && status?.kind === "busy" ? t("Adding…") : in_arvest ? t("Add again") : t("Add to Arvest")) : null));
 }
 
 // ------------------------------------------------------------------ choosing and adding
@@ -710,7 +713,7 @@ function pick_many(keys, on) {
     if (on) {
         const room = MAX_BATCH - state.picked.size;
         const fresh = keys.filter((k) => !state.picked.has(k));
-        if (fresh.length > room) tell(`At most ${MAX_BATCH} documents at a time: ${room > 0 ? `${room} more were chosen` : "none more were chosen"}. Add these first.`);
+        if (fresh.length > room) tell(t("At most {max} documents at a time: {more}. Add these first.", { max: MAX_BATCH, more: room > 0 ? t("{n} more were chosen", { n: room }) : t("none more were chosen") }));
         fresh.slice(0, Math.max(0, room)).forEach((k) => state.picked.add(k));
     } else keys.forEach((k) => state.picked.delete(k));
     draw_results();
@@ -723,13 +726,13 @@ function draw_selbar() {
     if (!n && !adding) { bar.hidden = true; return; }
     bar.hidden = false;
     if (adding && adding.keys.length > 1) {
-        bar.replaceChildren(h("span", { class: "spinner" }), `Adding ${Math.min(adding.done + 1, adding.keys.length)} of ${adding.keys.length} to Arvest…`, h("span", { class: "muted" }, adding.step ?? ""));
+        bar.replaceChildren(h("span", { class: "spinner" }), t("Adding {a} of {b} to Arvest…", { a: Math.min(adding.done + 1, adding.keys.length), b: adding.keys.length }), h("span", { class: "muted" }, adding.step ?? ""));
         return;
     }
     bar.replaceChildren(
-        h("span", {}, h("b", {}, nf.format(n)), n === 1 ? " document chosen" : " documents chosen"),
-        h("button", { type: "button", class: "btn ghost small", onclick: () => { state.picked.clear(); draw_results(); draw_selbar(); } }, "Clear"),
-        h("button", { type: "button", class: "btn create", disabled: !!adding, onclick: () => add_records([...state.picked]) }, `Add ${nf.format(n)} to Arvest`));
+        h("span", {}, h("b", {}, nf.format(n)), n === 1 ? t(" document chosen") : t(" documents chosen")),
+        h("button", { type: "button", class: "btn ghost small", onclick: () => { state.picked.clear(); draw_results(); draw_selbar(); } }, t("Clear")),
+        h("button", { type: "button", class: "btn create", disabled: !!adding, onclick: () => add_records([...state.picked]) }, t("Add {n} to Arvest", { n: nf.format(n) })));
 }
 
 // Where added documents go in the account's Documents: one folder per corpus, inside one for
@@ -739,7 +742,7 @@ const corpus_folder = (c) => `${config.folder ?? config.name}/${c.title.replace(
 async function arvest_document(r, on_step) {
     const c = corpus_of(r.k);
     // A video record: Arvest's server makes the video document from its YouTube or PeerTube address.
-    const images = r.v ? [] : (await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(`Finding its pages on the site of ${config.source}: ${n}…`))).map(absolute);
+    const images = r.v ? [] : (await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(t("Finding its pages on the site of {src}: {n}…", { src: loc(config, "source"), n })))).map(absolute);
     const aid_title = r.a ? c.irs.find((i) => i.id === r.a)?.title ?? r.a : "";
     return {
         title: r.t,
@@ -767,15 +770,16 @@ async function add_records(keys) {
     const long = records.filter((r) => r.m.length > MAX_IMAGES || (paged(r) && known(r).count > MAX_IMAGES));
     if (records.length > 1) {
         const again = records.filter((r) => added.has(r.key)).length;
-        const ok = await ask(`Add ${records.length} documents to your Arvest account?\n\n` +
-            `They go to ${arvest.name}'s documents (${arvest.target.label}), one at a time, in the folder ` +
-            [...new Set(records.map((r) => `“${corpus_folder(corpus_of(r.k))}”`))].join(", ") + "." +
-            (again ? ` ${again} of them were already added during this visit: they would be there twice.` : "") +
-            (long.length ? ` ${long.length} have more than ${MAX_IMAGES} images: only their first ${MAX_IMAGES} go in.` : ""),
-        { confirm: `Add ${records.length}` });
+        const ok = await ask(t("Add {n} documents to your Arvest account?", { n: records.length }) + "\n\n" +
+            t("They go to the documents of {name} ({label}), one at a time, in the folder {folders}.", {
+                name: arvest.name, label: arvest.target.label,
+                folders: [...new Set(records.map((r) => `“${corpus_folder(corpus_of(r.k))}”`))].join(", ") }) +
+            (again ? " " + t("{n} of them were already added during this visit: they would be there twice.", { n: again }) : "") +
+            (long.length ? " " + t("{n} have more than {max} images: only their first {max} go in.", { n: long.length, max: MAX_IMAGES }) : ""),
+        { confirm: t("Add {n}", { n: records.length }) });
         if (!ok) return;
     } else if (long.length) {
-        const ok = await ask(`This record has ${Math.max(records[0].m.length, known(records[0]).count)} images.\n\nThe Arvest document gets the first ${MAX_IMAGES}; the others stay on the site of ${config.source}.`, { confirm: "Add it" });
+        const ok = await ask(t("This record has {n} images.", { n: Math.max(records[0].m.length, known(records[0]).count) }) + "\n\n" + t("The Arvest document gets the first {max}; the others stay on the site of {src}.", { max: MAX_IMAGES, src: loc(config, "source") }), { confirm: t("Add it") });
         if (!ok) return;
     }
 
@@ -788,20 +792,20 @@ async function add_records(keys) {
             if (state.open === r.key) draw_detail();
             draw_selbar();
         };
-        set_step("Starting…");
+        set_step(t("Starting…"));
         try {
             const made = await arvest.add_document(await arvest_document(r, set_step), set_step);
             added.set(r.key, made.id);
             state.picked.delete(r.key);
             const extra = made.notes.length ? ` (${made.notes.join("; ")})` : "";
-            const where = `In your Arvest documents, folder ${corpus_folder(corpus_of(r.k))}`;
+            const where = t("In your Arvest documents, folder {f}", { f: corpus_folder(corpus_of(r.k)) });
             detail_status = { key: r.key, kind: made.notes.length ? "err" : "ok", text: `${where}${extra}.` };
-            if (records.length === 1) toast(`“${clip(r.t, 60)}” is in your Arvest documents, folder ${corpus_folder(corpus_of(r.k))}${extra}.`, { link: { href: made.url, label: "Open Arvest" } });
+            if (records.length === 1) toast(t("“{x}” is in your Arvest documents, folder {f}", { x: clip(r.t, 60), f: corpus_folder(corpus_of(r.k)) }) + `${extra}.`, { link: { href: made.url, label: t("Open Arvest") } });
         } catch (e) {
-            const message = e instanceof ArvestError ? e.message : `Something went wrong (${e.message}).`;
-            detail_status = { key: r.key, kind: "err", text: `Not added. ${message}` };
+            const message = e instanceof ArvestError ? e.message : t("Something went wrong ({x}).", { x: e.message });
+            detail_status = { key: r.key, kind: "err", text: `${t("Not added.")} ${message}` };
             failed.push([r, message]);
-            if (records.length === 1) toast(`Not added. ${message}`, { error: true });
+            if (records.length === 1) toast(`${t("Not added.")} ${message}`, { error: true });
             if (e.kind === "expired" || e.kind === "network" || e.kind === "made-unknown") break;   // nothing more is sent
         }
         adding.done += 1;
@@ -811,11 +815,11 @@ async function add_records(keys) {
     adding = null;
     refresh();
     if (records.length > 1) {
-        if (!failed.length) toast(`${done} documents are in your Arvest documents.`, { link: { href: arvest.target.app + "/documents", label: "Open Arvest" } });
-        else await tell(`${done} of ${records.length} documents were added.\n\n` +
+        if (!failed.length) toast(t("{n} documents are in your Arvest documents.", { n: done }), { link: { href: arvest.target.app + "/documents", label: t("Open Arvest") } });
+        else await tell(t("{a} of {b} documents were added.", { a: done, b: records.length }) + "\n\n" +
             failed.map(([r, m]) => `“${clip(r.t, 50)}”: ${m}`).join("\n") +
-            (done + failed.length < records.length ? `\n\nThe ${records.length - done - failed.length} after it were not sent. Those not added stay chosen.` : ""),
-        { title: "Not everything was added" });
+            (done + failed.length < records.length ? "\n\n" + t("The {n} after it were not sent. Those not added stay chosen.", { n: records.length - done - failed.length }) : ""),
+        { title: t("Not everything was added") });
     }
 }
 
@@ -881,10 +885,10 @@ function read_prefs() {
     try { return JSON.parse(localStorage.getItem(`arvest-learn-prefs:${COLLECTION}`) ?? "null"); } catch (e) { return null; }
 }
 
-const SORT_LABELS = { ...Object.fromEntries(SORTS), corpus: "Corpus", path: "Classification", images: "Images" };
+const SORT_LABELS = { ...Object.fromEntries(SORTS), corpus: t("Corpus"), path: t("Classification"), images: t("Images") };
 
 function draw_sort() {
-    $("sort").textContent = `Sort: ${SORT_LABELS[state.sort] ?? "Archival order"}${state.sort !== "order" ? (state.dir === "desc" ? " ▼" : " ▲") : ""}`;
+    $("sort").textContent = `${t("Sort: {x}", { x: SORT_LABELS[state.sort] ?? t("Archival order") })}${state.sort !== "order" ? (state.dir === "desc" ? " ▼" : " ▲") : ""}`;
     $("view-grid").setAttribute("aria-pressed", String(state.view === "grid"));
     $("view-list").setAttribute("aria-pressed", String(state.view === "list"));
 }
@@ -896,13 +900,13 @@ async function start() {
         config = await (await fetch(`${BASE}corpora.json`)).json();
         built = await fetch(`${BASE}corpus/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     } catch (e) {
-        $("results").replaceChildren(h("div", { class: "empty" }, h("h2", {}, "The corpora could not be read"), h("p", {}, "Reload the page.")));
+        $("results").replaceChildren(h("div", { class: "empty" }, h("h2", {}, t("The corpora could not be read")), h("p", {}, t("Reload the page."))));
         return;
     }
-    document.title = `${config.name} · Arvest Learn`;
-    $("coll-name").textContent = config.name;
-    $("coll-sub").textContent = config.subtitle ?? "";
-    $("credit").textContent = `A page of Arvest Learn, made with Arvest. ${config.credit ?? ""}`;
+    document.title = `${loc(config, "name")} · Arvest Learn`;
+    $("coll-name").textContent = loc(config, "name");
+    $("coll-sub").textContent = loc(config, "subtitle") ?? "";
+    $("credit").textContent = `${t("A page of Arvest Learn, made with Arvest.")} ${loc(config, "credit") ?? ""}`;
     // Ticked at first: ?corpus=a,b in the address, else those ticked last time, else every
     // corpus but the big ones (loaded when ticked).
     const prefs = read_prefs();

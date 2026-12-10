@@ -1,0 +1,365 @@
+// The site's two languages, English and French.
+//
+// - The language: ?lang=fr|en in the address (then kept), else the one chosen last (the EN | FR switch in
+//   the top bar), else the browser's. Switching reloads the page in the other language.
+// - t("English text", { n: 3 }) gives the text in the page's language: FR below is keyed by the
+//   English, and {name}s are filled in. The HTML pages' own text and attributes (placeholder,
+//   aria-label, data-tip, title, alt, the meta description) are translated the same way when the
+//   page loads; an element with data-i18n-html is translated whole, its links included.
+// - loc(obj, "field") reads a data file's field: obj.fr.field in French when there is one.
+//   Collections, corpora and the notebook catalogue carry their French in a `fr` block.
+// - Anything with no French stays English and is listed in window.__i18n_missing (the browser
+//   check fails on it).
+
+const KEY = "arvest-learn-lang";
+const LANGS = ["en", "fr"];
+
+function choose() {
+    if (typeof location === "undefined") return "en";
+    const asked = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(asked)) {   // a link in one language: the visitor stays in it
+        try { localStorage.setItem(KEY, asked); } catch (e) { /* private mode */ }
+        return asked;
+    }
+    try {
+        const kept = localStorage.getItem(KEY);
+        if (LANGS.includes(kept)) return kept;
+    } catch (e) { /* private mode */ }
+    return (navigator.languages ?? [navigator.language ?? "en"]).some((l) => /^fr\b/i.test(l)) ? "fr" : "en";
+}
+
+export const lang = choose();
+const missing = new Set();
+if (typeof window !== "undefined") window.__i18n_missing = missing;
+
+const norm = (s) => String(s).replace(/\s+/g, " ").trim();
+
+/** The text in the page's language, its {name}s filled in from `vars`. */
+export function t(en, vars = {}) {
+    let text = en;
+    if (lang === "fr") {
+        if (FR[en] != null) text = FR[en];
+        else missing.add(en);
+    }
+    return text.replace(/\{(\w+)\}/g, (all, k) => (k in vars ? String(vars[k]) : all));
+}
+
+/** A data file's field in the page's language: `obj.fr[field]` in French when it has one. */
+export function loc(obj, field) {
+    if (obj == null) return undefined;
+    if (lang !== "en" && obj[lang]?.[field] != null) return obj[lang][field];
+    return obj[field];
+}
+
+/** Chooses a language for this browser and shows the page in it. */
+export function set_lang(to) {
+    try { localStorage.setItem(KEY, to); } catch (e) { /* private mode */ }
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) url.searchParams.set("lang", to);
+    location.replace(url.href);
+}
+
+// ------------------------------------------------------------------ the HTML's own text
+
+const ATTRS = ["placeholder", "aria-label", "data-tip", "title", "alt"];
+
+function translate_page() {
+    document.documentElement.lang = lang;
+    if (lang === "en") return;
+    const word = (s) => /[A-Za-z]{2}/.test(s);
+    const one = (s) => {
+        const k = norm(s);
+        if (FR[k] != null) return FR[k];
+        if (k !== "Arvest Learn") missing.add(k);
+        return null;
+    };
+    document.title = one(document.title) ?? document.title;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = one(meta.content) ?? meta.content;
+    for (const el of document.querySelectorAll("[data-i18n-html]")) {
+        const fr = one(el.innerHTML);
+        if (fr != null) el.innerHTML = fr;   // our own dictionary, never data
+    }
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (n.parentElement.closest("script, style, svg, [data-i18n-html]") || !word(n.data) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+        const fr = one(n.data);
+        if (fr != null) n.data = n.data.replace(norm(n.data), fr);
+    }
+    for (const el of document.querySelectorAll(ATTRS.map((a) => `[${a}]`).join(","))) {
+        if (el.closest("svg")) continue;
+        for (const a of ATTRS) {
+            const v = el.getAttribute(a);
+            if (v && word(v)) { const fr = one(v); if (fr != null) el.setAttribute(a, fr); }
+        }
+    }
+}
+
+/** EN | FR in the top bar, before the account. */
+function draw_switch() {
+    const bar = document.querySelector(".topbar");
+    if (!bar) return;
+    const box = document.createElement("div");
+    box.className = "lang";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", lang === "fr" ? "Langue" : "Language");
+    for (const l of LANGS) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = l.toUpperCase();
+        b.lang = l;
+        b.setAttribute("aria-pressed", String(l === lang));
+        b.setAttribute("aria-label", l === "fr" ? "Français" : "English");
+        if (l !== lang) b.addEventListener("click", () => set_lang(l));
+        box.append(b);
+    }
+    const account = bar.querySelector(".account");
+    if (account) bar.insertBefore(box, account); else bar.append(box);
+}
+
+// ------------------------------------------------------------------ French
+
+const FR = {
+    // ---- pages
+    "Collections · Arvest Learn": "Collections · Arvest Learn",
+    "Notebooks · Arvest Learn": "Notebooks · Arvest Learn",
+    "Guides · Arvest Learn": "Guides · Arvest Learn",
+    "Open corpora and notebooks for workshops with Arvest: browse a collection, add documents to your Arvest account, work on them with a notebook.":
+        "Corpus ouverts et notebooks pour les ateliers avec Arvest : parcourez une collection, ajoutez des documents à votre compte Arvest, travaillez dessus avec un notebook.",
+    "The open corpora of Arvest Learn.": "Les corpus ouverts d'Arvest Learn.",
+    "Python notebooks to work on your Arvest documents, in Google Colab.": "Des notebooks Python pour travailler sur vos documents Arvest, dans Google Colab.",
+    "Browse a collection of open corpora and add documents to your Arvest account.": "Parcourir une collection de corpus ouverts et ajouter des documents à votre compte Arvest.",
+    "Collections": "Collections",
+    "Notebooks": "Notebooks",
+    "/ Collections": "/ Collections",
+    "/ Notebooks": "/ Notebooks",
+    "1 · Find documents": "1 · Trouver des documents",
+    "2 · Work on them": "2 · Travailler dessus",
+    "Open corpora from archives and libraries, ready for a workshop: browse them, choose documents, add them to your Arvest account.":
+        "Des corpus ouverts de services d'archives et de bibliothèques, prêts pour un atelier : parcourez-les, choisissez des documents, ajoutez-les à votre compte Arvest.",
+    "See the collections →": "Voir les collections →",
+    "See the notebooks →": "Voir les notebooks →",
+    'Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.':
+        'Fait avec <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Chaque collection indique d\'où viennent ses documents et à quelles conditions ; les notebooks sont dans <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">le dépôt</a>.',
+    "Each collection gathers corpora for a workshop. Open one to browse its documents and add them to your Arvest account; its corpora say where they come from and on which terms you may use them.":
+        "Chaque collection rassemble des corpus pour un atelier. Ouvrez-en une pour parcourir ses documents et les ajouter à votre compte Arvest ; ses corpus indiquent d'où ils viennent et à quelles conditions vous pouvez les utiliser.",
+    "For Google Colab, nothing to install: run the cells in order. Each asks for your Arvest login when it runs, works on documents you choose and puts its result back in Arvest.":
+        "Pour Google Colab, rien à installer : exécutez les cellules dans l'ordre. Chacun demande vos identifiants Arvest au moment voulu, travaille sur les documents que vous choisissez et renvoie son résultat dans Arvest.",
+    "Kinds of notebook": "Types de notebooks",
+    "No notebook matches this task.": "Aucun notebook ne correspond à cette tâche.",
+    "{a} corpora · {b} documents": "{a} corpus · {b} documents",
+    "{n} corpora proposed · sources being gathered": "{n} corpus proposés · sources en cours de collecte",
+    "In preparation": "En préparation",
+    "in preparation": "en préparation",
+    "{level} · about {n} min": "{level} · environ {n} min",
+    "Open in Colab ↗": "Ouvrir dans Colab ↗",
+    "View": "Voir",
+    "Download": "Télécharger",
+    "Task": "Tâche",
+    "This page could not be read: reload it.": "Cette page n'a pas pu être lue : rechargez-la.",
+    "{n} notebooks": "{n} notebooks",
+    "1 notebook": "1 notebook",
+    "The notebooks could not be read: reload the page.": "Les notebooks n'ont pas pu être lus : rechargez la page.",
+
+    // ---- the account
+    "This page works with an Arvest run on your computer (?arvest=local).": "Cette page travaille avec un Arvest lancé sur votre ordinateur (?arvest=local).",
+    "local": "local",
+    "local Arvest": "Arvest local",
+    "Documents you add go to this Arvest account ({label}).": "Les documents que vous ajoutez vont dans ce compte Arvest ({label}).",
+    "Open Arvest": "Ouvrir Arvest",
+    "Open Arvest ↗": "Ouvrir Arvest ↗",
+    "Disconnect": "Se déconnecter",
+    "Connect your Arvest account to add documents to it.": "Connectez votre compte Arvest pour y ajouter des documents.",
+    "Connect to Arvest": "Se connecter à Arvest",
+    "you@example.org": "vous@exemple.org",
+    "Cancel": "Annuler",
+    "Connect": "Se connecter",
+    "Email": "E-mail",
+    "Password": "Mot de passe",
+    "Your email and password go only to Arvest ({label}). This page keeps the session in this tab until you close it or disconnect.":
+        "Votre e-mail et votre mot de passe ne vont qu'à Arvest ({label}). Cette page garde la session dans cet onglet jusqu'à ce que vous le fermiez ou vous déconnectiez.",
+    "Three refusals in a row: wait two minutes before trying again (Arvest blocks addresses that insist).":
+        "Trois refus de suite : attendez deux minutes avant de réessayer (Arvest bloque les adresses qui insistent).",
+    "Give your Arvest email and password.": "Indiquez votre e-mail et votre mot de passe Arvest.",
+    "Connecting…": "Connexion…",
+    "Connected to Arvest as {name}.": "Connecté à Arvest : {name}.",
+    "Documents are being added to Arvest. Disconnect once they are done.": "Des documents sont en cours d'ajout à Arvest. Déconnectez-vous une fois terminé.",
+    "Disconnected from Arvest.": "Déconnecté d'Arvest.",
+    "You are not connected to Arvest.": "Vous n'êtes pas connecté à Arvest.",
+    "{x} could not be reached. Check your connection, then try again.": "{x} n'a pas pu être joint. Vérifiez votre connexion, puis réessayez.",
+    "Arvest no longer accepts this session. Connect again.": "Arvest n'accepte plus cette session. Reconnectez-vous.",
+    "{x} answered {n}.": "{x} a répondu {n}.",
+    "Arvest did not accept this email and password.": "Arvest n'a pas accepté cet e-mail et ce mot de passe.",
+    "Arvest could not log you in ({n}). Try again later.": "Arvest n'a pas pu vous connecter ({n}). Réessayez plus tard.",
+    "Arvest answered without a session.": "Arvest a répondu sans session.",
+    "Arvest's list of documents": "La liste des documents d'Arvest",
+
+    // ---- making documents
+    "Reading your documents…": "Lecture de vos documents…",
+    "Sending the video's address…": "Envoi de l'adresse de la vidéo…",
+    "Sending {n} images…": "Envoi de {n} images…",
+    "Sending the image…": "Envoi de l'image…",
+    "Arvest could not make the document ({n}).": "Arvest n'a pas pu créer le document ({n}).",
+    "Finding the new document…": "Recherche du nouveau document…",
+    "Arvest says it made the document, but it is not in your list. Look in Arvest before adding it again.":
+        "Arvest dit avoir créé le document, mais il n'est pas dans votre liste. Regardez dans Arvest avant de l'ajouter à nouveau.",
+    "Writing its title, description and folder…": "Écriture de son titre, de sa description et de son dossier…",
+    "Writing its title and description…": "Écriture de son titre et de sa description…",
+    "its description and folder could not be written": "sa description et son dossier n'ont pas pu être écrits",
+    "its description could not be written": "sa description n'a pas pu être écrite",
+    "Writing the archival description…": "Écriture de la description archivistique…",
+    "its archival description could not be written": "sa description archivistique n'a pas pu être écrite",
+
+    // ---- a collection: corpora
+    "All the collections and notebooks": "Toutes les collections et tous les notebooks",
+    "Corpora and filters": "Corpus et filtres",
+    "Corpora": "Corpus",
+    "All": "Tous",
+    "None": "Aucun",
+    "Filters": "Filtres",
+    "Clear all": "Tout effacer",
+    "Width of the corpora and filters": "Largeur des corpus et des filtres",
+    "Drag to widen or narrow · double-click: back to the usual width": "Glisser pour élargir ou rétrécir · double-clic : largeur habituelle",
+    "{n} ticked": "{n} coché(s)",
+    "Loading {n} KB…": "Chargement de {n} Ko…",
+    "Could not be loaded.": "N'a pas pu être chargé.",
+    "Try again": "Réessayer",
+    "{n} of its finding aids are still to be downloaded.": "{n} de ses instruments de recherche restent à télécharger.",
+    "{a} of {b} finding aids": "{a} instruments de recherche sur {b}",
+    "{a} of its {b} records are saved here so far.": "{a} de ses {b} notices sont enregistrées ici pour l'instant.",
+    "{a} of {b} saved so far": "{a} sur {b} enregistrées pour l'instant",
+    "{n} MB to load when ticked": "{n} Mo à charger une fois coché",
+    "No corpus ticked.": "Aucun corpus coché.",
+    "Not available here yet": "Pas encore disponibles ici",
+    "About {x}": "À propos : {x}",
+    "About this corpus": "À propos de ce corpus",
+    "Close": "Fermer",
+    "{n} views": "{n} vues",
+    "{n} records here": "{n} notices ici",
+    "Exercise": "Exercice",
+    ": ": " : ",
+    "Rights": "Droits",
+    "Note": "Note",
+    "Not here yet": "Pas encore ici",
+    "Open it on its site ↗": "L'ouvrir sur son site ↗",
+    "{n} finding aids": "{n} instruments de recherche",
+    "Finding aid": "Instrument de recherche",
+
+    // ---- filters
+    "Level {n}": "Niveau {n}",
+    "Places": "Lieux",
+    "People": "Personnes",
+    "Subjects": "Sujets",
+    "{n} chosen": "{n} choisi(s)",
+    "Remove {x}": "Retirer {x}",
+    "Dates": "Dates",
+    "Images": "Images",
+    "with or without": "avec ou sans",
+    "No filter chosen: open to filter by place, date, ": "Aucun filtre choisi : ouvrez pour filtrer par lieu, date, ",
+    "level": "niveau",
+    "To year": "Jusqu'à l'année",
+    "From year": "À partir de l'année",
+    "to": "à",
+    "Only documents with images": "Seulement les documents avec images",
+    "Find a {x}…": "Chercher : {x}…",
+    "Find in {x}": "Chercher dans {x}",
+    "Show fewer": "Afficher moins",
+    "Show all {n}": "Afficher les {n}",
+    "Remove the dates": "Retirer les dates",
+
+    // ---- results
+    "Documents": "Documents",
+    "Document": "Document",
+    "Search the corpora ticked: names, places, call numbers…": "Chercher dans les corpus cochés : noms, lieux, cotes…",
+    "Search": "Rechercher",
+    "Images in a grid": "Les images en grille",
+    "Grid": "Grille",
+    "A list: click a column's title to sort by it": "Une liste : cliquez sur le titre d'une colonne pour trier",
+    "List": "Liste",
+    "Archival order": "Ordre archivistique",
+    "Date": "Date",
+    "Title": "Titre",
+    "Call number": "Cote",
+    "Corpus": "Corpus",
+    "Classification": "Classement",
+    "Sort: {x}": "Tri : {x}",
+    "No image online": "Pas d'image en ligne",
+    "Image unavailable": "Image indisponible",
+    "{n} images": "{n} images",
+    " of {n} documents": " documents sur {n}",
+    "Tick a corpus": "Cochez un corpus",
+    "Its documents show here, to browse; the search and the filters narrow them.": "Ses documents s'affichent ici ; la recherche et les filtres les restreignent.",
+    "Loading the corpora…": "Chargement des corpus…",
+    "Nothing matches": "Aucun résultat",
+    "No document of the corpora ticked has “{q}” with these filters.": "Aucun document des corpus cochés ne contient « {q} » avec ces filtres.",
+    "No document matches these filters.": "Aucun document ne correspond à ces filtres.",
+    "Pages": "Pages",
+    "‹ Previous": "‹ Précédente",
+    "Page {a} of {b}": "Page {a} sur {b}",
+    "Next ›": "Suivante ›",
+    "Choose it, to add several to Arvest at once (or ⌘/Ctrl-click the card; Shift-click: all from the last one)":
+        "Le choisir, pour en ajouter plusieurs à Arvest d'un coup (ou ⌘/Ctrl-clic sur la carte ; Maj-clic : tous depuis le dernier)",
+    "Choose {x}": "Choisir {x}",
+    "Choose all on this page": "Tout choisir sur cette page",
+    "In Arvest": "Dans Arvest",
+    "video": "vidéo",
+    "Their finding aids: {ids}. Choose one in the filters, “{label}”.": "Leurs instruments de recherche : {ids}. Choisissez-en un dans les filtres, « {label} ».",
+
+    // ---- one record
+    "{x}, image {n}": "{x}, image {n}",
+    "Previous image": "Image précédente",
+    "Next image": "Image suivante",
+    "The next page is asked for when you turn to it": "La page suivante est demandée quand vous y passez",
+    "No image online for this record.": "Pas d'image en ligne pour cette notice.",
+    "Video": "Vidéo",
+    "on {site}": "sur {site}",
+    " (the first {n} go to Arvest)": " (les {n} premières vont dans Arvest)",
+    "{n} seen so far: the dossier's pages are found when you turn them, or when it is added":
+        "{n} vues pour l'instant : les pages du dossier sont trouvées quand vous les tournez, ou quand il est ajouté",
+    "Watch on {site} ↗": "Regarder sur {site} ↗",
+    "On the site of {src} ↗": "Sur le site {src} ↗",
+    "The image on the site of {src} ↗": "L'image sur le site {src} ↗",
+    "Adding…": "Ajout…",
+    "Add again": "Ajouter à nouveau",
+    "Add to Arvest": "Ajouter à Arvest",
+
+    // ---- choosing and adding
+    "At most {max} documents at a time: {more}. Add these first.": "Au plus {max} documents à la fois : {more}. Ajoutez d'abord ceux-ci.",
+    "{n} more were chosen": "{n} de plus ont été choisis",
+    "none more were chosen": "aucun de plus n'a été choisi",
+    "Adding {a} of {b} to Arvest…": "Ajout de {a} sur {b} à Arvest…",
+    " document chosen": " document choisi",
+    " documents chosen": " documents choisis",
+    "Clear": "Effacer",
+    "Add {n} to Arvest": "Ajouter {n} à Arvest",
+    "Finding its pages on the site of {src}: {n}…": "Recherche de ses pages sur le site {src} : {n}…",
+    "Add {n} documents to your Arvest account?": "Ajouter {n} documents à votre compte Arvest ?",
+    "They go to the documents of {name} ({label}), one at a time, in the folder {folders}.": "Ils vont dans les documents de {name} ({label}), un à la fois, dans le dossier {folders}.",
+    "{n} of them were already added during this visit: they would be there twice.": "{n} d'entre eux ont déjà été ajoutés pendant cette visite : ils y seraient deux fois.",
+    "{n} have more than {max} images: only their first {max} go in.": "{n} ont plus de {max} images : seules leurs {max} premières y vont.",
+    "Add {n}": "Ajouter {n}",
+    "This record has {n} images.": "Cette notice a {n} images.",
+    "The Arvest document gets the first {max}; the others stay on the site of {src}.": "Le document Arvest reçoit les {max} premières ; les autres restent sur le site {src}.",
+    "Add it": "L'ajouter",
+    "Starting…": "Démarrage…",
+    "In your Arvest documents, folder {f}": "Dans vos documents Arvest, dossier {f}",
+    "“{x}” is in your Arvest documents, folder {f}": "« {x} » est dans vos documents Arvest, dossier {f}",
+    "Something went wrong ({x}).": "Quelque chose s'est mal passé ({x}).",
+    "Not added.": "Non ajouté.",
+    "{n} documents are in your Arvest documents.": "{n} documents sont dans vos documents Arvest.",
+    "{a} of {b} documents were added.": "{a} documents sur {b} ont été ajoutés.",
+    "The {n} after it were not sent. Those not added stay chosen.": "Les {n} suivants n'ont pas été envoyés. Ceux qui n'ont pas été ajoutés restent choisis.",
+    "Not everything was added": "Tout n'a pas été ajouté",
+    "The corpora could not be read": "Les corpus n'ont pas pu être lus",
+    "Reload the page.": "Rechargez la page.",
+    "A page of Arvest Learn, made with Arvest.": "Une page d'Arvest Learn, faite avec Arvest.",
+};
+
+// Once FR is defined: the page's own text, and the switch.
+if (typeof document !== "undefined") {
+    translate_page();
+    draw_switch();
+}

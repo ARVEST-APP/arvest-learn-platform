@@ -132,12 +132,14 @@
   }
 
   /** A question: true when confirmed. `danger`: the confirm button is red (deleting, losing work). */
-  window.ask = (message, { title = "", confirm = "OK", cancel = "Cancel", danger = false } = {}) =>
+  // The page's language (<html lang>, set by i18n.js) gives the buttons' words.
+  const CANCEL = () => (document.documentElement.lang === "fr" ? "Annuler" : "Cancel");
+  window.ask = (message, { title = "", confirm = "OK", cancel = CANCEL(), danger = false } = {}) =>
     open({ kind: "ask", title, message: String(message), confirm, cancel, danger });
   /** Something to know: resolves when closed. */
   window.tell = (message, { title = "", confirm = "OK" } = {}) =>
     open({ kind: "tell", title, message: String(message), confirm });
   /** A line to type: the text (trimmed), or null when cancelled. */
-  window.askText = (message, { title = "", value = "", placeholder = "", confirm = "OK", cancel = "Cancel" } = {}) =>
+  window.askText = (message, { title = "", value = "", placeholder = "", confirm = "OK", cancel = CANCEL() } = {}) =>
     open({ kind: "text", title, message: String(message), value, placeholder, confirm, cancel });
 })();

@@ -109,6 +109,12 @@ input[type=checkbox]:disabled{opacity:.4; cursor:default}
 .account .who{display:inline-flex; align-items:center; gap:6px; color:var(--fg2); max-width:260px}
 .account .who b{color:var(--fg); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .account .dot{width:8px; height:8px; border-radius:50%; background:var(--ok); flex:none}
+/* EN | FR, before the account (i18n.js) */
+.lang{display:inline-flex; border:1px solid var(--line2); border-radius:999px; overflow:hidden; flex:none; margin-right:10px; font-size:11px}
+.lang button{border:0; background:transparent; color:var(--fg2); padding:2px 9px; cursor:pointer; font:inherit; letter-spacing:.04em; line-height:1.4}
+.lang button + button{border-left:1px solid var(--line2)}
+.lang button:hover{background:var(--bg3); color:var(--fg)}
+.lang button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); cursor:default}
 .target{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--on-accent); background:var(--accent2);
   border-radius:999px; padding:1px 8px}
 

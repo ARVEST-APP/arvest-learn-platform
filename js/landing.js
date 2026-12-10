@@ -1,4 +1,5 @@
 import { account } from "./account.js";
+import { t, loc } from "./i18n.js";
 
 // Arvest Learn's pages around the collections: the home page (two overviews), collections.html
 // (data/platform.json, each collection in data/collections/<id>/) and notebooks.html
@@ -39,50 +40,50 @@ async function counts(c) {
 
 const is_ready = (c, n) => c.status === "ready" || (n?.ready ?? 0) > 0;
 const facts = (c, n) => !n ? "" : is_ready(c, n)
-    ? `${n.ready} corpora · ${nf.format(n.records)} documents`
-    : `${n.corpora} corpora proposed · sources being gathered`;
+    ? t("{a} corpora · {b} documents", { a: n.ready, b: nf.format(n.records) })
+    : t("{n} corpora proposed · sources being gathered", { n: n.corpora });
 
 function collection_card(c, n) {
     const ready = is_ready(c, n);
     return h("a", { class: "coll-card" + (ready ? "" : " soon"), href: `collection.html?c=${encodeURIComponent(c.id)}` },
         h("div", { class: "coll-top" },
-            h("h3", {}, c.name),
-            ready ? null : h("span", { class: "badge" }, "In preparation")),
-        h("div", { class: "coll-title" }, c.title, c.when ? h("span", { class: "muted" }, ` · ${c.when}`) : null),
-        h("p", {}, c.about),
-        h("div", { class: "coll-foot" }, h("span", {}, facts(c, n)), h("span", { class: "muted" }, c.source)));
+            h("h3", {}, loc(c, "name")),
+            ready ? null : h("span", { class: "badge" }, t("In preparation"))),
+        h("div", { class: "coll-title" }, loc(c, "title"), c.when ? h("span", { class: "muted" }, ` · ${loc(c, "when")}`) : null),
+        h("p", {}, loc(c, "about")),
+        h("div", { class: "coll-foot" }, h("span", {}, facts(c, n)), h("span", { class: "muted" }, loc(c, "source"))));
 }
 
 function collection_line(c, n) {
     const ready = is_ready(c, n);
     return h("li", {}, h("a", { href: `collection.html?c=${encodeURIComponent(c.id)}`, class: ready ? "" : "soon" },
-        h("span", { class: "pl-name" }, h("strong", {}, c.name), c.title !== c.name ? h("small", {}, c.title.split(" · ")[0]) : null),
-        h("span", { class: "muted" }, ready ? facts(c, n) : "in preparation")));
+        h("span", { class: "pl-name" }, h("strong", {}, loc(c, "name")), c.title !== c.name ? h("small", {}, loc(c, "title").split(" · ")[0]) : null),
+        h("span", { class: "muted" }, ready ? facts(c, n) : t("in preparation"))));
 }
 
 // ---------------------------------------------------------------- notebooks
 
-const media_of = (nb) => nb.media.split(" · ").map((m) => m.replace(/ \(.*\)$/, ""));
+const media_of = (nb) => loc(nb, "media").split(" · ").map((m) => m.replace(/ \(.*\)$/, ""));
 
 function notebook_card(nb, collections) {
-    const coll = nb.collection ? collections.get(nb.collection)?.name ?? nb.collection : null;
+    const coll = nb.collection ? loc(collections.get(nb.collection), "name") ?? nb.collection : null;
     return h("article", { class: "nb-card", id: nb.id },
         h("img", { class: "nb-schema", src: nb.schema, alt: "", loading: "lazy" }),
         h("div", { class: "nb-body" },
             h("div", { class: "nb-tags" },
-                h("span", { class: "tag task" }, nb.task),
+                h("span", { class: "tag task" }, loc(nb, "task")),
                 ...media_of(nb).map((m) => h("span", { class: "tag" }, m)),
                 coll ? h("span", { class: "tag coll" }, coll) : null),
-            h("h3", {}, nb.title),
-            h("p", { class: "nb-about" }, inline(nb.about)),
-            h("ol", { class: "nb-steps" }, ...nb.steps.map((s) => h("li", {}, s))),
+            h("h3", {}, loc(nb, "title")),
+            h("p", { class: "nb-about" }, inline(loc(nb, "about"))),
+            h("ol", { class: "nb-steps" }, ...loc(nb, "steps").map((s) => h("li", {}, s))),
             h("div", { class: "nb-meta" },
-                h("span", {}, `${nb.level} · about ${nb.minutes} min`),
-                h("span", { class: "muted" }, inline(nb.needs))),
+                h("span", {}, t("{level} · about {n} min", { level: loc(nb, "level"), n: nb.minutes })),
+                h("span", { class: "muted" }, inline(loc(nb, "needs")))),
             h("div", { class: "nb-actions" },
-                h("a", { class: "btn create small", href: nb.colab, target: "_blank", rel: "noopener" }, "Open in Colab ↗"),
-                h("a", { class: "btn ghost small", href: nb.github, target: "_blank", rel: "noopener" }, "View"),
-                h("a", { class: "btn ghost small", href: nb.path, download: `${nb.id}.ipynb` }, "Download"))));
+                h("a", { class: "btn create small", href: nb.colab, target: "_blank", rel: "noopener" }, t("Open in Colab ↗")),
+                h("a", { class: "btn ghost small", href: nb.github, target: "_blank", rel: "noopener" }, t("View")),
+                h("a", { class: "btn ghost small", href: nb.path, download: `${nb.id}.ipynb` }, t("Download")))));
 }
 
 /** One tab per section (notebooks.html#s-<section>, or #<notebook id> opens its tab), and in
@@ -96,7 +97,7 @@ function draw_notebooks(cat, collections) {
         const n = cat.notebooks.filter((nb) => nb.section === id).length;
         const tab = h("button", { class: "tab", type: "button", role: "tab", id: `tab-${id}`, "aria-selected": "false",
             onclick: () => { show(id); history.replaceState(null, "", `#s-${id}`); } },
-            cat.sections[id].title, h("span", { class: "count" }, String(n)));
+            loc(cat.sections[id], "title"), h("span", { class: "count" }, String(n)));
         tabs.set(id, tab);
         $("nb-tabs").append(tab);
     }
@@ -115,11 +116,11 @@ function draw_notebooks(cat, collections) {
             t.setAttribute("aria-selected", String(k === id));
             t.tabIndex = k === id ? 0 : -1;
         }
-        $("nb-note").textContent = cat.sections[id].about;
+        $("nb-note").textContent = loc(cat.sections[id], "about");
         const list = cat.notebooks.filter((nb) => nb.section === id);
-        const tasks = [...new Set(list.map((nb) => nb.task))];
+        const tasks = [...new Set(list.map((nb) => loc(nb, "task")))];
         $("nb-filters").replaceChildren(...(tasks.length > 1 ? [
-            h("span", { class: "nb-filter-name" }, "Task"),
+            h("span", { class: "nb-filter-name" }, t("Task")),
             ...tasks.map((t) => h("button", { class: "chip toggle", type: "button", "aria-pressed": "false", "data-v": t,
                 onclick: (e) => {
                     task = task === t ? null : t;
@@ -131,7 +132,7 @@ function draw_notebooks(cat, collections) {
         $("notebooks").setAttribute("aria-labelledby", `tab-${id}`);
         $("notebooks").replaceChildren(...list.map((nb) => {
             const card = notebook_card(nb, collections);
-            card.dataset.task = nb.task;
+            card.dataset.task = loc(nb, "task");
             if (nb.id === focus_nb) card.classList.add("flash");
             return card;
         }));
@@ -160,21 +161,21 @@ async function start() {
     try {
         platform = await json("data/platform.json");
     } catch (e) {
-        document.querySelector("main").prepend(h("p", { class: "error" }, "This page could not be read: reload it."));
+        document.querySelector("main").prepend(h("p", { class: "error" }, t("This page could not be read: reload it.")));
         return;
     }
     const collections = new Map(platform.collections.map((c) => [c.id, c]));
 
     if (page === "home") {
-        $("about").textContent = platform.about;
-        $("nb-about").textContent = platform.notebooks_about;
+        $("about").textContent = loc(platform, "about");
+        $("nb-about").textContent = loc(platform, "notebooks_about");
         const n = await Promise.all(platform.collections.map(counts));
         $("collections").append(...platform.collections.map((c, i) => collection_line(c, n[i])));
         const cat = await json("notebooks/catalogue.json").catch(() => null);
         for (const [id, s] of Object.entries(cat?.sections ?? {})) {
             const k = cat.notebooks.filter((nb) => nb.section === id).length;
             if (k) $("notebooks").append(h("li", {}, h("a", { href: `notebooks.html#s-${id}` },
-                h("strong", {}, s.title), h("span", { class: "muted" }, `${k} notebook${k > 1 ? "s" : ""}`))));
+                h("strong", {}, loc(s, "title")), h("span", { class: "muted" }, k > 1 ? t("{n} notebooks", { n: k }) : t("1 notebook")))));
         }
     } else if (page === "collections") {
         const n = await Promise.all(platform.collections.map(counts));
@@ -183,7 +184,7 @@ async function start() {
         try {
             draw_notebooks(await json("notebooks/catalogue.json"), collections);
         } catch (e) {
-            $("notebooks").append(h("p", { class: "error" }, "The notebooks could not be read: reload the page."));
+            $("notebooks").append(h("p", { class: "error" }, t("The notebooks could not be read: reload the page.")));
         }
     }
 }

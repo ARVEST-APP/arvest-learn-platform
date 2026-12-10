@@ -24,7 +24,19 @@
    "irs": [],
    "rights": "Prepared by Rennes 2 University for the Arvest workshops, and shared as their workshop manifests state: CC BY-NC-ND 4.0 (credit Rennes 2 University; no commercial use; no changes to the work itself). The choreography and performances remain © Pina Bausch Foundation / Tanztheater Wuppertal.",
    "attribution": "Rennes 2 University (Arvest workshops)",
-   "link": "https://github.com/ARVEST-APP/arvest-workshops"
+   "link": "https://github.com/ARVEST-APP/arvest-workshops",
+   "fr": {
+    "title": "Deux scènes d'une production à l'autre",
+    "typology": "Extraits vidéo (PeerTube)",
+    "views": "7 extraits",
+    "levels": [
+     "Scène",
+     "Production"
+    ],
+    "about": "Les deux mêmes scènes de Café Müller dans des productions de 1985 à 2024 : le rôle de Pina Bausch elle-même (scène A) et les chutes (scène B). De courts extraits sur le PeerTube d'Arvest, faits pour comparer gestes, cadrages et tempo.",
+    "ai": "Découper chaque extrait en plans, puis regrouper leurs images d'une production à l'autre (les notebooks vidéo) : ce qui reste, ce qui change.",
+    "rights": "Préparé par l'Université Rennes 2 pour les ateliers Arvest, et partagé comme l'indiquent les manifestes de ces ateliers : CC BY-NC-ND 4.0 (crédit Université Rennes 2 ; pas d'usage commercial ; pas de modification de l'œuvre). La chorégraphie et les interprétations restent © Pina Bausch Foundation / Tanztheater Wuppertal."
+   }
   },
   {
    "id": "recordings",
@@ -39,7 +51,18 @@
    "irs": [],
    "rights": "Published on YouTube by the theatres named; played through YouTube's own player, under YouTube's terms (no download). Only videos published by their rights holders are listed.",
    "attribution": "the theatre named (YouTube)",
-   "link": "https://www.youtube.com/results?search_query=pina+bausch+caf%C3%A9+m%C3%BCller"
+   "link": "https://www.youtube.com/results?search_query=pina+bausch+caf%C3%A9+m%C3%BCller",
+   "fr": {
+    "title": "Captations publiées par les théâtres",
+    "typology": "Vidéos (YouTube)",
+    "views": "3 vidéos",
+    "levels": [
+     "Publié par"
+    ],
+    "about": "Café Müller tel que le présentent, sur leurs propres chaînes YouTube, les théâtres qui l'ont accueilli : le Liceu de Barcelone (2008-2009), le Théâtre de la Ville et La Villette à Paris. Arvest les lit depuis YouTube.",
+    "ai": "Les comparer avec les extraits : quels moments chaque théâtre choisit-il de montrer ?",
+    "rights": "Publiées sur YouTube par les théâtres nommés ; lues avec le lecteur de YouTube, selon ses conditions (pas de téléchargement). Seules les vidéos publiées par leurs ayants droit sont listées."
+   }
   },
   {
    "id": "programmes",
@@ -55,7 +78,25 @@
    "rights": "Prepared by Rennes 2 University for the Arvest workshops, and shared as their workshop manifests state: CC BY-NC-ND 4.0 (credit Rennes 2 University; no commercial use; no changes to the work itself). The choreography and performances remain © Pina Bausch Foundation / Tanztheater Wuppertal.",
    "attribution": "Rennes 2 University (Arvest workshops)",
    "link": "https://github.com/ARVEST-APP/arvest-workshops",
-   "source": "the Arvest workshops (GitHub)"
+   "source": "the Arvest workshops (GitHub)",
+   "fr": {
+    "title": "Programmes, 1980–2023",
+    "typology": "Programmes imprimés",
+    "views": "8 programmes, 184 pages",
+    "levels": [
+     "Lieu"
+    ],
+    "about": "Les programmes des tournées de Café Müller, de Buenos Aires (1980) et Tel-Aviv (1981) au Festival d'Avignon (1995), Monaco, Wellington et Paris (2023), numérisés pour les ateliers Arvest.",
+    "ai": "OCR en plusieurs langues, puis comparer la façon dont chaque programme présente la pièce : noms, textes, photographies.",
+    "rights": "Préparé par l'Université Rennes 2 pour les ateliers Arvest, et partagé comme l'indiquent les manifestes de ces ateliers : CC BY-NC-ND 4.0 (crédit Université Rennes 2 ; pas d'usage commercial ; pas de modification de l'œuvre). La chorégraphie et les interprétations restent © Pina Bausch Foundation / Tanztheater Wuppertal.",
+    "source": "des ateliers Arvest (GitHub)"
+   }
   }
- ]
+ ],
+ "fr": {
+  "subtitle": "Pina Bausch, Café Müller (1978) · extraits, captations et programmes, dont Avignon 1995",
+  "challenge_label": "Exercice proposé",
+  "source": "de son éditeur",
+  "credit": "Café Müller de Pina Bausch : extraits et numérisations de programmes préparés par l'Université Rennes 2 pour les ateliers Arvest (CC BY-NC-ND 4.0) ; captations publiées sur YouTube par les théâtres eux-mêmes. Chorégraphie © Pina Bausch Foundation."
+ }
 }
