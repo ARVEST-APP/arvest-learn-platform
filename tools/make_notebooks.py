@@ -1280,7 +1280,7 @@ nb = notebook(id="fsa-colour-palettes", section="fsa", collection="fsa", corpus=
     lead="The FSA and OWI's colour transparencies (1939-1944) are among the first documentary colour photographs of the United States. Measure each one's palette, then compare palettes by year and by state.",
     schema="palette", task="Measure", media="Images", level="Beginner", minutes=15,
     needs="Nothing to start (the images are free to use); an Arvest account for the last step",
-    steps=["Load the corpus", "Download the images (gently)", "Measure each palette", "Compare by year and by state", "Add the palettes to your Arvest documents' data"])
+    steps=["Load the corpus", "Download the images (gently)", "Measure each palette", "Compare by year and by state", "Add them to your Arvest, with their palettes"])
 setup(nb, pips=['need(("sklearn", "scikit-learn"), ("matplotlib", "matplotlib"))'], imports=f'''
 import pandas as pd, numpy as np, matplotlib.pyplot as plt
 from PIL import Image
@@ -1333,19 +1333,52 @@ print(sub.groupby("state")["warmth"].agg(["mean", "count"]).sort_values("count",
 nb.md("""
 ## Back in Arvest
 
-The palettes of the photographs you added to your Arvest from Arvest Learn (folder *FSA-OWI*) go into their **Data**: the main colours (as codes) and their warmth, a number Arvest's graph view can plot.
+The measured photographs become documents of your Arvest, as Arvest Learn's collection page adds them (folder *FSA-OWI/Colour photographs (1939–1944)*, with their description, their Library of Congress page and credit). Those you already added are not added twice. Each gets its palette in its **Data**: its main colours (as codes), their warmth, its year and state, which Arvest's Documents page can filter, sort and plot (graph view: warmth by year). Set `ADD_MISSING = False` to update only the photographs already in your Arvest.
 """)
 nb.code(f'''
+ADD_MISSING = True
+FOLDER = "FSA-OWI/Colour photographs (1939–1944)"
+CREDIT = "Library of Congress, Prints & Photographs Division, FSA/OWI Collection"
+RIGHTS = "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: " + CREDIT + "."
+
 ar = connect()
-measured = {{u: (["#%02x%02x%02x" % tuple(c) for c in colours], round(warmth(colours, shares), 3))
-            for u, (colours, shares) in zip(fsa["page"], palettes)}}
-done = 0
-for d in tqdm(ar.get_documents(folder="FSA-OWI"), desc="Updating"):
-    content = d.get_content() or {{}}
-    page = next((h.get("id") for h in content.get("homepage", [])), None)
-    if page in measured and d.set_data({{"palette": measured[page][0], "warmth": measured[page][1]}}):
-        done += 1
-print(f"👍 {{done}} documents updated: in Arvest, Documents › FSA-OWI (graph view: warmth by date)")
+mine = {{}}   # the photographs already in your Arvest, by their Library of Congress page
+for d in ar.get_documents(folder="FSA-OWI"):
+    page = next((h.get("id") for h in (d.get_content() or {{}}).get("homepage") or []), None)
+    if page:
+        mine[page] = d
+
+def add_photograph(r):
+    """Adds a photograph as Arvest Learn's collection page does: the image, its description, its page and credit."""
+    doc = ar.add_document(r["m"][0], title=r["title"], folder=FOLDER, mark=MARK,
+                          description=" · ".join(x for x in (r.get("c"), r.get("date"), "Colour photographs (1939–1944)") if x))
+    if doc is None:
+        return None
+    content = doc.get_content(refresh=True)
+    content["label"] = {{"en": [r["title"]]}}
+    content["metadata"] = [{{"label": {{"en": [k]}}, "value": {{"en": [v]}}}} for k, v in [
+        ("Call number", r.get("c")), ("Date", r.get("date")), ("Places", " ; ".join(r.get("g") or [])),
+        ("Photographer", " ; ".join(r.get("photographer") or [])), ("Subjects", " ; ".join(r.get("s") or [])),
+        ("Note", r.get("n")), ("Record", r["page"]), ("Rights", RIGHTS)] if v]
+    content["homepage"] = [{{"id": r["page"], "type": "Text", "format": "text/html", "label": {{"en": [r["title"]]}}}}]
+    content["requiredStatement"] = {{"label": {{"en": ["Attribution"]}}, "value": {{"en": [CREDIT]}}}}
+    doc.update_content(content)
+    return doc
+
+added = updated = 0
+for (_, r), (colours, shares) in tqdm(list(zip(fsa.iterrows(), palettes)), desc="Arvest"):
+    doc = mine.get(r["page"])
+    if doc is None and ADD_MISSING:
+        doc = add_photograph(r)
+        added += doc is not None
+        time.sleep(0.5)   # gently: Arvest's server fetches each image from the Library of Congress
+    if doc is None:
+        continue
+    data = {{"palette": ["#%02x%02x%02x" % tuple(c) for c in colours], "warmth": round(warmth(colours, shares), 3),
+            "year": int(r["year"]) if r["year"] == r["year"] and r["year"] else None, "state": r["state"] or None}}
+    if doc.set_data({{k: v for k, v in data.items() if v is not None}}):
+        updated += 1
+print(f"👍 {{added}} photographs added, {{updated}} documents with their palette: in Arvest, Documents › {{FOLDER}}")
 ''')
 cleanup_step(nb)
 

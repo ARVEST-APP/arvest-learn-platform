@@ -19,6 +19,9 @@ title), numbered steps, *Back in Arvest*, *Clean up*.
   notebook adds is a document (`add_document`, `upload_document`, `link_document`), in a folder
   of its own (`Arvest Learn/<notebook>`). Values written back to your documents go into their
   **Data** (`set_data`: filters, sorting, the graph view), which works on linked documents too.
+  The FSA notebook first adds the photographs it measured that are not in the account yet, as
+  the collection page adds them (same folder, description, homepage and credit; found again by
+  their Library of Congress page, so never twice).
 - **Choosing documents**: `pick_documents()` (`arvestapi.widgets`) shows a list with thumbnails,
   a folder menu, kinds and a search; the next cell reads `picker.documents`. Without widgets it
   asks in words (numbers, ranges, words of a title); `ARVEST_PICK` answers for unattended runs.
@@ -52,6 +55,7 @@ this repository): every connection to another host is refused. It adds a few doc
 (photos, a PeerTube video, a PictorIA record), picks with `ARVEST_PICK`, checks each result in
 Arvest, runs each notebook's clean-up and removes what is left. It installs nothing and needs
 the models already downloaded (dvt, CLIP); the speech notebook runs with fixed words in place
-of Vosk, and the FSA notebook (Library of Congress downloads) and two PictorIA ones are skipped.
+of Vosk, the FSA notebook with the mock's images in place of the Library of Congress's, and two
+PictorIA ones are skipped.
 
 `notebooks/admin/` is ignored by git: tools for whoever runs the workshops' accounts.

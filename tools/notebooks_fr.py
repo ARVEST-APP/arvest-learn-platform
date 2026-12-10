@@ -160,6 +160,6 @@ NOTEBOOKS = {
     "fsa-colour-palettes": {
         "title": "Photographies couleur de la FSA : palettes par année et par lieu",
         "about": "Les diapositives couleur de la FSA et de l'OWI (1939-1944) comptent parmi les premières photographies documentaires en couleur des États-Unis. Mesurer la palette de chacune, puis comparer les palettes par année et par État.",
-        "steps": ["Charger le corpus", "Télécharger les images (en douceur)", "Mesurer chaque palette", "Comparer par année et par État", "Ajouter les palettes aux données de vos documents Arvest"],
+        "steps": ["Charger le corpus", "Télécharger les images (en douceur)", "Mesurer chaque palette", "Comparer par année et par État", "Les ajouter à votre Arvest, avec leurs palettes"],
     },
 }

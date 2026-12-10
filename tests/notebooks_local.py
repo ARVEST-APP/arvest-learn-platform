@@ -60,8 +60,7 @@ requests.Session.request = rewrite
 import arvestapi  # noqa: E402
 from mock_peertube import make_server  # noqa: E402
 
-SKIP = {"fsa-colour-palettes": "downloads from the Library of Congress",
-        "pictoria-lapie-places": "same code as photos-objects", "pictoria-emigres-similar": "needs a page of images per dossier"}
+SKIP = {"pictoria-lapie-places": "same code as photos-objects", "pictoria-emigres-similar": "needs a page of images per dossier"}
 
 
 def account():
@@ -142,6 +141,19 @@ def main(only):
               "items": [arvestapi.iiif.pages(arvestapi.iiif.new_manifest("x", f"{pt.origin}/img/FRAN_0001_0001_L-medium.jpg",
                                                                           {"type": "Image", "format": "image/jpeg", "width": 160, "height": 90}))[0]]}
         seed.append(ar.upload_document(an, title=rec["t"][:100], folder="PictorIA/Plans cadastraux (Paris)"))
+        # FSA: the corpus with the mock's images in place of the Library of Congress's; one photograph already added
+        fsa_dir = os.path.join(tmp, "fsa")
+        os.makedirs(os.path.join(fsa_dir, "corpus"))
+        fsa = json.load(open(ROOT / "data/collections/fsa/corpus/fsa-color.json"))
+        fsa["records"] = fsa["records"][:8]
+        for n, r in enumerate(fsa["records"]):
+            r["m"] = [f"{pt.origin}/img/fsa-{n}.jpg"]
+            r["tn"] = f"{pt.origin}/img/fsa-{n}-small.jpg"
+        json.dump(fsa, open(os.path.join(fsa_dir, "corpus", "fsa-color.json"), "w"))
+        first = fsa["records"][0]
+        had = arvestapi.iiif.new_manifest(first["t"][:100], first["m"][0], {"type": "Image", "format": "image/jpeg", "width": 160, "height": 90})
+        had["homepage"] = [{"id": first["u"], "type": "Text"}]
+        seed.append(ar.upload_document(had, title=first["t"][:100], folder="FSA-OWI/Colour photographs (1939–1944)"))
         assert all(seed), "the seed documents"
         print(f"seed: {len(seed)} documents\n")
 
@@ -173,6 +185,7 @@ def main(only):
                  "[('bonjour', 0.1), ('à', 0.5), ('tous', 0.8), ('on', 2.5), ('reprend', 2.8)]]"),
                 ('if not shutil.which("ffmpeg")', "if False"),
             ]),
+            "fsa-colour-palettes": dict(env={"LOCAL_DATA": fsa_dir + "/"}, edits=[("N = 60", "N = 8")]),
             "pictoria-cadastre-mentions": dict(env=local_data),
             "pictoria-iad-people": dict(env=local_data),
             "pictoria-ecclesiastiques-fields": dict(env=local_data),
@@ -195,6 +208,10 @@ def main(only):
             "network-from-metadata": lambda: any(d.title.startswith("Network of documents") and len(d.annotations()) >= 6 for d in ar.get_documents()),
             "pictoria-cadastre-mentions": lambda: "boutique" in ar.get_manifest(seed[-1].id).data.get("Mentions (liste fermée)", ""),
             "pictoria-photos-objects": lambda: True,
+            "fsa-colour-palettes": lambda: (lambda docs: len(docs) == 8 and all("warmth" in d.data and len(d.data.get("palette", [])) == 5 for d in docs) and sum(1 for d in docs if d.data.get("year")) >= 6
+                                            and sum(d.id == seed[-1].id for d in docs) == 1
+                                            and all(d.get_content()["homepage"][0]["id"].startswith("https://www.loc.gov/item/") for d in docs))(
+                ar.get_documents(folder="FSA-OWI")),
         }
         for e in entries:
             nb_id = e["id"]
@@ -218,7 +235,7 @@ def main(only):
                 left = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
                 if left["documents"] or left["media"]:
                     ok, err = False, f"clean-up left {len(left['documents'])} documents, {len(left['media'])} media"
-                elif nb_id in checks and nb_id not in ("pictoria-cadastre-mentions", "pictoria-photos-objects") and not made["documents"]:
+                elif nb_id in checks and nb_id not in ("pictoria-cadastre-mentions", "pictoria-photos-objects", "fsa-colour-palettes") and not made["documents"]:
                     ok, err = False, "nothing it made was marked"
             results.append((ok, nb_id))
             print(f"{'PASS' if ok else 'FAIL'}  {nb_id}  ({time.time() - t0:.0f} s)" + (f"\n{err}" if err else ""))
