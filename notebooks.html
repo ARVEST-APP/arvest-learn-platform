@@ -7,6 +7,7 @@
 <meta name="description" content="Python notebooks to work on your Arvest documents, in Google Colab.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/dialog.js"></script>
 <script type="module" src="js/landing.js"></script>
 </head>
 <body class="landing" data-page="notebooks">
@@ -21,16 +22,18 @@
     <a href="notebooks.html">Notebooks</a>
   </nav>
   <span class="spacer"></span>
-  <a class="btn ghost small" href="https://workspace.arvest.app/playground/documents" target="_blank" rel="noopener">Open Arvest ↗</a>
+  <div class="account" id="account"></div>
 </header>
 <main class="landing-main">
-  <section class="intro">
+  <div class="nb-head">
     <h2 class="page-title">Notebooks</h2>
-    <p>Python notebooks that open in Google Colab, with nothing to install: run the cells in order, top to bottom. Each asks for your Arvest email and password when it runs (nothing is stored), works on documents you choose, and puts its result back in your Arvest.</p>
-  </section>
+    <p>For Google Colab, nothing to install: run the cells in order. Each asks for your Arvest login when it runs, works on documents you choose and puts its result back in Arvest.</p>
+  </div>
+  <nav class="tabs" id="nb-tabs" role="tablist" aria-label="Kinds of notebook"></nav>
+  <p class="section-note" id="nb-note"></p>
   <div class="nb-filters" id="nb-filters"></div>
-  <div id="notebooks"></div>
-  <p class="nb-empty" id="nb-empty" hidden>No notebook matches these filters.</p>
+  <div class="nb-grid" id="notebooks" role="tabpanel"></div>
+  <p class="nb-empty" id="nb-empty" hidden>No notebook matches this task.</p>
   <footer class="landing-foot">Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
 </main>
 </body>

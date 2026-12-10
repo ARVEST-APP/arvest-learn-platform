@@ -1,3 +1,5 @@
+import { account } from "./account.js";
+
 // Arvest Learn's pages around the collections: the home page (two overviews), collections.html
 // (data/platform.json, each collection in data/collections/<id>/) and notebooks.html
 // (notebooks/catalogue.json, written by tools/make_notebooks.py). <body data-page> says which.
@@ -60,7 +62,6 @@ function collection_line(c, n) {
 
 // ---------------------------------------------------------------- notebooks
 
-const FILTERS = [["task", "Task"], ["media", "Media"], ["collection", "Collection"]];
 const media_of = (nb) => nb.media.split(" · ").map((m) => m.replace(/ \(.*\)$/, ""));
 
 function notebook_card(nb, collections) {
@@ -84,66 +85,77 @@ function notebook_card(nb, collections) {
                 h("a", { class: "btn ghost small", href: nb.path, download: `${nb.id}.ipynb` }, "Download"))));
 }
 
+/** One tab per section (notebooks.html#s-<section>, or #<notebook id> opens its tab), and in
+ *  the open tab a row of its tasks to narrow it. */
 function draw_notebooks(cat, collections) {
-    const chosen = Object.fromEntries(FILTERS.map(([k]) => [k, new Set()]));
-    const values = (nb, k) => (k === "media" ? media_of(nb) : [nb[k] ?? "—"]);
-    const label = (k, v) => (k === "collection" ? collections.get(v)?.name ?? (v === "—" ? "None" : v) : v);
+    const ids = Object.keys(cat.sections).filter((id) => cat.notebooks.some((nb) => nb.section === id));
+    const tabs = new Map();
+    let current = null, task = null;
 
-    const bar = $("nb-filters");
-    for (const [k, title] of FILTERS) {
-        const all = [...new Set(cat.notebooks.flatMap((nb) => values(nb, k)))];
-        bar.append(h("div", { class: "nb-filter" }, h("span", { class: "nb-filter-name" }, title),
-            ...all.map((v) => h("button", {
-                class: "chip toggle", type: "button", "aria-pressed": "false", "data-k": k, "data-v": v,
-                onclick: (e) => {
-                    const on = !chosen[k].has(v);
-                    on ? chosen[k].add(v) : chosen[k].delete(v);
-                    e.currentTarget.setAttribute("aria-pressed", String(on));
-                    apply();
-                },
-            }, label(k, v)))));
+    for (const id of ids) {
+        const n = cat.notebooks.filter((nb) => nb.section === id).length;
+        const tab = h("button", { class: "tab", type: "button", role: "tab", id: `tab-${id}`, "aria-selected": "false",
+            onclick: () => { show(id); history.replaceState(null, "", `#s-${id}`); } },
+            cat.sections[id].title, h("span", { class: "count" }, String(n)));
+        tabs.set(id, tab);
+        $("nb-tabs").append(tab);
     }
+    $("nb-tabs").addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const i = ids.indexOf(current) + (e.key === "ArrowRight" ? 1 : -1);
+        const next = ids[(i + ids.length) % ids.length];
+        show(next);
+        tabs.get(next).focus();
+    });
 
-    const sections = [];
-    for (const [id, s] of Object.entries(cat.sections)) {
-        const list = cat.notebooks.filter((nb) => nb.section === id);
-        if (!list.length) continue;
-        const cards = list.map((nb) => [nb, notebook_card(nb, collections)]);
-        const el = h("section", { class: "nb-section", id: `s-${id}` },
-            h("h2", { class: "section-title" }, s.title, h("span", { class: "count" }, String(list.length))),
-            h("p", { class: "section-note" }, s.about),
-            h("div", { class: "nb-grid" }, cards.map(([, c]) => c)));
-        sections.push({ el, cards });
-        $("notebooks").append(el);
-    }
-
-    function apply() {
-        let shown = 0;
-        for (const { el, cards } of sections) {
-            let n = 0;
-            for (const [nb, card] of cards) {
-                const ok = FILTERS.every(([k]) => !chosen[k].size || values(nb, k).some((v) => chosen[k].has(v)));
-                card.hidden = !ok;
-                n += ok;
-            }
-            el.hidden = !n;
-            shown += n;
+    function show(id, focus_nb = null) {
+        current = id;
+        task = null;
+        for (const [k, t] of tabs) {
+            t.setAttribute("aria-selected", String(k === id));
+            t.tabIndex = k === id ? 0 : -1;
         }
-        $("nb-empty").hidden = shown > 0;
+        $("nb-note").textContent = cat.sections[id].about;
+        const list = cat.notebooks.filter((nb) => nb.section === id);
+        const tasks = [...new Set(list.map((nb) => nb.task))];
+        $("nb-filters").replaceChildren(...(tasks.length > 1 ? [
+            h("span", { class: "nb-filter-name" }, "Task"),
+            ...tasks.map((t) => h("button", { class: "chip toggle", type: "button", "aria-pressed": "false", "data-v": t,
+                onclick: (e) => {
+                    task = task === t ? null : t;
+                    for (const c of $("nb-filters").querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(c.dataset.v === task));
+                    for (const card of $("notebooks").children) card.hidden = !!task && card.dataset.task !== task;
+                },
+            }, t))] : []));
+        $("nb-filters").hidden = tasks.length < 2;
+        $("notebooks").setAttribute("aria-labelledby", `tab-${id}`);
+        $("notebooks").replaceChildren(...list.map((nb) => {
+            const card = notebook_card(nb, collections);
+            card.dataset.task = nb.task;
+            if (nb.id === focus_nb) card.classList.add("flash");
+            return card;
+        }));
+        $("nb-empty").hidden = list.length > 0;
+        if (focus_nb) document.getElementById(focus_nb)?.scrollIntoView({ block: "center" });
     }
 
-    // notebooks.html#<id>: the notebook (or section) a link points to.
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) {
-        if (target.classList.contains("nb-card")) target.classList.add("flash");
-        target.scrollIntoView({ block: target.classList.contains("nb-card") ? "center" : "start" });
+    // notebooks.html#s-<section> opens that tab; #<notebook id> opens its tab and marks its card.
+    function follow_hash() {
+        const hash = decodeURIComponent(location.hash.slice(1));
+        const nb = cat.notebooks.find((x) => x.id === hash);
+        if (nb) show(nb.section, nb.id);
+        else if (ids.includes(hash.replace(/^s-/, ""))) show(hash.replace(/^s-/, ""));
+        else if (!current) show(ids[0]);
     }
+    addEventListener("hashchange", follow_hash);
+    follow_hash();
 }
 
 // ---------------------------------------------------------------- pages
 
 async function start() {
     const page = document.body.dataset.page;
+    account($("account"));
     let platform;
     try {
         platform = await json("data/platform.json");

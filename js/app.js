@@ -3,7 +3,8 @@
 // Questions and messages are Arvest's dialogs (dialog.js: ask, tell), never the browser's;
 // menus and tips are drawn here too.
 import { Catalogue, FACETS, SORTERS, fold } from "./catalogue.js";
-import { Arvest, ArvestError, MAX_IMAGES, arvest_target, clip } from "./arvest.js";
+import { ArvestError, MAX_IMAGES, clip } from "./arvest.js";
+import { account, arvest, toast } from "./account.js";
 
 const PER_PAGE = 48;
 const FACET_SHOWN = 8;
@@ -35,7 +36,6 @@ const nf = new Intl.NumberFormat("fr-FR");
 // ------------------------------------------------------------------ state
 
 const catalogue = new Catalogue();
-const arvest = new Arvest(arvest_target());
 // The collection shown: collection.html?c=<id>, its files in data/collections/<id>/.
 const COLLECTION = (new URLSearchParams(location.search).get("c") ?? "pictoria").replace(/[^a-z0-9-]/g, "");
 const BASE = `data/collections/${COLLECTION}/`;
@@ -135,12 +135,6 @@ const aid_url = (ir) => config.finding_aid_url.replace("{ir}", ir);
 
 // ------------------------------------------------------------------ messages: toasts and tips
 
-function toast(message, { error = false, link = null } = {}) {
-    const t = h("div", { class: "toast" + (error ? " err" : ""), role: error ? "alert" : "status" }, message);
-    if (link) t.append(" ", h("a", { href: link.href, target: "_blank", rel: "noopener" }, link.label));
-    $("toasts").append(t);
-    setTimeout(() => t.remove(), error ? 9000 : 5000);
-}
 
 // Tips: any element with data-tip shows a card after a short hover (no browser tooltip).
 let tip = null, tip_timer = null;
@@ -196,103 +190,8 @@ function open_menu(button, items, current, choose) {
 
 // ------------------------------------------------------------------ the Arvest account
 
-function draw_account() {
-    const box = $("account");
-    box.replaceChildren();
-    const local = arvest.target.id === "local" ? h("span", { class: "target", "data-tip": "This page works with the Arvest run on this computer (?arvest=local)." }, "local") : null;
-    if (arvest.connected) {
-        box.append(local ?? "",
-            h("span", { class: "who", "data-tip": `Documents you add go to this Arvest account (${arvest.target.label}).` },
-                h("span", { class: "dot" }), "Arvest:", h("b", {}, arvest.name)),
-            h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, "Open Arvest"),
-            h("button", { type: "button", class: "btn ghost small", onclick: disconnect }, "Disconnect"));
-    } else {
-        box.append(local ?? "",
-            h("button", { type: "button", class: "btn external", onclick: () => login(), "data-tip": "Connect your Arvest account to add documents to it." }, "Connect to Arvest"));
-    }
-}
-arvest.on_change = () => { draw_account(); draw_detail(); draw_selbar(); };
-
-let refused = [];   // times of refused logins: a few in a row wait, so Arvest never bans the address
-
-/** The login card. Resolves true once connected, false when closed. */
-function login() {
-    return new Promise((resolve) => {
-        const email = h("input", { type: "email", autocomplete: "username", spellcheck: "false", placeholder: "you@example.org" });
-        const password = h("input", { type: "password", autocomplete: "current-password" });
-        const error = h("div", { class: "err", role: "alert" });
-        const cancel = h("button", { type: "button", class: "btn" }, "Cancel");
-        const ok = h("button", { type: "submit", class: "btn create" }, "Connect");
-        const form = h("form", { class: "login-form", novalidate: true },
-            h("label", {}, "Email", email),
-            h("label", {}, "Password", password),
-            error,
-            h("p", { class: "note" },
-                `Your email and password go only to Arvest (${arvest.target.label}). This page keeps the session in this tab until you close it or disconnect.`),
-            h("div", { class: "modal-buttons" }, cancel, ok));
-        const card = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "login-title" },
-            h("h2", { id: "login-title" }, "Connect to Arvest"), form);
-        const back = h("div", { class: "modal-back" }, card);
-        const before = document.activeElement;
-        const done = (value) => {
-            document.removeEventListener("keydown", keys, true);
-            back.remove();
-            before?.focus?.();
-            resolve(value);
-        };
-        const keys = (e) => {
-            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) done(false); }
-            else if (e.key === "Tab") {
-                const f = [email, password, cancel, ok];
-                const i = f.indexOf(document.activeElement);
-                e.preventDefault();
-                f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
-            }
-        };
-        cancel.onclick = () => done(false);
-        back.addEventListener("pointerdown", (e) => { if (e.target === back && !ok.disabled) done(false); });
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            error.textContent = "";
-            refused = refused.filter((t) => Date.now() - t < 120000);
-            if (refused.length >= 3) {
-                error.textContent = "Three refusals in a row: wait two minutes before trying again (Arvest blocks addresses that insist).";
-                return;
-            }
-            if (!email.value.trim() || !password.value) {
-                error.textContent = "Give your Arvest email and password.";
-                (email.value.trim() ? password : email).focus();
-                return;
-            }
-            ok.disabled = cancel.disabled = email.disabled = password.disabled = true;
-            ok.textContent = "Connecting…";
-            try {
-                await arvest.login(email.value.trim(), password.value);
-                refused = [];
-                done(true);
-                toast(`Connected to Arvest as ${arvest.name}.`);
-            } catch (err) {
-                if (err.kind === "refused") refused.push(Date.now());
-                error.textContent = err.message;
-                ok.disabled = cancel.disabled = email.disabled = password.disabled = false;
-                ok.textContent = "Connect";
-                password.select();
-            }
-        });
-        document.addEventListener("keydown", keys, true);
-        document.body.append(back);
-        email.focus();
-    });
-}
-
-async function disconnect() {
-    if (adding) {
-        await tell("Documents are being added to Arvest. Disconnect once they are done.");
-        return;
-    }
-    arvest.logout();
-    toast("Disconnected from Arvest.");
-}
+let acct = null;   // the account in the top bar (account.js), drawn at start
+const login = () => acct.login();
 
 // ------------------------------------------------------------------ corpora
 
@@ -984,7 +883,7 @@ function draw_sort() {
 
 async function start() {
     rail_splitter();
-    draw_account();
+    acct = account($("account"), { busy: () => adding, on_change: () => { draw_detail(); draw_selbar(); }, restore: false });
     try {
         config = await (await fetch(`${BASE}corpora.json`)).json();
         built = await fetch(`${BASE}corpus/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));

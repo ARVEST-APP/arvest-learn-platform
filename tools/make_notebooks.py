@@ -43,8 +43,13 @@ class Notebook:
     def md(self, s):
         self.cells.append({"cell_type": "markdown", "metadata": {}, "source": dedent(s)})
 
-    def code(self, s):
-        self.cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": dedent(s)})
+    def code(self, s, title=None):
+        """A code cell; with a title, folded: Colab shows only its title (form view), Jupyter hides its code."""
+        meta, src = {}, dedent(s)
+        if title:
+            meta = {"cellView": "form", "jupyter": {"source_hidden": True}}
+            src = f"#@title {title}\n" + src
+        self.cells.append({"cell_type": "code", "metadata": meta, "execution_count": None, "outputs": [], "source": src})
 
     def step(self, title, text=""):
         """A numbered section: ## 1 · Title."""
@@ -211,9 +216,9 @@ PIP_TOOLS = "!pip install -q --disable-pip-version-check git+https://github.com/
 
 
 def setup(nb, pips=(), imports="", note=""):
-    nb.md(f"## Setup\n\nInstalls what the notebook needs and defines a few helpers. {note}".strip())
+    nb.md(f"## Setup\n\nRun this cell first: it installs what the notebook needs and defines a few helpers (its code is folded: double-click it to see it). {note}".strip())
     lines = ['print("Installing…")', PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb.id) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
-    nb.code("\n".join(l for l in lines if l is not None))
+    nb.code("\n".join(l for l in lines if l is not None), title="⚙️ Setup: run me first")
 
 
 def connect_step(nb, text=""):

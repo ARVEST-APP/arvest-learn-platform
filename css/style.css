@@ -391,13 +391,21 @@ body[data-page="notebooks"] .topnav a[href="notebooks.html"]{background:var(--fg
 .panel-list .muted{font-size:12px; text-align:right; white-space:nowrap}
 .panel-go{align-self:flex-start; text-decoration:none; padding:5px 16px}
 
-/* notebooks.html */
-.nb-filters{display:flex; flex-direction:column; gap:8px; padding:12px 14px; background:var(--bg2); border:1px solid var(--line2); border-radius:8px; margin:0 0 10px}
-.nb-filter{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
-.nb-filter-name{width:84px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg3)}
+/* notebooks.html: a short head, one tab per kind, the open tab's tasks */
+.nb-head{display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; margin:0 0 14px}
+.nb-head .page-title{margin:0}
+.nb-head p{flex:1; min-width:280px; margin:0; font-size:13px; line-height:1.5; color:var(--fg2)}
+.tabs{display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--fg); margin:0 0 10px}
+.tab{font:inherit; font-size:13.5px; padding:7px 16px 6px; border:1px solid transparent; border-bottom:0; border-radius:8px 8px 0 0;
+  background:none; color:var(--fg2); cursor:pointer; margin-bottom:-1px; display:flex; align-items:center; gap:8px}
+.tab:hover{color:var(--fg); background:var(--bg3)}
+.tab[aria-selected="true"]{background:var(--bg2); border-color:var(--fg); color:var(--fg); font-weight:600}
+.tab .count{font:600 10.5px/1 var(--mono); color:var(--fg3)}
+.tab:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+.nb-filters{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 14px}
+.nb-filter-name{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--fg3); margin-right:4px}
 .chip.toggle{cursor:pointer; font:inherit; font-size:12px; color:var(--fg)}
 .chip.toggle[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
-.nb-section .count{font:600 11px/1 var(--mono); color:var(--fg3); margin-left:10px; vertical-align:middle}
 .nb-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:18px}
 .nb-card{display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--fg); border-radius:8px; box-shadow:4px 4px 0 var(--fg); overflow:hidden; scroll-margin:80px}
 .nb-card.flash{box-shadow:5px 5px 0 var(--accent); border-color:var(--accent)}
