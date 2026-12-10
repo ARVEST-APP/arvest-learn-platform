@@ -22,7 +22,9 @@ Unofficial: made with Arvest for the hackathon, not by the Archives nationales.
   (sessionStorage) until it is closed or *Disconnect*. A record becomes an Arvest document with
   its images (at most 60) and, in its IIIF manifest, its call number, date, corpus, finding
   aid, classification, places, people, subjects, note, a link to its page on the Archives
-  nationales' site and the attribution. Documents are made one at a time; a refused session
+  nationales' site and the attribution. It goes in the account's Documents folder
+  `PictorIA/<corpus>` (the document's own `metadata.folder`, as Arvest's Folders panel keeps
+  it: no other service needed). Documents are made one at a time; a refused session
   is dropped at once and never retried (Arvest bans addresses that insist).
 - Nothing is the browser's own: questions are Arvest's dialog (`js/dialog.js`, the same file as
   in Arvest's sibling tools), and the menus, tips, checkboxes and login card are drawn by the page.

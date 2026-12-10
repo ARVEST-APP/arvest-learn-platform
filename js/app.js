@@ -568,6 +568,11 @@ function draw_selbar() {
         h("button", { type: "button", class: "btn create", disabled: !!adding, onclick: () => add_records([...state.picked]) }, `Add ${nf.format(n)} to Arvest`));
 }
 
+// Where added documents go in the account's Documents: one folder per corpus, inside one for
+// the hackathon. A "/" in a corpus's title would make a subfolder: it becomes a dash.
+const FOLDER_ROOT = "PictorIA";
+const corpus_folder = (c) => `${FOLDER_ROOT}/${c.title.replace(/\//g, "-")}`;
+
 function arvest_document(r) {
     const c = corpus_of(r.k);
     const images = r.m.map(image_url);
@@ -578,6 +583,7 @@ function arvest_document(r) {
         images,
         thumbnail: images[0],
         homepage: record_url(r),
+        folder: corpus_folder(c),
         attribution: "Archives nationales (France)",
         metadata: [
             ["Cote", r.c], ["Date", r.d], ["Corpus", c.title],
@@ -597,7 +603,8 @@ async function add_records(keys) {
     if (records.length > 1) {
         const again = records.filter((r) => added.has(r.key)).length;
         const ok = await ask(`Add ${records.length} documents to your Arvest account?\n\n` +
-            `They go to ${arvest.name}'s documents (${arvest.target.label}), one at a time.` +
+            `They go to ${arvest.name}'s documents (${arvest.target.label}), one at a time, in the folder ` +
+            [...new Set(records.map((r) => `“${corpus_folder(corpus_of(r.k))}”`))].join(", ") + "." +
             (again ? ` ${again} of them were already added during this visit: they would be there twice.` : "") +
             (long.length ? ` ${long.length} have more than ${MAX_IMAGES} images: only their first ${MAX_IMAGES} go in.` : ""),
         { confirm: `Add ${records.length}` });
@@ -622,8 +629,9 @@ async function add_records(keys) {
             added.set(r.key, made.id);
             state.picked.delete(r.key);
             const extra = made.notes.length ? ` (${made.notes.join("; ")})` : "";
-            detail_status = { key: r.key, kind: made.notes.length ? "err" : "ok", text: `In your Arvest documents${extra}.` };
-            if (records.length === 1) toast(`“${clip(r.t, 60)}” is in your Arvest documents${extra}.`, { link: { href: made.url, label: "Open Arvest" } });
+            const where = `In your Arvest documents, folder ${corpus_folder(corpus_of(r.k))}`;
+            detail_status = { key: r.key, kind: made.notes.length ? "err" : "ok", text: `${where}${extra}.` };
+            if (records.length === 1) toast(`“${clip(r.t, 60)}” is in your Arvest documents, folder ${corpus_folder(corpus_of(r.k))}${extra}.`, { link: { href: made.url, label: "Open Arvest" } });
         } catch (e) {
             const message = e instanceof ArvestError ? e.message : `Something went wrong (${e.message}).`;
             detail_status = { key: r.key, kind: "err", text: `Not added. ${message}` };
@@ -646,6 +654,58 @@ async function add_records(keys) {
     }
 }
 
+// ------------------------------------------------------------------ the rail's width
+
+// A preference of the person at this computer (not of an Arvest account): kept bare.
+const RAIL = { key: "pictoria-rail-width", usual: 300, min: 220, max: () => Math.max(260, Math.round(innerWidth * 0.5)) };
+
+function set_rail(width, save = true) {
+    const w = Math.round(Math.min(Math.max(width, RAIL.min), RAIL.max()));
+    document.documentElement.style.setProperty("--rail-w", `${w}px`);
+    $("splitter").setAttribute("aria-valuenow", String(w));
+    if (save) { try { localStorage.setItem(RAIL.key, String(w)); } catch (e) { /* private mode */ } }
+    return w;
+}
+
+function rail_splitter() {
+    const bar = $("splitter");
+    bar.setAttribute("aria-valuemin", String(RAIL.min));
+    const kept = Number(localStorage.getItem(RAIL.key));
+    if (kept) set_rail(kept, false);
+    bar.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const start_x = e.clientX, start_w = document.querySelector(".rail").getBoundingClientRect().width;
+        bar.setPointerCapture(e.pointerId);   // the handle's own drag: nothing inside it to click
+        bar.classList.add("dragging");
+        document.body.classList.add("resizing");
+        const move = (ev) => set_rail(start_w + ev.clientX - start_x, false);
+        const up = (ev) => {
+            bar.removeEventListener("pointermove", move);
+            bar.removeEventListener("pointerup", up);
+            bar.removeEventListener("pointercancel", up);
+            bar.classList.remove("dragging");
+            document.body.classList.remove("resizing");
+            set_rail(start_w + ev.clientX - start_x);
+        };
+        bar.addEventListener("pointermove", move);
+        bar.addEventListener("pointerup", up);
+        bar.addEventListener("pointercancel", up);
+    });
+    bar.addEventListener("dblclick", () => set_rail(RAIL.usual));
+    bar.addEventListener("keydown", (e) => {
+        const now = document.querySelector(".rail").getBoundingClientRect().width;
+        const step = e.shiftKey ? 60 : 20;
+        if (e.key === "ArrowLeft") { e.preventDefault(); set_rail(now - step); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); set_rail(now + step); }
+        else if (e.key === "Home") { e.preventDefault(); set_rail(RAIL.usual); }
+    });
+    addEventListener("resize", () => {
+        const now = document.querySelector(".rail").getBoundingClientRect().width;
+        if (now > RAIL.max()) set_rail(now, false);
+    });
+}
+
 // ------------------------------------------------------------------ preferences, start
 
 function save_prefs() {
@@ -661,6 +721,7 @@ function draw_sort() {
 }
 
 async function start() {
+    rail_splitter();
     draw_account();
     try {
         config = await (await fetch("data/corpora.json")).json();

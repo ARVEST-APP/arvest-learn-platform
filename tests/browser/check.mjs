@@ -195,7 +195,7 @@ async function local_walk() {
     await click(".modal .btn.create");
     const ok = await until(`/In your Arvest documents|Not added/.test(document.querySelector(".detail-foot")?.textContent ?? "")`, 60000);
     const said = await js(`document.querySelector(".detail-foot .status")?.textContent`);
-    check(ok && /In your Arvest documents\.$/.test(said), `the local Arvest made the document: “${said}”`);
+    check(ok && /^In your Arvest documents, folder [^(]*\(années 1930\)\.$/.test(said), `the local Arvest made the document: “${said}”`);
     await shot("local_1_added");
 
     // Read it back through the API, as Arvest will show it.
@@ -205,6 +205,8 @@ async function local_walk() {
     const doc = list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
     check(doc?.title === title, `the newest document is the record (“${doc?.title}”)`);
     check(/F\/2\/4234/.test(doc?.description ?? "") && /FRAN_0528_.*-medium\.jpg$/.test(doc?.thumbnailUrl ?? ""), "its description and thumbnail were written");
+    const folder = (typeof doc?.metadata === "string" ? JSON.parse(doc.metadata) : doc?.metadata)?.folder;
+    check(folder === "PictorIA/Photographies de la région parisienne (années 1930)", `Arvest keeps it in its corpus's folder (“${folder}”)`);
     const json = await (await fetch(`http://localhost:9100/${doc.hash}/${doc.path.split("/").map(encodeURIComponent).join("/")}`)).json();
     const body = json.items?.[0]?.items?.[0]?.items?.[0]?.body;
     check(json.items?.length === 1 && /archives-nationales.*FRAN_0528_.*-medium\.jpg$/.test(body?.id ?? "") && body?.width > 0,
@@ -248,6 +250,31 @@ try {
     check(await js(`!!document.querySelector(".tip")`), "tips are the page's own cards, not the browser's");
     await shot("4_tip");
 
+    // The rail's edge, dragged with the mouse: wider, kept after a reload, back with a double-click.
+    const rail_w = () => js(`Math.round(document.querySelector(".rail").getBoundingClientRect().width)`);
+    const before_w = await rail_w();
+    const [sx, sy] = await centre("#splitter");
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: sx, y: sy });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: sx, y: sy, button: "left", clickCount: 1 });
+    for (let i = 1; i <= 8; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: sx + i * 15, y: sy, button: "left", buttons: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: sx + 120, y: sy, button: "left", clickCount: 1 });
+    const after_w = await rail_w();
+    check(Math.abs(after_w - before_w - 120) <= 2, `dragging the rail's edge widens it (${before_w} → ${after_w})`);
+    await shot("4b_wider");
+    await send("Page.reload");
+    await until(`document.querySelectorAll(".card").length > 0`);
+    check(Math.abs((await rail_w()) - after_w) <= 2, "its width is kept after a reload");
+    const [dx, dy] = await centre("#splitter");
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: dx, y: dy, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: dx, y: dy, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: dx, y: dy, button: "left", clickCount: 2 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: dx, y: dy, button: "left", clickCount: 2 });
+    await sleep(100);
+    check((await rail_w()) === 300, "a double-click puts back the usual width");
+    // The reload dropped the filter: choose Seine-et-Oise again for the rest of the walk.
+    await click(`.facet-row input`);
+    await until(`document.querySelectorAll(".chip").length === 1`);
+
     await click(".card .card-title");
     check(await until(`!document.getElementById("detail").hidden`), "a click opens the record in a card");
     check(await js(`document.querySelector(".detail .fields").textContent.includes("F/2/4234")`), "the record shows its call number");
@@ -279,6 +306,8 @@ try {
     const made = arvest.created_bodies[0];
     check(made?.manifestMedias?.[0]?.media?.[0]?.value?.endsWith("-medium.jpg") && made.idCreator === 7, "Arvest is sent the image's address and the account");
     check(arvest.patched[0]?.description?.includes("F/2/4234"), "its description carries the call number");
+    check(arvest.patched[0]?.metadata?.folder === "PictorIA/Photographies de la région parisienne (années 1930)",
+        `it goes in its corpus's folder (“${arvest.patched[0]?.metadata?.folder}”)`);
     const meta = arvest.json_written[0]?.json?.metadata?.map((m) => m.label.fr[0]) ?? [];
     check(meta.includes("Cote") && meta.includes("Notice") && arvest.json_written[0].json.requiredStatement, "the IIIF manifest gets the archival description and the attribution");
     await shot("9_added");

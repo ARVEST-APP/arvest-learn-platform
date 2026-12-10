@@ -41,6 +41,11 @@ export function clip(text, max = MAX_FIELD) {
     return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t;
 }
 
+/** A folder path as Arvest's Documents page writes it: "a / b//c/" -> "a/b/c". */
+export function norm_folder(path) {
+    return String(path ?? "").split("/").map((p) => p.trim()).filter(Boolean).join("/");
+}
+
 /** A stored file's name in an address (Arvest names files encodeURIComponent(title)). */
 function path_in_url(path) {
     return String(path ?? "").split("/").map((p) => encodeURIComponent(p)).join("/");
@@ -149,7 +154,8 @@ export class Arvest {
      * document it made: it is found as the account's own newest one that was not there before).
      *
      * @param {{ title: string, description: string, images: string[], thumbnail: string,
-     *           metadata: [string, string][], homepage?: string, attribution?: string }} doc
+     *           metadata: [string, string][], homepage?: string, attribution?: string,
+     *           folder?: string }} doc   folder: a path in the account's Documents ("PictorIA/Plans…")
      * @param {(step: string) => void} [on_step]
      * @returns {Promise<{ id, title, url }>}
      */
@@ -194,7 +200,13 @@ export class Arvest {
             .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
         if (!made) throw new ArvestError("made-unknown", "Arvest says it made the document, but it is not in your list. Look in Arvest before adding it again.");
 
-        on_step("Writing its title and description…");
+        on_step(doc.folder ? "Writing its title, description and folder…" : "Writing its title and description…");
+        // The folder is the document's own: metadata.folder, as Arvest's Documents page keeps it
+        // (arvest-playground docs/folders.md). Whatever else its metadata holds is kept.
+        let metadata = made.metadata;
+        if (typeof metadata === "string") { try { metadata = JSON.parse(metadata); } catch (e) { metadata = {}; } }
+        metadata = { ...(metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {}) };
+        if (doc.folder) metadata.folder = norm_folder(doc.folder);
         const saved = await this._fetch("/link-manifest-group/manifest", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -203,10 +215,11 @@ export class Arvest {
                 title,
                 description: clip(doc.description),
                 thumbnailUrl: doc.thumbnail ?? made.thumbnailUrl,
+                metadata,
             }),
         });
         const notes = [];
-        if (!saved.ok) notes.push("its description could not be written");
+        if (!saved.ok) notes.push(doc.folder ? "its description and folder could not be written" : "its description could not be written");
 
         on_step("Writing the archival description…");
         const json_url = `${this.target.resources}/${made.hash}/${path_in_url(made.path)}`;

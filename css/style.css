@@ -114,7 +114,7 @@ input[type=checkbox]:disabled{opacity:.4; cursor:default}
 
 /* ---------------------------------------------------------------- layout */
 main{flex:1; display:flex; min-height:0}
-.rail{width:var(--rail-w); flex:none; background:var(--bg2); border-right:1px solid var(--line); overflow:auto;
+.rail{width:var(--rail-w); flex:none; background:var(--bg2); border-right:1px solid var(--line); min-width:0; overflow:auto;
   display:flex; flex-direction:column}
 .rail-section{padding:12px 14px 14px; border-bottom:1px solid var(--line)}
 .rail-section h2{margin:0 0 8px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--fg3); font-weight:600;
@@ -123,6 +123,13 @@ main{flex:1; display:flex; min-height:0}
 .linkbtn{border:0; background:none; color:var(--accent2); cursor:pointer; padding:0; font-size:11px; text-transform:none; letter-spacing:0}
 .linkbtn:hover{color:var(--accent); text-decoration:underline}
 .results-pane{flex:1; min-width:0; display:flex; flex-direction:column; position:relative}
+/* the rail's edge, dragged to resize it (app.js) */
+.splitter{width:7px; margin:0 -3px; flex:none; cursor:col-resize; position:relative; z-index:5; touch-action:none}
+.splitter::after{content:""; position:absolute; top:0; bottom:0; left:3px; width:1px; background:transparent; transition:background .1s}
+.splitter:hover::after,.splitter:focus-visible::after,.splitter.dragging::after{background:var(--accent2); width:2px; left:2.5px}
+.splitter:focus-visible{outline:none}
+body.resizing{cursor:col-resize; user-select:none; -webkit-user-select:none}
+body.resizing *{cursor:col-resize!important}
 
 /* corpora */
 .corpus{display:grid; grid-template-columns:auto 1fr auto; gap:3px 9px; align-items:start; padding:6px 8px; margin:0 -8px;
