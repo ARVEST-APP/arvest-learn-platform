@@ -12,7 +12,7 @@ At most 20 pages a minute (the Library's limit): no hurry.
 
 | corpus | first page |
 |---|---|
-| fsa-color | https://www.loc.gov/collections/fsa-owi-color-photographs/?fo=json&c=100&sp=1 |
+| fsa-c | https://www.loc.gov/collections/fsa-owi-color-photographs/?fo=json&c=100&sp=1 |
 | lange | https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lange,+dorothea&fo=json&c=100&sp=1 |
 | evans | https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:evans,+walker&fo=json&c=100&sp=1 |
 | lee | https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lee,+russell&fo=json&c=100&sp=1 |
@@ -22,6 +22,6 @@ If a link answers no results, open the collection without `fo=json`, choose the 
 under *Contributor*, then add `&fo=json&c=100&sp=1` to the address.
 
 Russell Lee and Dorothea Lange made thousands of photographs each: the first pages (a few
-hundred) are enough to start; the build takes what is there. Then the build script for this
-collection (`tools/build_fsa.py`, written once the first files are here) makes
-`data/collections/fsa/corpus/`.
+hundred) are enough to start; the build takes what is there. Then `python3 -I tools/build_fsa.py`
+makes `data/collections/fsa/corpus/`. Saved so far (2026-12-10): the first page of each, as
+`<corpus>.json`; next pages go in `<corpus>/2.json`, `<corpus>/3.json`…

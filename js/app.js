@@ -313,6 +313,7 @@ function draw_corpora() {
         const line = status === "loading" ? h("span", { class: "state" }, h("span", { class: "spinner" }), `Loading ${nf.format(here.kb)} KB…`)
             : status === "error" ? h("span", { class: "state warn" }, "Could not be loaded. ", h("button", { type: "button", class: "linkbtn", onclick: () => load_corpus(c.id) }, "Try again"))
             : here.missing ? h("span", { class: "state warn", "data-tip": `${here.missing} of its finding aids are still to be downloaded.` }, `${here.finding_aids} of ${here.finding_aids + here.missing} finding aids`)
+            : here.total > here.saved ? h("span", { class: "state", "data-tip": `${nf.format(here.saved)} of its ${nf.format(here.total)} records are saved here so far.` }, `${nf.format(here.saved)} of ${nf.format(here.total)} saved so far`)
             : status !== "ready" && here.kb >= BIG_KB ? h("span", { class: "state" }, `${nf.format(Math.round(here.kb / 1024))} MB to load when ticked`)
             : null;
         box.append(h("label", { class: "corpus" },
@@ -548,7 +549,7 @@ function thumb(r, large = false) {
         box.append(h("span", { class: "none" }, "No image online"));
         return box;
     }
-    const img = h("img", { src: image_url(r.m[0], r.k), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
+    const img = h("img", { src: image_url(r.tn ?? r.m[0], r.k), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
     img.addEventListener("error", () => img.replaceWith(h("span", { class: "none" }, "Image unavailable")));
     box.append(img);
     if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, `${r.m.length} images`));

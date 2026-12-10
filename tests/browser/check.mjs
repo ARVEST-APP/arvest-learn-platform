@@ -121,6 +121,10 @@ handlers.push(async (msg) => {
         return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(placeholder(name)),
             responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, ...cors] });
     }
+    if (url.startsWith("https://tile.loc.gov/")) {   // the FSA photographs: a placeholder, never the real server
+        return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(placeholder(url.split("/").pop())),
+            responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, ...cors] });
+    }
     if (url.startsWith("https://api.arvest.app/")) {
         const [code, json] = api(request.method, url, request.postData);
         return send("Fetch.fulfillRequest", { requestId, responseCode: code, body: b64(JSON.stringify(json)),
@@ -225,15 +229,36 @@ async function local_walk() {
 // ------------------------------------------------------------------ the walk
 try {
     if (LOCAL) { await local_walk(); throw "done"; }
-    // The landing page: the collections and the notebooks.
+    // The home page: two overviews, each opening its own page.
     await send("Page.navigate", { url: PAGE });
-    check(await until(`document.querySelectorAll(".coll-card").length === 3`), "the landing page shows three collections");
-    check(await until(`/documents/.test(document.querySelector(".coll-card").textContent)`), "the first, ready, counts its documents");
-    check(await js(`document.querySelectorAll(".coll-card.soon").length === 2`), "the other two are in preparation");
-    check(await js(`[...document.querySelectorAll(".nb-row a")].some((a) => a.href === "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria-exercises.ipynb")`), "the PictorIA notebook opens in Colab");
-    await shot("0_landing");
+    check(await until(`document.querySelectorAll("#collections li").length === 3 && document.querySelectorAll("#notebooks li").length === 4`), "the home page sums up the collections and the notebooks' sections");
+    check(await js(`/documents/.test(document.querySelector("#collections li").textContent) && /in preparation/.test(document.querySelectorAll("#collections li")[2].textContent)`), "ready collections count their documents, the others say they are in preparation");
+    check(await js(`!!document.querySelector('a.panel-go[href="collections.html"]') && !!document.querySelector('a.panel-go[href="notebooks.html"]')`), "each overview opens its page");
+    await shot("0_home");
+    await send("Page.navigate", { url: PAGE + "collections.html" });
+    check(await until(`document.querySelectorAll(".coll-card").length === 3`), "the collections page shows three collections");
+    check(await js(`document.querySelectorAll(".coll-card.soon").length === 1 && /478 documents/.test(document.querySelectorAll(".coll-card")[1].textContent)`), "FSA is built (478 documents), Avignon in preparation");
+    await shot("0_collections");
+    await send("Page.navigate", { url: PAGE + "notebooks.html" });
+    check(await until(`document.querySelectorAll(".nb-card").length === 18`), "the notebooks page shows the 18 notebooks");
+    check(await js(`[...document.querySelectorAll(".nb-section h2")].map((h) => h.firstChild.textContent).join("|") === "Arvest basics|Workflows|PictorIA exercises|FSA / OWI exercises"`), "in four sections");
+    check(await js(`[...document.querySelectorAll(".nb-card a")].some((a) => a.href === "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-lapie-places.ipynb")`), "a notebook opens in Colab");
+    check(await js(`[...document.querySelectorAll(".nb-schema")].every((i) => i.src.includes("/notebooks/schemas/") && i.src.endsWith(".svg"))`), "each card shows its diagram");
+    await click('.chip.toggle[data-k="task"][data-v="Classify"]');
+    check(await until(`[...document.querySelectorAll(".nb-card")].filter((c) => !c.hidden).length === 2`), "the Classify filter keeps two notebooks");
+    check(await js(`[...document.querySelectorAll(".nb-section")].filter((s) => !s.hidden).length === 1`), "and hides the sections left empty");
+    await click('.chip.toggle[data-k="collection"][data-v="fsa"]');
+    check(await until(`!document.getElementById("nb-empty").hidden`), "with FSA as well, nothing is left, and the page says so");
+    await shot("0_notebooks_filtered");
+    await send("Page.navigate", { url: PAGE + "notebooks.html#pictoria-lapie-places" });
+    await send("Page.reload", {});
+    check(await until(`document.getElementById("pictoria-lapie-places")?.classList.contains("flash")`), "a link to a notebook marks its card");
+    await sleep(300);
+    check(await js(`(() => { const r = document.getElementById("pictoria-lapie-places").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })()`), "and shows it");
+    await shot("0_notebook_link");
     await send("Page.navigate", { url: PAGE + "collection.html?c=fsa" });
-    check(await until(`document.querySelectorAll(".later-row").length === 5 && document.getElementById("coll-name").textContent === "FSA / OWI"`), "a collection in preparation lists its corpora to come");
+    check(await until(`document.querySelectorAll(".card").length > 0 && document.getElementById("coll-name").textContent === "FSA / OWI"`), "the FSA collection shows its photographs");
+    check(await js(`[...document.querySelectorAll(".card img")].some((i) => i.src.startsWith("https://tile.loc.gov/"))`), "their thumbnails come from the Library of Congress");
     await send("Page.navigate", { url: PAGE + "collection.html?c=pictoria&corpus=photos-idf" });
     check(await until(`document.title === "PictorIA · Arvest Learn"`), "a collection's page is titled with its name");
     check(await until(`document.querySelectorAll(".card").length > 0`), "the corpus loads and its documents show at once (browse first)");
@@ -436,7 +461,7 @@ try {
     await shot("14_films");
 
     check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);
-    const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app/.test(r));
+    const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app|tile\.loc\.gov/.test(r));
     check(elsewhere.length === 0, `nothing else was asked of the internet ${elsewhere.slice(0, 3).join(", ")}`);
     check(console_errors.length === 0, `no error in the console ${console_errors.slice(0, 2).join(" | ")}`);
 } catch (e) {

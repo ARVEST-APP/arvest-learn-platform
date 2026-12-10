@@ -4,9 +4,10 @@ Open corpora and notebooks for workshops with [Arvest](https://arvest.app): brow
 collection, add the documents you need to your own Arvest account, then work on them with a
 notebook in Google Colab. A static site (GitHub Pages); it changes nothing in Arvest.
 
-- **The landing page** (`index.html`, `js/landing.js`, `data/platform.json`): the collections,
-  and the notebooks with an *Open in Colab* button (this repository's `notebooks/`, and
-  [ARVEST-APP/ml-notebooks](https://github.com/ARVEST-APP/ml-notebooks)).
+- **The home page** (`index.html`): two overviews, each opening its page:
+  `collections.html` (the collections, `data/platform.json`) and `notebooks.html` (the
+  notebooks, `notebooks/catalogue.json`, filtered by task, media and collection). One script,
+  `js/landing.js`, draws all three (`<body data-page>`).
 - **A collection** (`collection.html?c=<id>`, `js/app.js`): its corpora, from
   `data/collections/<id>/corpora.json` (descriptions, rights, address templates, Arvest folder)
   and `corpus/<corpus>.json`, built from sources saved **by hand** in `sources/<id>/` (each
@@ -16,15 +17,13 @@ notebook in Google Colab. A static site (GitHub Pages); it changes nothing in Ar
 | collection | state |
 |---|---|
 | PictorIA (Archives nationales, hackathon of 16-18 December 2026) | 8 corpora built |
-| FSA / OWI (Library of Congress) | 5 corpora proposed: sources to save (`sources/fsa/LINKS.md`) |
+| FSA / OWI (Library of Congress) | 5 corpora built from saved search pages (`tools/build_fsa.py`): 478 photographs so far, free to use only |
 | Festival d'Avignon | 2 corpora proposed: sources to choose (`sources/avignon/LINKS.md`) |
 
 Unofficial: made with Arvest, not by the institutions whose documents it shows. Each corpus
 says its source and its terms (*About this corpus*).
 
 ## PictorIA: how it works
-
-## How it works
 
 - **The data** is the Archives nationales' finding aids (EAD XML), downloaded **by hand** from
   the links in [sources/pictoria/LINKS.md](sources/pictoria/LINKS.md) (their open data on data.gouv.fr, Licence
@@ -59,8 +58,13 @@ says its source and its terms (*About this corpus*).
 
 ## Use it on this computer
 
+On Jacob's computer, Runner serves it (project *arvest-learn*, http://localhost:3030).
+
 ```bash
 python3 -I tools/build_pictoria.py                     # sources/pictoria/**/*.xml -> data/collections/pictoria/corpus/ (30 s)
+python3 -I tools/build_fsa.py                          # sources/fsa/downloaded_sources/*.json -> data/collections/fsa/corpus/
+python3 -I tools/notebook_schemas.py                   # the notebooks' animated diagrams -> notebooks/schemas/
+python3 -I tools/make_notebooks.py                     # the notebooks -> notebooks/<section>/*.ipynb + catalogue.json
 python3 -I -m http.server 3030 --bind 127.0.0.1        # then http://localhost:3030/ (not the file itself:
                                                        # browsers load no modules from file://)
 ```
@@ -85,11 +89,25 @@ one image added from the Archives nationales, as a visitor's browser would).
 
 ## Notebooks
 
-`notebooks/pictoria-exercises.ipynb`: one approach to each PictorIA corpus's challenge
-(closed-list search, people in the inventories, what the ecclesiastics' inventory leaves out,
-zero-shot labels with CLIP, grouping by similarity), then results written back to the Arvest
-documents. It loads the corpora from this repository and works on images participants save and
-upload themselves. Its Colab link assumes the repository is `ARVEST-APP/arvest-learn-platform`.
+Written in `tools/make_notebooks.py`, never edited in Colab: run it after a change. 18 notebooks,
+in four sections (`notebooks/arvest/`, `workflows/`, `pictoria/`, `fsa/`), all in one layout:
+an animated diagram (`notebooks/schemas/*.svg`, from `tools/notebook_schemas.py`, shown from
+GitHub Pages since Colab won't show SVGs from raw.githubusercontent), what it does and needs,
+Setup, numbered steps, Back in Arvest, Clean up.
+
+- They use the **online Arvest**: `connect()` asks for the email and password when it runs
+  (`input`, `getpass`; nothing stored). `ARVEST_API`, `ARVEST_EMAIL`… in the environment point
+  them elsewhere, for tests.
+- Users **choose** their own documents (`choose()`: numbers, ranges or title words), instead
+  of fixed identifiers; what a notebook makes is marked (`identifier: arvest-learn:<id>`) so
+  its Clean up step finds it, and removes it only with `REMOVE = True`.
+- The basics and workflows recreate [ARVEST-APP/ml-notebooks](https://github.com/ARVEST-APP/ml-notebooks)
+  (connect, upload, link media and manifests, build a manifest, embeddings map, shots, frames,
+  speech, network). PictorIA: one notebook per corpus and challenge, on the corpora of this
+  repository and on images participants save and upload themselves (`download()` refuses the
+  AN's site). FSA: colour palettes, from tile.loc.gov (free images, one at a time).
+- Checked here: every cell compiles; the PictorIA and FSA data cells run on the real corpora
+  (`LOCAL_DATA=<data folder>`). Not yet run in Colab, nor against an Arvest account.
 
 ## Fonts
 
@@ -102,4 +120,4 @@ Without them the page falls back to a system monospace. Copy them from
 
 GitHub Pages from the repository's root (all paths are relative), as
 `ARVEST-APP/arvest-learn-platform`. Before publishing: the fonts decided, the page read once on
-arvest.app with a test account, the notebook run once in Colab.
+arvest.app with a test account, each notebook run once in Colab.

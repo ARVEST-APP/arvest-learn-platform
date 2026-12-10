@@ -1,6 +1,6 @@
 {
  "name": "FSA / OWI",
- "subtitle": "Farm Security Administration & Office of War Information photographs · Library of Congress",
+ "subtitle": "Farm Security Administration & Office of War Information photographs, 1935–1944 · Library of Congress",
  "folder": "FSA-OWI",
  "challenge_label": "Suggested exercise",
  "source": "the Library of Congress",
@@ -15,80 +15,75 @@
    "id": "fsa-color",
    "title": "Colour photographs (1939–1944)",
    "typology": "Photographs (colour transparencies)",
-   "views": "to be counted",
+   "views": "1 623 photographs at the Library of Congress",
    "levels": [
-    "Lieu"
+    "State",
+    "City"
    ],
    "about": "The FSA and OWI's colour transparencies, among the earliest colour documentary photographs of the United States.",
    "ai": "Colour analysis: dominant palettes by year and region; compare with black-and-white views of the same places.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "status": "awaiting",
-   "why": "Its records are to be saved by hand from the Library of Congress (sources/fsa/LINKS.md).",
    "link": "https://www.loc.gov/collections/fsa-owi-color-photographs/"
   },
   {
    "id": "lange",
    "title": "Dorothea Lange",
    "typology": "Photographs (black-and-white negatives)",
-   "views": "to be counted",
+   "views": "5 395 photographs at the Library of Congress",
    "levels": [
-    "Lieu"
+    "State",
+    "City"
    ],
    "about": "Dorothea Lange's photographs for the FSA: migrant workers, the Dust Bowl, California.",
    "ai": "Find the sittings: group the frames of one session by visual similarity, then order them.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "status": "awaiting",
-   "why": "Its records are to be saved by hand from the Library of Congress (sources/fsa/LINKS.md).",
    "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lange,+dorothea"
   },
   {
    "id": "evans",
    "title": "Walker Evans",
    "typology": "Photographs (black-and-white negatives)",
-   "views": "to be counted",
+   "views": "840 photographs at the Library of Congress",
    "levels": [
-    "Lieu"
+    "State",
+    "City"
    ],
    "about": "Walker Evans's photographs for the FSA: vernacular architecture, shop fronts, the South.",
    "ai": "Read the signs: text detection and OCR on shop fronts and posters.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "status": "awaiting",
-   "why": "Its records are to be saved by hand from the Library of Congress (sources/fsa/LINKS.md).",
    "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:evans,+walker"
   },
   {
    "id": "lee",
    "title": "Russell Lee",
    "typology": "Photographs (black-and-white negatives)",
-   "views": "to be counted",
+   "views": "24 987 photographs at the Library of Congress",
    "levels": [
-    "Lieu"
+    "State",
+    "City"
    ],
    "about": "Russell Lee's photographs for the FSA, among them the Pie Town, New Mexico, series (1940).",
    "ai": "Interiors: object detection in homes; compare what is found across places.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "status": "awaiting",
-   "why": "Its records are to be saved by hand from the Library of Congress (sources/fsa/LINKS.md).",
    "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lee,+russell"
   },
   {
    "id": "parks",
    "title": "Gordon Parks",
    "typology": "Photographs (black-and-white negatives)",
-   "views": "to be counted",
+   "views": "1 941 photographs at the Library of Congress",
    "levels": [
-    "Lieu"
+    "State",
+    "City"
    ],
    "about": "Gordon Parks's photographs for the FSA and OWI, Washington, D.C., 1942–1943.",
    "ai": "Portraits: face detection and framing, from close-up to group.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "status": "awaiting",
-   "why": "Its records are to be saved by hand from the Library of Congress (sources/fsa/LINKS.md).",
    "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:parks,+gordon"
   }
  ]

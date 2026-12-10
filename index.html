@@ -7,15 +7,19 @@
 <meta name="description" content="Open corpora and notebooks for workshops with Arvest: browse a collection, add documents to your Arvest account, work on them with a notebook.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
-<script src="js/dialog.js"></script>
 <script type="module" src="js/landing.js"></script>
 </head>
-<body class="landing">
+<body class="landing" data-page="home">
 <header class="topbar">
   <a class="brand" href="./">
     <img src="favicon.svg" alt="">
     <h1>Arvest Learn</h1>
   </a>
+  
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+  </nav>
   <span class="spacer"></span>
   <a class="btn ghost small" href="https://workspace.arvest.app/playground/documents" target="_blank" rel="noopener">Open Arvest ↗</a>
 </header>
@@ -23,16 +27,29 @@
   <section class="intro">
     <p id="about"></p>
   </section>
-  <section aria-labelledby="h-collections">
-    <h2 class="section-title" id="h-collections">Collections</h2>
-    <div class="collections" id="collections"></div>
-  </section>
-  <section aria-labelledby="h-notebooks">
-    <h2 class="section-title" id="h-notebooks">Notebooks</h2>
-    <p class="section-note">Python notebooks that run in Google Colab, nothing to install: open one, then run its cells in order. They use the <a href="https://github.com/ARVEST-APP/arvest-api" target="_blank" rel="noopener">arvestapi</a> package to work with your Arvest account.</p>
-    <div id="notebooks"></div>
-  </section>
-  <footer class="landing-foot">Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms.</footer>
+  <div class="overview">
+    <section class="panel" aria-labelledby="h-collections">
+      <div class="panel-head">
+        <span class="panel-kicker">1 · Find documents</span>
+        <h2 id="h-collections">Collections</h2>
+        <p>Open corpora from archives and libraries, ready for a workshop: browse them, choose documents, add them to your Arvest account.</p>
+      </div>
+      <img class="panel-schema" src="notebooks/schemas/link-manifest.svg" alt="">
+      <ul class="panel-list" id="collections"></ul>
+      <a class="btn create panel-go" href="collections.html">See the collections →</a>
+    </section>
+    <section class="panel" aria-labelledby="h-notebooks">
+      <div class="panel-head">
+        <span class="panel-kicker">2 · Work on them</span>
+        <h2 id="h-notebooks">Notebooks</h2>
+        <p id="nb-about"></p>
+      </div>
+      <img class="panel-schema" id="nb-schema" src="notebooks/schemas/embeddings.svg" alt="">
+      <ul class="panel-list" id="notebooks"></ul>
+      <a class="btn create panel-go" href="notebooks.html">See the notebooks →</a>
+    </section>
+  </div>
+  <footer class="landing-foot">Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
 </main>
 </body>
 </html>
