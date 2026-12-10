@@ -252,7 +252,7 @@ try {
     check(await js(`document.querySelectorAll(".coll-card.soon").length === 0 && /478 documents/.test(document.querySelectorAll(".coll-card")[1].textContent) && /18 documents/.test(document.querySelectorAll(".coll-card")[2].textContent)`), "FSA (478 documents) and Avignon (Café Müller, 18) are built");
     await shot("0_collections");
     await send("Page.navigate", { url: PAGE + "notebooks.html" });
-    check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 5`), "the notebooks page has four tabs, the first (Arvest basics, 5) open");
+    check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 8`), "the notebooks page has four tabs, the first (Arvest basics, 8) open");
     check(await js(`[...document.querySelectorAll(".tab")].map((t) => t.firstChild.textContent).join("|") === "Arvest basics|Workflows|PictorIA exercises|FSA / OWI exercises"`), "one tab per kind");
     check(await js(`[...document.querySelectorAll(".nb-schema")].every((i) => i.src.includes("/notebooks/schemas/") && i.src.endsWith(".svg"))`), "each card shows its diagram");
     await click("#tab-pictoria");

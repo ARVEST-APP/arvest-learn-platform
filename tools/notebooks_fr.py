@@ -21,6 +21,9 @@ TERMS = {
     "Explore": "Explorer",
     "Extract": "Extraire",
     "Get started": "Premiers pas",
+    "Describe": "Décrire",
+    "Organise": "Organiser",
+    "Annotate": "Annoter",
     "Measure": "Mesurer",
     "Network": "Réseau",
     "Search": "Rechercher",
@@ -48,6 +51,7 @@ TERMS = {
         "Un compte Arvest ; des images dans vos documents Arvest, ou l'exemple (photographies couleur de la FSA)",
     "Images saved from Arvest Learn (pages of several dossiers); an Arvest account for the last step":
         "Des images enregistrées depuis Arvest Learn (pages de plusieurs dossiers) ; un compte Arvest pour la dernière étape",
+    "An Arvest account (your documents, or Arvest Learn's examples)": "Un compte Arvest (vos documents, ou les exemples d'Arvest Learn)",
     "An Arvest account (your image documents, or Arvest Learn's examples)": "Un compte Arvest (vos documents image, ou les exemples d'Arvest Learn)",
     "An Arvest account (your video documents, uploaded to Arvest or linked from PeerTube, not YouTube; or Arvest Learn's examples)": "Un compte Arvest (vos documents vidéo, téléversés dans Arvest ou liés depuis PeerTube, pas YouTube ; ou les exemples d'Arvest Learn)",
     "An Arvest account (your video documents, or Arvest Learn's examples)": "Un compte Arvest (vos documents vidéo, ou les exemples d'Arvest Learn)",
@@ -87,6 +91,22 @@ NOTEBOOKS = {
         "title": "Créer un manifeste IIIF à partir d'une image",
         "about": "Construire pas à pas un manifeste IIIF autour d'images de vos documents Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
         "steps": ["Se connecter et choisir des images", "Lire leur taille", "Construire le manifeste : canevas, page d'annotations, annotation de peinture, vignette", "Le téléverser et l'ouvrir", "La version rapide"],
+    },
+    "edit-descriptions": {
+        "title": "Modifier titres, descriptions et données dans un tableau",
+        "about": "Lire vos documents dans un tableau (titre, description, dossier, données, métadonnées de leur manifeste, métadonnées de bibliothèque), le modifier dans le notebook ou dans un tableur, voir ce qui va changer, puis l'écrire dans Arvest ; les anciennes valeurs peuvent être remises.",
+        "steps": ["Se connecter à Arvest", "Choisir des documents", "Les lire dans un tableau", "Modifier le tableau, ici ou dans un tableur", "Voir ce qui va changer",
+                  "Écrire les changements dans Arvest", "Les réunir dans un projet", "Remettre les anciennes valeurs (si vous le souhaitez)"],
+    },
+    "build-project": {
+        "title": "Construire un projet par le code",
+        "about": "Écrire un projet en JSON : vos documents disposés selon une règle (grille, frise chronologique, une colonne par dossier), des groupes, des liens, des notes et un objet Métadonnées ; l'envoyer dans Arvest, puis le relire et le modifier.",
+        "steps": ["Se connecter à Arvest", "Choisir des documents", "Choisir une disposition", "Écrire le JSON du projet", "L'envoyer comme projet", "Le relire et le modifier"],
+    },
+    "annotations-table": {
+        "title": "Des annotations vers et depuis un tableau",
+        "about": "Exporter les annotations de vos documents dans un tableau (CSV : texte, mots-clés, zone, moment), et transformer un tableau que vous avez écrit (dans un tableur, ou par un autre programme) en annotations dans Arvest.",
+        "steps": ["Se connecter à Arvest", "Choisir des documents", "Leurs annotations en tableau", "Écrire de nouvelles annotations en tableau", "Vérifier les lignes", "Les ajouter dans Arvest"],
     },
     "image-embeddings-projection": {
         "title": "Disposer une collection d'images par ressemblance",

@@ -239,6 +239,54 @@ S["words"] = ("What the descriptions say: dates and frequent words", lambda: svg
     "".join(appear(f"ww{i}", 12 + i * 7) for i in range(7))))
 
 
+S["describe"] = ("Your documents as a table: change titles, descriptions and data, then write them back", lambda: svg("describe", "Your documents as a table: change titles, descriptions and data, then write them back",
+    '<text class="h" x="24" y="34">a table of your documents</text>'
+    + f'<rect x="24" y="46" width="250" height="128" rx="4" fill="#fff" stroke="{INK}" stroke-width="1.2"/>'
+    + "".join(f'<text x="{x}" y="62" style="font-weight:600">{t}</text>' for x, t in [(32, "title"), (128, "data: year"), (204, "place")])
+    + f'<line x1="24" y1="68" x2="274" y2="68" stroke="{INK}"/>'
+    + "".join(f'<line x1="24" y1="{90+i*24}" x2="274" y2="{90+i*24}" stroke="{LINE}"/>' for i in range(3))
+    + "".join(f'<text x="32" y="{83+i*24}">{t}</text>' for i, t in enumerate(["Café Müller", "Rehearsal 2", "Programme", "Plan 12"]))
+    + "".join(f'<text x="128" y="{83+i*24}" class="a o{i}">{t}</text>' for i, t in enumerate(["", "", "", ""]))
+    + "".join(f'<g class="a c{i}"><rect x="122" y="{71+i*24}" width="70" height="18" rx="2" fill="{PURPLE}" fill-opacity=".18"/><text x="128" y="{83+i*24}">{t}</text></g>' for i, t in enumerate(["1995", "2008", "1980", "1827"]))
+    + "".join(f'<text x="204" y="{83+i*24}">{t}</text>' for i, t in enumerate(["Avignon", "Paris", "Buenos Aires", "Paris"]))
+    + arrow(284, 110, 318, "a ar")
+    + arvest_box(326, 30, 132, 140, "Arvest · Data")
+    + "".join(f'<g class="a d{i}"><rect x="336" y="{62+i*26}" width="112" height="20" rx="3" fill="#fff" stroke="{MUTED}"/><text x="342" y="{76+i*26}">{t}</text></g>'
+              for i, t in enumerate(["year 1995", "year 2008", "year 1980", "year 1827"])),
+    "".join(appear(f"c{i}", 8 + i * 8, dy=0) for i in range(4)) + appear("ar", 44, dy=0) + "".join(appear(f"d{i}", 50 + i * 6) for i in range(4))))
+
+S["project"] = ("A project written as JSON, then opened in Arvest", lambda: svg("project", "A project written as JSON, then opened in Arvest",
+    '<text class="h" x="24" y="34">project.json</text>'
+    + f'<rect x="24" y="46" width="170" height="128" rx="6" fill="#1d1d1d"/>'
+    + "".join(f'<text x="{34+ind*10}" y="{64+i*15}" class="a j{i}" style="fill:{col}">{t}</text>' for i, (ind, t, col) in enumerate([
+        (0, '{"workspaces": [{', "#ddd"), (1, '"items": [ … ],', BLUE), (1, '"groups": [ … ],', "#f0b8f0"), (1, '"edges": [ … ]', "#ddd"), (0, '}]}', "#ddd")]))
+    + arrow(204, 110, 250, "a ar")
+    + f'<rect x="258" y="30" width="200" height="144" rx="8" fill="#fff" stroke="{INK}" stroke-width="1.5"/>'
+    + f'<text class="t" x="268" y="46">workspace</text>'
+    + f'<rect class="a gr" x="266" y="54" width="110" height="58" rx="8" fill="none" stroke="{PURPLE}" stroke-width="2"/>'
+    + "".join(picture(274 + i * 50, 62, 40, 32, f"a w{i}") for i in range(2))
+    + "".join(picture(274 + i * 50, 124, 40, 32, f"a w{i+2}") for i in range(2))
+    + f'<line class="a ln" x1="314" y1="78" x2="324" y2="78" stroke="{INK}" stroke-width="1.5"/>'
+    + f'<g class="a nt"><rect x="384" y="62" width="64" height="44" rx="3" fill="#fff6b8" stroke="{INK}"/><text class="t" x="390" y="80">a note</text></g>',
+    "".join(appear(f"j{i}", 4 + i * 6, dy=0) for i in range(5)) + appear("ar", 36, dy=0) + "".join(appear(f"w{i}", 42 + i * 5) for i in range(4))
+    + appear("gr", 64, dy=0) + appear("ln", 68, dy=0) + appear("nt", 72)))
+
+S["annotations-table"] = ("Annotations to and from a table", lambda: svg("annotations-table", "Annotations to and from a table",
+    '<text class="h" x="24" y="34">annotations.csv</text>'
+    + f'<rect x="24" y="46" width="200" height="128" rx="4" fill="#fff" stroke="{INK}" stroke-width="1.2"/>'
+    + "".join(f'<text x="{x}" y="62" style="font-weight:600">{t}</text>' for x, t in [(32, "region"), (110, "text"), (176, "tags")])
+    + f'<line x1="24" y1="68" x2="224" y2="68" stroke="{INK}"/>'
+    + "".join(f'<g class="a rw{i}"><text x="32" y="{86+i*24}">{r}</text><text x="110" y="{86+i*24}">{t}</text><text x="176" y="{86+i*24}" style="fill:{PURPLE}">{g}</text></g>'
+              for i, (r, t, g) in enumerate([("40,30,80,60", "a face", "person"), ("t=12,18", "the turn", "gesture"), ("150,90,60,40", "a chair", "object"), ("t=40,52", "the fall", "gesture")]))
+    + arrow(234, 110, 268, "a ar")
+    + f'<rect x="276" y="30" width="182" height="144" rx="8" fill="#fff" stroke="{INK}" stroke-width="1.5"/>'
+    + picture(290, 46, 154, 112)
+    + "".join(f'<rect class="a bx{i}" x="{x}" y="{y}" width="{w}" height="{h}" fill="{PURPLE}" fill-opacity=".15" stroke="{PURPLE}" stroke-width="1.6"/>'
+              for i, (x, y, w, h) in enumerate([(300, 56, 44, 34), (372, 96, 40, 30)])),
+    "".join(appear(f"rw{i}", 4 + i * 7) for i in range(4)) + appear("ar", 36, dy=0) + appear("bx0", 44, dy=0) + appear("bx1", 52, dy=0)))
+
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (label, make) in S.items():

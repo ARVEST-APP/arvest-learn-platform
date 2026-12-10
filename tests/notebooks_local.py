@@ -177,6 +177,11 @@ def main(only):
             "upload-media": (dict(), lambda: sum(1 for d in ar.get_documents(folder="Arvest Learn") if d.data.get("subject") == "workshop") == 3),
             "create-image-manifest": (dict(env={"ARVEST_PICK": "1-2"}), lambda: len(ar.get_documents(folder="FSA-OWI")) == 6),
             "video-shot-decomposition": (dict(env={"ARVEST_PICK": "1"}), lambda: len(ar.get_documents(folder="Café Müller")) == 2),
+            # changed, then put back: nothing of "workshop" stays
+            "edit-descriptions": (dict(env={"ARVEST_PICK": "1-3"}, edits=[("UNDO = False", "UNDO = True")]),
+                                  lambda: not any("workshop" in d.data for d in ar.get_documents())),
+            "build-project": (dict(env={"ARVEST_PICK": "1-6"}), lambda: (lambda p: len(p.workspaces()) == 2 and p.workspaces()[0]["groups"] and p.workspaces()[0]["edges"])(
+                ar.marked("arvest_learn", "arvest-learn:build-project")["projects"][0])),
         }
         if not before:
             for nb_id, (cfg, check) in fresh.items():
@@ -234,6 +239,10 @@ def main(only):
             "link-online-media": dict(edits=[("ONLINE_MEDIA = [", f'ONLINE_MEDIA = ["{pt.origin}/w/vid480", "{pt.origin}/img/a.jpg"]\n_ = [')]),
             "link-online-manifests": dict(edits=[("ONLINE_MANIFESTS = [", f'ONLINE_MANIFESTS = ["{pt.origin}/iiif/ms1.json", "{pt.origin}/iiif/ms2.json"]\n_ = [')]),
             "create-image-manifest": dict(env={"ARVEST_PICK": "seed photo 1"}),
+            "edit-descriptions": dict(env={"ARVEST_PICK": "seed photo"}, edits=[('# table.loc[table.index[0], "description"] = "Seen at the workshop."',
+                'table.loc[table.index[0], "description"] = "Seen at the workshop."\ntable["library: creator"] = "Arvest Learn"\ntable["data: Lieux"] = [l.replace("Lyon", "Lyon | Rennes") for l in table["data: Lieux"]]')]),
+            "build-project": dict(env={"ARVEST_PICK": "seed"}),
+            "annotations-table": dict(env={"ARVEST_PICK": "seed"}),
             "image-embeddings-projection": dict(env={"ARVEST_PICK": "seed photo"}, edits=[("USE_EXAMPLE = True", "USE_EXAMPLE = False")]),
             "video-shot-decomposition": dict(env={"ARVEST_PICK": "seed rehearsal"}),
             "video-frames-clustering": dict(env={"ARVEST_PICK": "seed rehearsal"}, edits=[("EVERY = 2", "EVERY = 0.2"), ("GROUPS = 6", "GROUPS = 3")]),
@@ -255,7 +264,19 @@ def main(only):
             "pictoria-lapie-places": dict(env=local_data, after=images_in("my_lapie")),
             "pictoria-emigres-similar": dict(env=local_data, after=images_in("my_emigres")),
         }
+        def project_of(nb_id):
+            return ar.marked("arvest_learn", f"arvest-learn:{nb_id}")["projects"][0]
         checks = {
+            "edit-descriptions": lambda: (lambda photos: all(d.data.get("workshop") == "Arvest Learn" for d in photos)
+                and {d.title: d.description for d in photos}["Seed photo 0"] == "Seen at the workshop."
+                and {d.title: d.data["Lieux"] for d in photos}["Seed photo 1"] == ["Lyon", "Rennes"]
+                and all((d.get_metadata() or {}).get("creator") == "Arvest Learn" for d in photos)
+                and len(project_of("edit-descriptions").documents()) == 6)(ar.get_documents(folder="Seed/Photos")),
+            "build-project": lambda: (lambda p: len(p.workspaces()) == 2 and any(i["item_type"] == "metadata" for i in p.workspaces()[0]["items"])
+                and len(p.documents()) == 7)(project_of("build-project")),
+            "annotations-table": lambda: (lambda ds: len(ds) >= 7 and all(d.annotations() for d in ds)
+                and any("t=0," in json.dumps(d.annotations()) for d in ds) and any("xywh=" in json.dumps(d.annotations()) for d in ds))(
+                [d for d in ar.get_documents() if d.title.endswith("(annotated)")]),
             "upload-media": lambda: any(d.title == "upload one.jpg" and d.data.get("subject") == "workshop" for d in ar.get_documents()),
             "link-online-media": lambda: sum(1 for d in ar.get_documents(folder="Arvest Learn") if d.data.get("rights")) == 2,
             "link-online-manifests": lambda: {d.title for d in ar.get_documents(folder="Arvest Learn")} >= {"Library manuscript ms1", "Library manuscript ms2"},
@@ -289,6 +310,10 @@ def main(only):
         for m in ar.get_medias() or []:   # the seed's media, and anything a failed run left
             if m.title.startswith("Seed") or m.title.startswith("photo-") or m._meta.get("arvest_learn"):
                 m.remove()
+        for e in json.load(open(ROOT / "notebooks/catalogue.json"))["notebooks"]:   # projects a failed run left
+            for p in ar.marked("arvest_learn", f"arvest-learn:{e['id']}")["projects"]:
+                print("  left over, removed: project", p.title)
+                p.remove()
         for d in ar.get_documents() or []:
             if d.id not in before:
                 print("  left over, removed:", d.title)

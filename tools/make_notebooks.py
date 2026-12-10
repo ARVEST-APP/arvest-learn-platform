@@ -565,6 +565,517 @@ for d in tqdm(chosen, desc="Quick version"):
 cleanup_step(nb)
 next_md(nb, [("Lay images out by similarity", site_nb("image-embeddings-projection"))])
 
+# ------------------------------------------------------------------
+DESCRIBE = r'''
+import copy, numbers
+import pandas as pd
+from IPython.display import display
+LIST_SEP = " | "   # a list of values in one cell: "Paris | Lyon"
+
+def text(v):
+    """A value as the table shows it: text; a list joined by LIST_SEP; whole numbers without ".0"."""
+    if isinstance(v, list):
+        return LIST_SEP.join(text(x) for x in v)
+    if v is None or (isinstance(v, float) and pd.isna(v)):
+        return ""
+    if isinstance(v, numbers.Number) and not isinstance(v, bool):
+        return str(int(v)) if float(v).is_integer() else str(v)
+    return str(v).strip()
+
+def value(cell, was=None):
+    """A cell read back as a value: a list when it was one (or holds LIST_SEP), a number when it reads as one, else text; None when empty."""
+    t = text(cell)
+    if t == "":
+        return None
+    if isinstance(was, list) or LIST_SEP.strip() in t:
+        return [x.strip() for x in t.split(LIST_SEP.strip()) if x.strip()]
+    if re.fullmatch(r"-?\d+", t) and not (isinstance(was, str) and was.startswith("0")):
+        return int(t)
+    if re.fullmatch(r"-?\d+\.\d+", t):
+        return float(t)
+    return t
+
+def read_table(ar, docs, manifest=True, library=True):
+    """Your documents as a table, one row each: title, description, folder, "data: …" (the Data tab),
+    "manifest: …" (the metadata inside documents Arvest keeps) and "library: …" (library metadata)."""
+    formats = (ar.get_metadata_formats() or []) if library else []
+    rows = []
+    for d in tqdm(docs, desc="Reading"):
+        row = {"id": str(d.id), "title": d.title or "", "description": d.description or "", "folder": d.folder}
+        for k, v in d.data.items():
+            row[f"data: {k}"] = text(v)
+        if manifest and d.editable:
+            for e in (d.get_content(refresh=True) or {}).get("metadata") or []:
+                row[f"manifest: {iiif.label_of(e.get('label'))}"] = iiif.label_of(e.get("value"))
+        if formats:
+            for k, v in (d.get_metadata() or {}).items():
+                row[f"library: {k}"] = text(v)
+        rows.append(row)
+    table = pd.DataFrame(rows).set_index("id").fillna("").astype(str)
+    empty = [c for c in table.columns if c.startswith("library: ") and not table[c].str.strip().any()]
+    return table.drop(columns=empty)   # your format's terms nobody filled: add a column "library: …" to fill one
+
+def changes(before, after, every_column=False):
+    """What differs between two tables, cell by cell: (id, column, old, new). A column missing
+    from `after` is left as it is (with every_column=True: emptied)."""
+    columns = list(after.columns) + ([c for c in before.columns if c not in after.columns] if every_column else [])
+    out = []
+    for id in after.index:
+        for col in columns:
+            old = text(before.at[id, col]) if (id in before.index and col in before.columns) else ""
+            new = text(after.at[id, col]) if col in after.columns else ""
+            if old != new:
+                out.append((id, col, old, new))
+    return out
+
+def set_manifest_metadata(content, label, new):
+    """Changes one entry of a manifest's metadata (made when missing, removed when empty)."""
+    entries = content.setdefault("metadata", [])
+    for e in list(entries):
+        if iiif.label_of(e.get("label")) == label:
+            if new == "":
+                entries.remove(e)
+            else:
+                lang = next(iter(e.get("value") or {}), "none") if isinstance(e.get("value"), dict) else "none"
+                e["value"] = {lang: [new]}
+            return
+    if new != "":
+        entries.append({"label": {"none": [label]}, "value": {"none": [new]}})
+
+def write(ar, docs, todo):
+    """Writes changes (from changes()) to the documents: one save per kind of field and document."""
+    by_doc = {}
+    for id, col, old, new in todo:
+        by_doc.setdefault(id, []).append((col, new))
+    done, skipped = [], []
+    for id, cols in tqdm(by_doc.items(), desc="Writing"):
+        d = docs[id]
+        fields = {c: new for c, new in cols if c in ("title", "description")}
+        data = {c[6:]: new for c, new in cols if c.startswith("data: ")}
+        manifest = {c[10:]: new for c, new in cols if c.startswith("manifest: ")}
+        library = {c[9:]: new for c, new in cols if c.startswith("library: ")}
+        ok = True
+        if fields:
+            ok &= d.update(**fields)
+        for c, new in cols:
+            if c == "folder":
+                ok &= d.set_folder(new)
+        if data:
+            values = dict(d.data)
+            for k, new in data.items():
+                v = value(new, was=values.get(k))
+                if v is None:
+                    values.pop(k, None)
+                else:
+                    values[k] = v
+            ok &= d.set_data(values, replace=True)
+        if manifest:
+            if not d.editable:
+                skipped.append(f"{d.title}: its manifest belongs to its library (linked), so its metadata stays as published")
+            else:
+                content = copy.deepcopy(d.get_content(refresh=True))
+                for label, new in manifest.items():
+                    set_manifest_metadata(content, label, new)
+                ok &= d.update_content(content) is not None
+        if library:
+            record = dict(d.get_metadata() or {})
+            record.update(library)
+            ok &= d.update_metadata(record) is not None
+        (done if ok else skipped).append(d if ok else f"{d.title}: Arvest refused a change (see the message above)")
+    for s in skipped:
+        print("⏭️", s)
+    return done
+'''
+
+nb = notebook(id="edit-descriptions", section="arvest", title="Edit titles, descriptions and data in a table",
+    lead="Read your documents into a table (title, description, folder, Data values, the metadata in their manifest, library metadata), change it in the notebook or in a spreadsheet, see what will change, then write it back to Arvest; the old values can be put back.",
+    schema="describe", task="Describe", media="Any", level="Beginner", minutes=15,
+    needs="An Arvest account (your documents, or Arvest Learn's examples)",
+    steps=["Connect to Arvest", "Choose documents", "Read them into a table", "Change the table, here or in a spreadsheet", "See what will change",
+           "Write the changes to Arvest", "Gather them in a project", "Put the old values back (if you wish)"])
+setup(nb, pips=['need(("pandas", "pandas"))'], imports=DESCRIBE)
+connect_step(nb)
+pick_step(nb, "Choose documents", "The documents to describe: a few, or a whole folder (choose it in the folder menu, then tick them all).")
+nb.step("Read them into a table", """
+One row per document, one column per field:
+
+- **title**, **description**, **folder**: as Arvest's Documents page shows them;
+- **data: …**: the values of the *Data* tab (lists are written `Paris | Lyon`); Arvest's lists filter and sort by them, its graph plots them;
+- **manifest: …**: the metadata written inside the document's IIIF manifest (*Date*, *Lieux*…), for documents Arvest keeps (uploaded or made in Arvest; a linked manifest belongs to its library);
+- **library: …**: the document's record in your library metadata format (Dublin Core…), if you made one in Arvest: the terms filled in at least once (add a column, `library: creator` for instance, to fill another).
+
+A copy is kept as `before.csv`: the last step puts these values back.
+""")
+nb.code('''
+docs = {str(d.id): d for d in picker.documents}
+before = read_table(ar, docs.values())
+before.to_csv("before.csv")
+print(f"{len(before)} documents, {len(before.columns)} columns:", ", ".join(before.columns))
+display(before.head(20))
+''')
+nb.step("Change the table", """
+Two ways, as you prefer:
+
+- **here**, in Python: the cell gives three examples (a new Data value for all, a value read from the title, one cell). Change them, or remove them.
+- **in a spreadsheet**: set `SPREADSHEET = True`. The cell saves the table as `my_documents.csv` (Colab downloads it), you change it in LibreOffice, Excel or Google Sheets and save it as CSV, then the cell reads it back (Colab asks for the file).
+
+An emptied cell removes that value; a new column `data: …` adds a Data value; a column you delete is left as it is. Keep the `id` column: it says which document each row is.
+""")
+nb.code(r'''
+table = before.copy()
+
+# 1. the same Data value for every document (a new column):
+table["data: workshop"] = "Arvest Learn"
+# 2. a year read from the title, for documents that have none yet:
+if "data: year" not in table:
+    table["data: year"] = ""
+table["data: year"] = [y or (m.group(0) if (m := re.search(r"\b(1[5-9]\d\d|20\d\d)\b", t)) else "") for t, y in zip(table["title"], table["data: year"])]
+# 3. one cell (uncomment): the description of the first document
+# table.loc[table.index[0], "description"] = "Seen at the workshop."
+
+SPREADSHEET = False
+if SPREADSHEET:
+    table.to_csv("my_documents.csv")
+    try:
+        from google.colab import files
+        files.download("my_documents.csv")
+        input("Change my_documents.csv in a spreadsheet, save it as CSV, then press Enter here and choose it… ")
+        name, content = next(iter(files.upload().items()))
+        open("my_documents.csv", "wb").write(content)
+    except ImportError:
+        input("Change my_documents.csv (next to this notebook) in a spreadsheet, save it as CSV, then press Enter… ")
+    table = pd.read_csv("my_documents.csv", dtype=str, keep_default_na=False).set_index("id")
+print("👍 The table is ready: run the next cell to see what will change")
+''')
+nb.step("See what will change", "Nothing is written yet: here is every cell that differs from Arvest, old value and new.")
+nb.code('''
+todo = [c for c in changes(before, table) if c[0] in docs]
+if not todo:
+    print("Nothing to change: the table is as Arvest has it.")
+else:
+    display(pd.DataFrame([(docs[id].title, col, old, new) for id, col, old, new in todo], columns=["document", "field", "now", "will be"]))
+    print(f"{len(todo)} changes in {len({c[0] for c in todo})} documents")
+''')
+nb.step("Write the changes to Arvest", "Each document is saved once per kind of field (its information, its Data, its manifest, its library record). Open one in Arvest: *information › Data*, or its metadata.")
+nb.code('''
+changed = write(ar, docs, todo)
+print(f"👏 {len(changed)} documents changed in Arvest")
+''')
+nb.step("Gather them in a project", "A project with the documents you changed, and a note that lists the changes: the notebook's record of what it did, to open in Arvest. (Clean up removes this project, not your changes.)")
+nb.code('''
+lines = "".join(f"<li><b>{docs[id].title}</b> · {col}: {old or '—'} → {new or '—'}</li>" for id, col, old, new in todo[:40])
+project = ar.create_project(title=f"Described from a notebook · {time.strftime('%Y-%m-%d %H:%M')}", documents=changed or list(docs.values())[:12],
+                            metadata=MARK, description="Made by an Arvest Learn notebook.",
+                            note=f"<h2>What changed</h2><ul>{lines}</ul>" + (f"<p>… and {len(todo) - 40} more.</p>" if len(todo) > 40 else ""))
+print("👍 The project:", project.view_url())
+''')
+nb.step("Put the old values back (if you wish)", "Set `UNDO = True` and run the cell: it reads the documents again and writes back what `before.csv` holds (also emptying the columns you added).")
+nb.code('''
+UNDO = False
+if UNDO:
+    saved = pd.read_csv("before.csv", dtype=str, keep_default_na=False).set_index("id")
+    now = read_table(ar, docs.values())
+    back = write(ar, docs, [c for c in changes(now, saved, every_column=True) if c[0] in docs])
+    print(f"↩️ {len(back)} documents as they were")
+''')
+cleanup_step(nb)
+next_md(nb, [("Build a project from code", site_nb("build-project")), ("A network from metadata", site_nb("network-from-metadata"))])
+
+# ------------------------------------------------------------------
+PROJECT = r'''
+import copy, uuid, collections
+from IPython.display import display
+from arvestapi.project import new_workspace, document_item, note_item
+GROUP_COLOURS = ["#800080", "#e4572e", "#f0a202", "#2e9e5b", "#1f7a8c", "#3d5a80", "#c2185b", "#6d4c41"]   # Arvest's
+
+def metadata_item(x, y, width=520, height=440):
+    """A Metadata object: linked to documents, it shows their metadata."""
+    return {"uuid": str(uuid.uuid4()), "x": round(x), "y": round(y), "z": 10, "width": width, "height": height,
+            "rotation": 0, "selected": False, "item_type": "metadata", "font_size": 16}
+
+def link(a, b, label=None):
+    """A link between two objects of a workspace (their dicts), as the editor draws one."""
+    edge = {"source": a["uuid"], "target": b["uuid"], "selected": False}
+    if label:
+        edge["label"] = label
+    return edge
+
+def group(name, members, n=0):
+    """A named group of objects, ringed in its colour."""
+    return {"uuid": str(uuid.uuid4()), "name": str(name)[:60], "items": [m["uuid"] for m in members],
+            "colour": GROUP_COLOURS[n % len(GROUP_COLOURS)], "highlight": True}
+
+def value_of(doc, name):
+    """A document's folder (name "folder"), or one of its Data values (a list's first)."""
+    if name == "folder":
+        return doc.folder or "(no folder)"
+    v = doc.data.get(name)
+    if isinstance(v, list):
+        v = v[0] if v else None
+    if v in (None, "") and name in ("year", "date"):   # else a year in its title
+        m = re.search(r"\b(1[5-9]\d\d|20\d\d)\b", doc.title or "")
+        v = m.group(0) if m else None
+    return v
+'''
+
+nb = notebook(id="build-project", section="arvest", title="Build a project from code",
+    lead="Write a project as JSON: your documents laid out by a rule (a grid, a timeline, a column per folder), groups, links, notes and a Metadata object; upload it to Arvest, then read it back and change it.",
+    schema="project", task="Organise", media="Any", level="Intermediate", minutes=20,
+    needs="An Arvest account (your documents, or Arvest Learn's examples)",
+    steps=["Connect to Arvest", "Choose documents", "Choose a layout", "Write the project's JSON", "Upload it as a project", "Read it back and change it"])
+setup(nb, imports=PROJECT)
+connect_step(nb)
+pick_step(nb, "Choose documents", "The documents of the project: from a few to a few dozen.")
+nb.step("Choose a layout", """
+- `LAYOUT`: `"grid"`, `"timeline"` (left to right by a Data value, `ORDER_BY`: a year, a date; a year in the title when there is none) or `"folders"` (a column per folder);
+- `GROUP_BY`: each value is a group, ringed in its colour in the editor (`"folder"`, a Data value, or `None`);
+- `SIZE`, `GAP`: each document's box and the space between, in the workspace's units.
+""")
+nb.code('''
+LAYOUT = "timeline"
+ORDER_BY = "year"
+GROUP_BY = "folder"
+SIZE, GAP = 600, 120
+TITLE = "My project, from a notebook"
+DESCRIPTION = "Made by an Arvest Learn notebook."
+
+docs = picker.documents
+positions, labels = {}, []   # where each document goes; titles above the columns
+step = SIZE + GAP
+if LAYOUT == "timeline" and not any(value_of(d, ORDER_BY) not in (None, "") for d in docs):
+    print(f"None of these documents has a {ORDER_BY!r}: a grid instead.")
+    LAYOUT = "grid"
+if LAYOUT == "timeline":
+    values = sorted({str(value_of(d, ORDER_BY)) for d in docs if value_of(d, ORDER_BY) not in (None, "")})
+    columns = {v: [d for d in docs if str(value_of(d, ORDER_BY)) == v] for v in values}
+    missing = [d for d in docs if value_of(d, ORDER_BY) in (None, "")]
+    if missing:
+        columns[f"no {ORDER_BY}"] = missing
+elif LAYOUT == "folders":
+    columns = collections.defaultdict(list)
+    for d in docs:
+        columns[d.folder or "(no folder)"].append(d)
+    columns = dict(sorted(columns.items()))
+else:
+    per_row = max(1, min(6, round(len(docs) ** 0.5 + 0.49)))
+    columns = {}
+    for n, d in enumerate(docs):
+        columns.setdefault(n % per_row, []).append(d)
+for c, (name, ds) in enumerate(columns.items()):
+    if LAYOUT != "grid":
+        labels.append((c * step, -260, name))
+    for r, d in enumerate(ds):
+        positions[d.id] = (c * step, r * step)
+print(f"{LAYOUT}: {len(columns)} columns, {len(docs)} documents")
+''')
+nb.step("Write the project's JSON", """
+A project's content is plain JSON: a list of **workspaces**, each with its **items** (documents, notes, objects: each a box `x, y, width, height` and its `item_type`), its **edges** (links, between two items' `uuid`), its **groups** and its annotations. The cell builds one workspace, shows its beginning and saves it as `project.json`.
+""")
+nb.code('''
+ws = new_workspace("Main workspace")
+items = {d.id: document_item(*positions[d.id], SIZE, SIZE, d.get_full_url()) for d in docs}
+ws["items"] += list(items.values())
+ws["items"] += [note_item(x, y, f"<h2>{name}</h2>", width=SIZE, font_size=28) for x, y, name in labels]
+ws["items"].append(note_item(0, -620, f"<h1>{TITLE}</h1><p>{len(docs)} documents, laid out by {LAYOUT}{f' ({ORDER_BY})' if LAYOUT == 'timeline' else ''}.</p>", width=2 * SIZE))
+
+if GROUP_BY:   # one group per value
+    members = collections.defaultdict(list)
+    for d in docs:
+        v = value_of(d, GROUP_BY)
+        if v not in (None, ""):
+            members[str(v)].append(items[d.id])
+    ws["groups"] = [group(name, ms, n) for n, (name, ms) in enumerate(sorted(members.items())) if len(ms) < len(docs) or len(members) == 1]
+
+if LAYOUT == "timeline":   # each document linked to the next in time
+    order = sorted(docs, key=lambda d: positions[d.id])
+    ws["edges"] += [link(items[a.id], items[b.id], "then") for a, b in zip(order, order[1:])]
+
+meta = metadata_item(-2 * SIZE, 0)   # a Metadata object, linked to every document: click one to see its metadata
+ws["items"].append(meta)
+ws["edges"] += [link(meta, item) for item in items.values()]
+
+project_json = {"name": TITLE, "description": DESCRIPTION, "authors": [], "thumbnail_url": None,
+                "workspaces": [ws], "current_workspace": 0, "documents": None}
+json.dump(project_json, open("project.json", "w"), indent=1, ensure_ascii=False)
+print(f"{len(ws['items'])} items, {len(ws['edges'])} links, {len(ws['groups'])} groups · saved as project.json\\n")
+print(json.dumps(project_json, indent=1, ensure_ascii=False)[:1200], "…")
+''')
+nb.step("Upload it as a project", """
+`create_project()` sends the JSON to Arvest as a new project. A project JSON you already have (one this notebook saved, or a project's content from elsewhere) goes the same way: put its file name in `PROJECT_FILE` (in Colab, upload it in the *Files* panel first).
+""")
+nb.code('''
+project = ar.create_project(title=TITLE, description=DESCRIPTION, user_workspace=project_json, metadata=MARK)
+print("👍 Your project:", project.view_url())
+
+PROJECT_FILE = None   # e.g. "my_project.json"
+if PROJECT_FILE:
+    other = json.load(open(PROJECT_FILE))
+    other = other.get("userWorkspace", other)   # a whole project, or its content only
+    copy_of = ar.create_project(title=f"{other.get('name') or PROJECT_FILE} (from a file)", user_workspace=other, metadata=MARK)
+    print("👍 From the file:", copy_of.view_url())
+''')
+nb.step("Read it back and change it", "A project is read and changed the same way: here a note is added, and a second workspace (the same documents in a grid), then the project is saved again. Reload it in Arvest: the *Project* tab lists both workspaces.")
+nb.code('''
+again = ar.get_project(project.id)
+content = copy.deepcopy(again.user_workspace)
+first = content["workspaces"][0]
+bottom = max(i["y"] + i["height"] for i in first["items"])
+first["items"].append(note_item(0, bottom + GAP, "<p>Added later, from the notebook.</p>"))
+
+grid = new_workspace("All in a grid")
+per_row = max(1, round(len(docs) ** 0.5 + 0.49))
+grid["items"] = [document_item((n % per_row) * step, (n // per_row) * step, SIZE, SIZE, d.get_full_url()) for n, d in enumerate(docs)]
+content["workspaces"].append(grid)
+again.update_workspace(content)
+print(f"👍 {len(content['workspaces'])} workspaces:", ", ".join(w["name"] for w in content["workspaces"]))
+print(again.view_url())
+''')
+cleanup_step(nb)
+next_md(nb, [("Edit titles, descriptions and data in a table", site_nb("edit-descriptions")), ("A network from metadata", site_nb("network-from-metadata"))])
+
+# ------------------------------------------------------------------
+ANNOTATIONS_TABLE = r'''
+import copy, collections
+import pandas as pd
+from IPython.display import display
+COLUMNS = ["document", "page", "kind", "text", "tags", "description", "region", "start", "end", "status", "id"]
+KINDS = ["comment", "tag", "transcription", "identification", "detail", "link", "question", "machine"]
+
+def row_of(doc, page, a):
+    """An annotation (W3C, as Arvest writes them) as a row of the table."""
+    bodies = a.get("body") or []
+    bodies = [bodies] if isinstance(bodies, dict) else bodies
+    said = [b.get("value", "") for b in bodies if b.get("type") == "TextualBody" and b.get("purpose") in (None, "commenting", "transcribing", "identifying")]
+    target = a.get("target")
+    sel = (target.get("selector") or {}).get("value", "") if isinstance(target, dict) else (target.split("#", 1)[1] if isinstance(target, str) and "#" in target else "")
+    xywh, t = re.search(r"xywh=(?:pixel:)?([\d.,]+)", sel), re.search(r"t=([\d.]+)(?:,([\d.]+))?", sel)
+    return {"document": doc.title, "page": page + 1, "kind": a.get("arvest:kind") or a.get("motivation", ""),
+            "text": re.sub("<[^>]+>", "", said[0]) if said else "",
+            "tags": " | ".join(b.get("value", "") for b in bodies if b.get("purpose") == "tagging"),
+            "description": next((b.get("value", "") for b in bodies if b.get("purpose") == "describing"), ""),
+            "region": xywh.group(1) if xywh else "", "start": t.group(1) if t else "", "end": (t.group(2) or "") if t else "",
+            "status": a.get("arvest:status", ""), "id": a.get("id", "")}
+
+def table_of(docs):
+    """The annotations kept in documents, one row each."""
+    rows = []
+    for d in tqdm(docs, desc="Reading"):
+        for n, page in enumerate(iiif.pages(d.get_content(refresh=True) or {})):
+            for ap in page.get("annotations") or []:
+                rows += [row_of(d, n, a) for a in (ap or {}).get("items") or [] if isinstance(a, dict)]
+    return pd.DataFrame(rows, columns=COLUMNS).fillna("")
+
+def cell(row, name):
+    v = row.get(name, "")
+    return "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip()
+
+def check(row, docs):
+    """The document, page and annotation a row asks for, or what is wrong with it."""
+    name = cell(row, "document")
+    doc = next((d for d in docs if name in (d.id, d.title)), None) or next((d for d in docs if d.title.lower() == name.lower()), None)
+    if doc is None:
+        return None, None, f"no chosen document is called {name!r}"
+    pages = iiif.pages(doc.get_content() or {})
+    n = int(float(cell(row, "page") or 1)) - 1
+    if not 0 <= n < len(pages):
+        return None, None, f"{doc.title} has {len(pages)} page(s), not {n + 1}"
+    page, kind = pages[n], cell(row, "kind") or "comment"
+    if kind not in KINDS:
+        return None, None, f"kind {kind!r}: one of {', '.join(KINDS)}"
+    region = [float(v) for v in cell(row, "region").split(",")] if cell(row, "region") else None
+    if region and (len(region) != 4 or (page.get("width") and (region[0] + region[2] > page["width"] or region[1] + region[3] > page["height"]))):
+        return None, None, f"the region {cell(row, 'region')} is not inside the page ({page.get('width')} × {page.get('height')})"
+    t = (float(cell(row, "start")), float(cell(row, "end")) if cell(row, "end") else None) if cell(row, "start") else None
+    if t and page.get("duration") and t[0] > page["duration"]:
+        return None, None, f"starts at {t[0]} s, after the end ({page['duration']} s)"
+    tags = [x.strip() for x in cell(row, "tags").split("|") if x.strip()]
+    a = iiif.annotation(cell(row, "text") or None, canvas=page, xywh=region, t=t, kind=kind, tags=tags, description=cell(row, "description") or None)
+    return doc, n, a
+'''
+
+nb = notebook(id="annotations-table", section="arvest", title="Annotations to and from a table",
+    lead="Export the annotations of your documents to a table (CSV: text, tags, region, time), and turn a table you wrote (in a spreadsheet, or from another program) into annotations in Arvest.",
+    schema="annotations-table", task="Annotate", media="Images · Video · Audio", level="Beginner", minutes=15,
+    needs="An Arvest account (your documents, or Arvest Learn's examples)",
+    steps=["Connect to Arvest", "Choose documents", "Their annotations as a table", "Write new annotations as a table", "Check the rows", "Add them in Arvest"])
+setup(nb, pips=['need(("pandas", "pandas"))'], imports=ANNOTATIONS_TABLE)
+connect_step(nb)
+pick_step(nb, "Choose documents", "The documents whose annotations you want to read, or to annotate.")
+nb.step("Their annotations as a table", """
+One row per annotation: its document and page, its kind (comment, tag, transcription…), its text and tags, and where it is: a **region** `x,y,w,h` in the page's pixels, and/or a moment from **start** to **end** (seconds). `status` is *proposed* for a program's results not checked yet. The table is saved as `annotations.csv`, to open in a spreadsheet.
+""")
+nb.code('''
+docs = picker.documents
+existing = table_of(docs)
+existing.to_csv("annotations.csv", index=False)
+print(f"{len(existing)} annotations in {len(docs)} documents · saved as annotations.csv")
+display(existing.head(20))
+''')
+nb.step("Write new annotations as a table", """
+The same columns (`status` and `id` are left out): `document` is a document's title (or id), `page` counts from 1, `kind` one of Arvest's kinds, `tags` separated by `|`; a `region`, a `start` (and `end`), both, or neither (the whole page).
+
+The cell writes an example row or two per document (the middle of each picture, the first seconds of each video). Your own: a CSV with these columns (from a spreadsheet, or another program's results), its name in `NEW_ANNOTATIONS` (in Colab, upload it in the *Files* panel first).
+""")
+nb.code('''
+NEW_ANNOTATIONS = None   # e.g. "my_annotations.csv"
+if NEW_ANNOTATIONS:
+    new = pd.read_csv(NEW_ANNOTATIONS, dtype=str, keep_default_na=False)
+else:
+    rows = []
+    for d in docs:
+        page = iiif.pages(d.get_content() or {})[0]
+        w, h = page.get("width"), page.get("height")
+        if page.get("duration"):
+            rows.append({"document": d.title, "page": 1, "kind": "tag", "text": "The first seconds", "tags": "example | opening",
+                         "start": 0, "end": min(5, page["duration"])})
+        elif w and h:
+            rows.append({"document": d.title, "page": 1, "kind": "comment", "text": "The middle of the picture", "tags": "example | middle",
+                         "region": f"{w // 4},{h // 4},{w // 2},{h // 2}"})
+    new = pd.DataFrame(rows, columns=COLUMNS[:-2]).fillna("")
+display(new)
+''')
+nb.step("Check the rows", "Each row is read as an annotation: its document found, its page there, its region inside the page, its moment inside the duration. Rows that are wrong are listed, and left out.")
+nb.code('''
+ready = collections.defaultdict(list)   # (document id, page) -> annotations
+for n, row in new.iterrows():
+    doc, page, a = check(row.to_dict(), docs)
+    if doc is None:
+        print(f"⏭️ row {n + 1}: {a}")
+    else:
+        ready[(doc.id, page)].append(a)
+print(f"👍 {sum(len(v) for v in ready.values())} annotations ready, on {len({d for d, _ in ready})} documents")
+''')
+nb.step("Add them in Arvest", """
+By default each document is **copied**, with the new annotations, into your folder `RESULTS` ("… (annotated)"): yours stay as they were, and clean up removes the copies. With `IN_PLACE = True`, they go into the documents themselves, when Arvest keeps them (uploaded or made in Arvest; a linked manifest belongs to its library, so it is copied anyway). Open a document in Arvest: its annotations are listed beside it.
+""")
+nb.code('''
+IN_PLACE = False
+by_id = {d.id: d for d in docs}
+made = []
+for doc_id in tqdm(list(dict.fromkeys(d for d, _ in ready)), desc="Adding"):
+    doc = by_id[doc_id]
+    content = copy.deepcopy(doc.get_content(refresh=True))
+    try:
+        for (d, page), anns in ready.items():
+            if d == doc_id:
+                iiif.add_annotations(content, anns, page)
+    except ValueError as e:   # an older (IIIF 2) manifest
+        print("⏭️", doc.title, ":", e)
+        continue
+    if IN_PLACE and doc.editable:
+        doc.update_content(content)
+        made.append(doc)
+    else:
+        copy_of = doc.copy(title=f"{doc.title} (annotated)", content=content, folder=RESULTS, mark=MARK)
+        if copy_of:
+            made.append(copy_of)
+print(f"👏 {len(made)} documents with their new annotations")
+show(made)
+print(f"Read back: {len(table_of(made))} annotations")
+''')
+cleanup_step(nb)
+next_md(nb, [("Edit titles, descriptions and data in a table", site_nb("edit-descriptions")), ("Video shot decomposition", site_nb("video-shot-decomposition"))])
+
 # ================================================================== workflows
 
 PIP_DVT = 'need(("dvt", "dvt==1.1.0"), ("cv2", "opencv-python"), ("sklearn", "scikit-learn"), ("matplotlib", "matplotlib"))'
