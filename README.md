@@ -18,7 +18,8 @@ says where its documents come from and on which terms they may be used (its ⓘ 
   [docs/collections/](docs/collections/).
 - **Notebooks** (`notebooks.html`): Python notebooks for Google Colab, nothing to install. The
   basics of the Arvest API, machine-learning workflows on your own documents, and exercises
-  on the collections. See [docs/notebooks.md](docs/notebooks.md).
+  on the collections. They also run on your own computer (`tools/setup_notebooks_env.sh`).
+  See [docs/notebooks.md](docs/notebooks.md).
 - **Your Arvest account**: *Connect to Arvest*, in every page's top bar, logs in from your
   browser straight to the Arvest API. The password goes only to Arvest; the session stays in
   the tab until it is closed or you disconnect. Documents are made one at a time.

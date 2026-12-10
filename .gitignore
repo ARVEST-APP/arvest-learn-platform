@@ -11,3 +11,5 @@ __pycache__/
 .claude/
 # Tools for whoever runs the workshop accounts (credentials, account data)
 notebooks/admin/
+# The notebooks' local environment (tools/setup_notebooks_env.sh)
+.venv/

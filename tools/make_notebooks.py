@@ -219,8 +219,18 @@ def helpers(tag):
     ''')
 
 
-PIP_ARVEST = "!pip install -q --disable-pip-version-check git+https://github.com/ARVEST-APP/arvest-api.git > /dev/null"
-PIP_PREZI = "!pip install -q --disable-pip-version-check iiif-prezi3 > /dev/null"
+# What a notebook needs: need() installs only what is missing, into the notebook's own Python
+# (Colab, or a local environment: tools/setup_notebooks_env.sh).
+NEED = '''
+import importlib.util, subprocess, sys
+def need(*packages):
+    """Installs the packages (module, pip name) this Python does not have yet."""
+    missing = [spec for module, spec in packages if importlib.util.find_spec(module) is None]
+    if missing:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", *missing], check=True)
+'''
+PIP_ARVEST = 'need(("arvestapi", "git+https://github.com/ARVEST-APP/arvest-api.git"), ("tqdm", "tqdm"), ("requests", "requests"))'
+PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
 
 # IIIF manifests as plain dictionaries: what Arvest reads, with nothing else to install.
 MANIFESTS = '''
@@ -284,7 +294,7 @@ def save_manifest(manifest, path):
 
 def setup(nb, pips=(), imports="", note=""):
     nb.md(f"## Setup\n\nRun this cell first: it installs what the notebook needs and defines a few helpers (its code is folded: double-click it to see it). {note}".strip())
-    lines = ['print("Installing…")', PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb.id) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
+    lines = ['print("Installing what is missing…")', dedent(NEED), PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb.id) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
     nb.code("\n".join(l for l in lines if l is not None), title="⚙️ Setup: run me first")
 
 
@@ -582,7 +592,7 @@ next_md(nb, [("Lay images out by similarity", site_nb("image-embeddings-projecti
 
 # ================================================================== workflows
 
-PIP_DVT = "!pip install -q --disable-pip-version-check git+https://github.com/distant-viewing/dvt.git opencv-python-headless scikit-learn > /dev/null"
+PIP_DVT = 'need(("dvt", "dvt==1.1.0"), ("cv2", "opencv-python"), ("sklearn", "scikit-learn"), ("matplotlib", "matplotlib"))'
 
 PROJECTION = '''
 from PIL import Image
@@ -815,7 +825,8 @@ nb = notebook(id="speech-recognition", section="workflows", title="Transcribe wh
     schema="speech", task="Transcribe", media="Video · Audio", level="Intermediate", minutes=20,
     needs="An Arvest account with a video or a sound uploaded to its media",
     steps=["Choose the model of the language spoken", "Choose a video", "Prepare its sound", "Recognise the words", "Annotate the video with them"])
-setup(nb, pips=["!pip install -q --disable-pip-version-check vosk librosa scipy > /dev/null", "!apt-get -qq install -y ffmpeg > /dev/null"],
+setup(nb, pips=['need(("vosk", "vosk"), ("librosa", "librosa"), ("scipy", "scipy"), ("cv2", "opencv-python"))',
+                'import shutil\nif not shutil.which("ffmpeg"):   # Colab: install it; elsewhere: install ffmpeg yourself (macOS: brew install ffmpeg)\n    subprocess.run(["apt-get", "-qq", "install", "-y", "ffmpeg"], check=True)'],
       imports=MANIFESTS + '''
 import zipfile, wave, numpy as np, librosa, vosk
 from scipy.io import wavfile
@@ -836,7 +847,7 @@ nb.code(VIDEO_CHOICE)
 nb.step("Prepare its sound", "Vosk reads mono 16 kHz sound: ffmpeg extracts it, then a light noise reduction and a normalisation help it.")
 nb.code('''
 wav = os.path.splitext(video_path)[0] + ".wav"
-!ffmpeg -y -loglevel error -i "{video_path}" -ar 16000 -ac 1 "{wav}"
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video_path, "-ar", "16000", "-ac", "1", wav], check=True)
 audio, rate = librosa.load(wav, sr=16000)
 audio = librosa.util.normalize(wiener(audio))
 wavfile.write(wav, rate, np.int16(audio * 32767))
@@ -1051,7 +1062,7 @@ def pictoria(id, corpus, **kw):
 
 
 def pictoria_setup(nb, pips=(), extra=""):
-    setup(nb, pips=list(pips), imports=PICTORIA_DATA + PICTORIA_WRITE + extra,
+    setup(nb, pips=['need(("pandas", "pandas"), ("matplotlib", "matplotlib"))', *pips], imports=PICTORIA_DATA + PICTORIA_WRITE + extra,
           note="The corpus comes from Arvest Learn (the Archives nationales' finding aids, Licence Ouverte 2.0).")
 
 
@@ -1215,7 +1226,7 @@ nb = pictoria("photos-objects", "photos-idf", title="Photographies de la région
     schema="classify", task="Classify", media="Images", level="Intermediate", minutes=20,
     needs="Photographs saved from Arvest Learn; an Arvest account for the last step",
     steps=["Load the descriptions", "What the titles already name", "Upload your photographs", "Score them against the list", "Compare with the titles", "Add the labels to your Arvest documents"])
-pictoria_setup(nb, pips=["!pip install -q --disable-pip-version-check open_clip_torch > /dev/null"], extra=UPLOAD_AN + CLIP)
+pictoria_setup(nb, pips=['need(("open_clip", "open_clip_torch"), ("torch", "torch"))'], extra=UPLOAD_AN + CLIP)
 nb.step("Load the descriptions")
 nb.code('''
 photos = load("photos-idf")
@@ -1258,7 +1269,7 @@ nb = pictoria("lapie-places", "lapie", title="Photographies aériennes Lapie: ty
     schema="classify", task="Classify", media="Images", level="Intermediate", minutes=20,
     needs="Photographs saved from Arvest Learn; an Arvest account for the last step",
     steps=["Choose the place types", "Upload your photographs", "Score them", "Look at the uncertain ones", "Add the types to your Arvest documents"])
-pictoria_setup(nb, pips=["!pip install -q --disable-pip-version-check open_clip_torch > /dev/null"], extra=UPLOAD_AN + CLIP)
+pictoria_setup(nb, pips=['need(("open_clip", "open_clip_torch"), ("torch", "torch"))'], extra=UPLOAD_AN + CLIP)
 nb.step("The place types", "A Garance term, and what the model is asked (in English).")
 nb.code('''
 PLACE_TYPES = {
@@ -1303,7 +1314,7 @@ nb = pictoria("emigres-similar", "emigres", title="Présumés émigrés: group d
     schema="group", task="Compare & group", media="Images", level="Intermediate", minutes=20,
     needs="Images saved from Arvest Learn (pages of several dossiers); an Arvest account for the last step",
     steps=["Upload your images", "Embed them", "Group them", "Look at each group", "Add the groups to your Arvest documents"])
-pictoria_setup(nb, pips=["!pip install -q --disable-pip-version-check open_clip_torch > /dev/null"], extra=UPLOAD_AN + CLIP + '''
+pictoria_setup(nb, pips=['need(("open_clip", "open_clip_torch"), ("torch", "torch"))'], extra=UPLOAD_AN + CLIP + '''
 from sklearn.cluster import AgglomerativeClustering
 import matplotlib.pyplot as plt
 ''')
@@ -1345,7 +1356,7 @@ nb = pictoria("films-descriptions", "films-agriculture", title="The films: what 
     schema="words", task="Explore", media="Text (descriptions)", level="Beginner", minutes=5, needs="Nothing",
     steps=["Load both corpora", "Their dates", "Their frequent words", "With the films' files: the video notebooks"])
 nb.uses_arvest = False
-setup(nb, imports="import os, re, json, requests, collections\n" + PICTORIA_DATA)
+setup(nb, pips=['need(("pandas", "pandas"), ("requests", "requests"))'], imports="import os, re, json, requests, collections\n" + PICTORIA_DATA)
 nb.step("Load both corpora", "The ministry of Agriculture's films (1930s) and the ministries of Équipement's (1974-2000).")
 nb.code('''
 films = pd.concat([load("films-agriculture").assign(corpus="Agriculture"), load("films-equipement").assign(corpus="Équipement")])
@@ -1377,7 +1388,7 @@ nb = notebook(id="fsa-colour-palettes", section="fsa", collection="fsa", corpus=
     schema="palette", task="Measure", media="Images", level="Beginner", minutes=15,
     needs="Nothing to start (the images are free to use); an Arvest account for the last step",
     steps=["Load the corpus", "Download the images (gently)", "Measure each palette", "Compare by year and by state", "Add the palettes to your Arvest documents"])
-setup(nb, pips=["!pip install -q --disable-pip-version-check scikit-learn > /dev/null"], imports=f'''
+setup(nb, pips=['need(("sklearn", "scikit-learn"), ("matplotlib", "matplotlib"))'], imports=f'''
 import pandas as pd, numpy as np, matplotlib.pyplot as plt
 from PIL import Image
 from sklearn.cluster import KMeans

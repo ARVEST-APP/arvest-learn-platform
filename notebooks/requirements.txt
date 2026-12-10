@@ -1,0 +1,33 @@
+# Everything the notebooks use, to run them outside Colab (tools/setup_notebooks_env.sh).
+# Colab has most of these already; each notebook's Setup cell installs only what is missing.
+
+# Jupyter
+jupyterlab
+ipykernel
+ipywidgets
+
+# Arvest
+arvestapi @ git+https://github.com/ARVEST-APP/arvest-api.git
+iiif-prezi3
+
+# Data
+requests
+tqdm
+pandas
+numpy
+matplotlib
+networkx
+pillow
+
+# Machine learning
+scikit-learn
+opencv-python
+dvt==1.1.0          # 2.x wants Python 3.13 and has another API; Colab runs 3.12
+torch
+torchvision
+open_clip_torch
+
+# Speech (also needs the ffmpeg program: macOS `brew install ffmpeg`, Debian/Ubuntu `apt install ffmpeg`)
+vosk
+librosa
+scipy
