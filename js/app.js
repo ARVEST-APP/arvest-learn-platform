@@ -893,8 +893,25 @@ function draw_sort() {
     $("view-list").setAttribute("aria-pressed", String(state.view === "list"));
 }
 
+/** On a phone the rail is a panel over the documents, opened from the toolbar. */
+function rail_drawer() {
+    const open = (on) => {
+        document.body.classList.toggle("rail-open", on);
+        $("rail-back").hidden = !on;
+        $("rail-open").setAttribute("aria-expanded", String(on));
+    };
+    $("rail-open").addEventListener("click", () => open(true));
+    $("rail-close").addEventListener("click", () => open(false));
+    $("rail-back").addEventListener("click", () => open(false));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("rail-open")) open(false); });
+    // the button says how many filters are chosen
+    const count = () => { const n = $("filters-n").textContent.match(/\d+/)?.[0]; $("rail-n").textContent = n ? ` · ${n}` : ""; };
+    new MutationObserver(count).observe($("filters-n"), { subtree: true, childList: true, characterData: true });
+}
+
 async function start() {
     rail_splitter();
+    rail_drawer();
     acct = account($("account"), { busy: () => adding, on_change: () => { draw_detail(); draw_selbar(); }, restore: false });
     try {
         config = await (await fetch(`${BASE}corpora.json`)).json();

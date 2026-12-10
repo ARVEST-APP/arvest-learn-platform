@@ -23,8 +23,20 @@
   --rail-w:300px;
   color-scheme:light;
 }
+/* Dark: the system's choice, unless the visitor chose with the top bar's switch (theme.js sets
+   data-theme on <html> before the page draws). */
+:root[data-theme="dark"]{
+    --bg:#161616; --bg2:#1f1f1f; --bg3:#2a2a2a; --bg4:#333333;
+    --fg:#ececec; --fg2:#a6a6a6; --fg3:#7a7a7a;
+    --line:#3a3a3a; --line2:#4a4a4a;
+    --accent:#d07ad0; --on-accent:#111111; --accent2:#6fb7d4;
+    --sel:#23414b; --sel-strong:#2f5a68;
+    --danger:#f06363; --ok:#3cc472;
+    --card-shadow:3px 3px 0 rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#161616; --bg2:#1f1f1f; --bg3:#2a2a2a; --bg4:#333333;
     --fg:#ececec; --fg2:#a6a6a6; --fg3:#7a7a7a;
     --line:#3a3a3a; --line2:#4a4a4a;
@@ -115,6 +127,11 @@ input[type=checkbox]:disabled{opacity:.4; cursor:default}
 .lang button + button{border-left:1px solid var(--line2)}
 .lang button:hover{background:var(--bg3); color:var(--fg)}
 .lang button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); cursor:default}
+/* light | dark, beside EN | FR (theme.js) */
+.theme-btn{display:inline-flex; align-items:center; justify-content:center; width:26px; height:22px; flex:none; margin-right:10px; padding:0;
+  border:1px solid var(--line2); border-radius:999px; background:transparent; color:var(--fg2); cursor:pointer}
+.theme-btn:hover{background:var(--bg3); color:var(--fg)}
+.theme-btn svg{width:13px; height:13px; display:block}
 .target{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--on-accent); background:var(--accent2);
   border-radius:999px; padding:1px 8px}
 
@@ -356,7 +373,7 @@ label.check{display:flex; align-items:center; gap:8px; cursor:pointer; font-size
 .crumb a{color:inherit; text-decoration:none}
 .crumb a:hover{color:var(--fg); text-decoration:underline}
 body.landing{overflow:auto; height:auto; min-height:100vh}
-.landing-main{display:block; max-width:1080px; margin:0 auto; padding:28px 24px 60px}
+.landing-main{display:block; min-width:0; width:100%; max-width:1080px; margin:0 auto; padding:28px 24px 60px}
 .intro p{font-size:15px; line-height:1.55; color:var(--fg2); max-width:46em; margin:0 0 26px}
 .section-title{font:italic 400 24px/1.2 var(--title); margin:30px 0 12px}
 .section-note{color:var(--fg2); font-size:13px; line-height:1.5; margin:-4px 0 14px; max-width:52em}
@@ -432,7 +449,7 @@ body[data-page="notebooks"] .topnav a[href="notebooks.html"]{background:var(--fg
 .nb-actions a{text-decoration:none}
 .nb-empty{color:var(--fg3); font-size:13px}
 [hidden]{display:none !important}
-@media (max-width:760px){ .overview{grid-template-columns:1fr} .topnav{display:none} }
+@media (max-width:760px){ .overview{grid-template-columns:1fr} }
 .landing-foot{margin-top:40px; font-size:12px; color:var(--fg3)}
 
 /* ---------------------------------------------------------------- two languages in one page */
@@ -505,7 +522,7 @@ body[data-page="guides"] .topnav a[href="guides.html"]{background:var(--fg); col
 .art-next{display:flex; flex-wrap:wrap; gap:10px; margin:30px 0 0}
 @media (max-width:860px){
   .scrolly{grid-template-columns:1fr; gap:0}
-  .sfig{top:52px; z-index:2}
+  .sfig{order:-1; top:8px; z-index:2}
   .sfig svg{max-height:40vh}
   .scrolly .steps{padding:4vh 0 20vh}
   .step{margin-bottom:30vh; background:var(--bg2)}
@@ -570,3 +587,50 @@ kbd{font:600 11px var(--mono); border:1px solid var(--line2); border-bottom-widt
 .enc-item .a .note, .enc-item .coming{border-left:3px solid var(--accent2); background:var(--bg3); padding:6px 10px; margin:8px 0; font-size:12.5px; color:var(--fg2)}
 .enc-item mark{background:var(--sel-strong); color:inherit}
 .enc-empty{color:var(--fg2); font-size:13px}
+
+/* ---------------------------------------------------------------- small screens */
+.rail-btn, .rail-done, .rail-back{display:none}
+@media (max-width:900px){
+  /* the top bar on two rows: the site and its switches, then the pages and the account */
+  .topbar{flex-wrap:wrap; height:auto; padding:8px 12px; gap:8px 8px}
+  .topbar::after{content:""; order:5; flex-basis:100%; height:0}
+  .topbar .brand, .topbar .crumb, .topbar .spacer{order:1}
+  .topbar .lang, .topbar .theme-btn{order:2}
+  .topbar .lang{margin-right:2px}
+  .theme-btn{margin-right:0}
+  .topnav{order:6; margin-left:-10px; flex:1 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+  .account{order:7; margin-left:auto; flex-wrap:wrap; justify-content:flex-end}
+  .account .who{max-width:160px}
+  .crumb:not([aria-hidden]){display:none}
+  .topbar:has(.brand.coll) .brand-name{display:none}
+  .brand .brand-name, .brand h1{font-size:19px}
+  .brand.coll{min-width:0; flex:1}
+  .brand.coll h1{overflow:hidden; text-overflow:ellipsis}
+}
+@media (max-width:760px){
+  .landing-main{padding:20px 16px 48px}
+  .nb-head{gap:6px}
+  .tabs{overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none}
+  .tabs > *{flex:none}
+}
+@media (max-width:640px){
+  /* a collection: the documents take the screen; the corpora and filters open over them */
+  .splitter{display:none}
+  .rail{position:fixed; top:0; bottom:0; left:0; z-index:400; width:min(360px, 90vw); border-right:1.5px solid var(--fg);
+    transform:translateX(-105%); transition:transform .18s ease-out; box-shadow:var(--card-shadow)}
+  body.rail-open .rail{transform:none}
+  .rail-back{display:block; position:fixed; inset:0; z-index:399; background:rgba(20,10,30,.35)}
+  .rail-back[hidden]{display:none}
+  .rail-done{display:block; position:sticky; bottom:0; padding:10px 14px; background:var(--bg2); border-top:1px solid var(--line); margin-top:auto}
+  .rail-done .btn{width:100%; justify-content:center}
+  .rail-section.credit{margin-top:0}
+  .rail-btn{display:inline-flex}
+  .rail-n{color:var(--accent); margin-left:2px}
+  .toolbar{padding:8px 10px}
+  .search{min-width:0; flex-basis:100%; order:-1}
+  .menu-btn{min-width:0}
+  .detail{top:6px; right:6px; bottom:6px; width:calc(100% - 12px)}
+  .page-title{font-size:28px}
+}
+@media (prefers-reduced-motion: reduce){ .rail{transition:none} }
