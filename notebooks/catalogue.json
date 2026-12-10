@@ -701,7 +701,7 @@
     "Download the images (gently)",
     "Measure each palette",
     "Compare by year and by state",
-    "Add the palettes to your Arvest documents' data"
+    "Add them to your Arvest, with their palettes"
    ],
    "collection": "fsa",
    "corpus": "fsa-color",
@@ -716,7 +716,7 @@
      "Télécharger les images (en douceur)",
      "Mesurer chaque palette",
      "Comparer par année et par État",
-     "Ajouter les palettes aux données de vos documents Arvest"
+     "Les ajouter à votre Arvest, avec leurs palettes"
     ],
     "task": "Mesurer",
     "media": "Images",
