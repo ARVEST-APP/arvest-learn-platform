@@ -24,11 +24,11 @@
   {
    "id": "avignon",
    "name": "Festival d'Avignon",
-   "title": "Festival d'Avignon",
-   "when": "since 1947",
-   "about": "Programmes and recordings of the Festival d'Avignon, from public sources whose terms allow their use.",
-   "source": "to be confirmed",
-   "status": "sources"
+   "title": "Pina Bausch, Café Müller",
+   "when": "1978–2024",
+   "about": "Pina Bausch's Café Müller, played at the Festival d'Avignon in 1995 among many tours: the same scenes across productions, recordings published by the theatres, and programmes from 1980 to 2023.",
+   "source": "Rennes 2 University (Arvest workshops), CC BY-NC-ND 4.0; theatres' YouTube channels",
+   "status": "ready"
   }
  ],
  "notebooks_about": "Python notebooks that run in Google Colab, with nothing to install. Each shows one task on your Arvest documents, step by step, and puts its result back in Arvest."

@@ -1,0 +1,32 @@
+{
+ "about": "Pina Bausch's Café Müller (1978), as performed and documented over forty years. Kept by hand: each address checked to resolve. Excerpts and programmes come from the Arvest workshops (ARVEST-APP/arvest-workshops, Rennes 2 University); recordings are only those published by the theatres themselves.",
+ "excerpts": [
+  {"id": "scene_a_1985", "scene": "Scene A", "production": "Wuppertal", "date": "1985", "video": "https://peertube.arvest.app/w/34N3ks7pqjrTXgPVsPmCJz", "thumbnail": "https://resource.arvest.app/31c7b582f215ac05a5f30bf9f41652c4e4486f6f/thumbnail.webp"},
+  {"id": "scene_a_2008-2009_a", "scene": "Scene A", "production": "Liceu Opera, Barcelona", "date": "2008-2009", "part": "A, 2:05–2:50", "video": "https://peertube.arvest.app/w/5neN2jxbwzaLbCnC2mrvRP", "thumbnail": "https://resource.arvest.app/81481ee70f018afa14819c518d90088ee519bf8b/thumbnail.webp"},
+  {"id": "scene_a_2008-2009_b", "scene": "Scene A", "production": "Liceu Opera, Barcelona", "date": "2008-2009", "part": "B, 3:01–3:29", "video": "https://peertube.arvest.app/w/m24LZfsiYCMVVWB8GKLKAD", "thumbnail": "https://resource.arvest.app/554d9a1780b2193703bb769945f9fb0ce5fc1790/thumbnail.webp"},
+  {"id": "scene_a_2022-2023_a", "scene": "Scene A", "production": "Théâtre de la Ville at La Villette, Paris", "date": "2022-2023", "part": "A, 1:04–1:19", "video": "https://peertube.arvest.app/w/9b7PzdVJMacfpJrAVkYXSp", "thumbnail": "https://resource.arvest.app/ab901e97b698b870555fa7fdce02016109c24f37/thumbnail.webp"},
+  {"id": "scene_a_2022-2023_b", "scene": "Scene A", "production": "Théâtre de la Ville at La Villette, Paris", "date": "2022-2023", "part": "B, 1:25–2:32", "video": "https://peertube.arvest.app/w/3nheAbsjXHxqHuGGw2xniA", "thumbnail": "https://resource.arvest.app/2dd8ce026b03db1ef043be8aa1ba472d099a1502/thumbnail.webp"},
+  {"id": "scene_b_2011", "scene": "Scene B", "production": "the film Pina (Wim Wenders)", "date": "2011", "video": "https://peertube.arvest.app/w/b4VbLpAsCZQHLPzXuatZzW", "thumbnail": "https://resource.arvest.app/6f460dd5c7f661d883b9b7df545ab1b5b7f95eee/thumbnail.webp"},
+  {"id": "scene_b_2024", "scene": "Scene B", "production": "Tanztheater Wuppertal", "date": "2024", "video": "https://peertube.arvest.app/w/54WW6TQgD3CmZY6W8uQCsd", "thumbnail": "https://resource.arvest.app/29d4eac7e37ccbedae1eea3d6ee23ae5619f7a4d/thumbnail.webp"}
+ ],
+ "scenes": {
+  "Scene A": "Pina Bausch's own role: a woman moving blind, arms out, along the walls.",
+  "Scene B": "The falls: a couple caught, dropped and caught again, faster and faster."
+ },
+ "recordings": [
+  {"id": "jFWtVu5W3gs", "title": "Companyia Pina Bausch (2008-09)", "channel": "Gran Teatre del Liceu", "date": "2008-2009", "production": "Liceu Opera, Barcelona"},
+  {"id": "tYmYmKM1lmM", "title": "Café Müller · Tanztheater Wuppertal Pina Bausch (teaser)", "channel": "Théâtre de la Ville - Paris", "date": "2022-2023", "production": "Théâtre de la Ville at La Villette, Paris"},
+  {"id": "8kK0gu0F3bE", "title": "Pina Bausch & Tanztheater Wuppertal · Café Müller (artistic direction Boris Charmatz)", "channel": "La Villette", "production": "La Villette, Paris"}
+ ],
+ "left_out": "Uploads by other channels (whole performances or clips posted by individuals) are not included: their uploaders are not the rights holders.",
+ "programmes": [
+  {"id": "TelAviv1981", "title": "Tel Aviv 1981", "date": "1981", "place": "Tel Aviv"},
+  {"id": "BuenosAires1980", "title": "Buenos Aires 1980", "date": "1980", "place": "Buenos Aires"},
+  {"id": "Programme1985", "title": "Wuppertal 1985 (Folkwang)", "date": "1985", "place": "Wuppertal", "language": "German"},
+  {"id": "Avignon1995", "title": "Festival d'Avignon 1995", "date": "1995", "place": "Avignon"},
+  {"id": "Programme2008", "title": "Barcelona 2008 (Gran Teatre del Liceu)", "date": "2008", "place": "Barcelona", "language": "Italian"},
+  {"id": "Monaco2010", "title": "Monaco 2010", "date": "2010", "place": "Monaco"},
+  {"id": "Wellington2016", "title": "Wellington 2016", "date": "2016", "place": "Wellington"},
+  {"id": "Programme2023", "title": "Paris 2023 (La Villette)", "date": "2023", "place": "Paris", "language": "French"}
+ ]
+}

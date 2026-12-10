@@ -130,6 +130,10 @@ async function all_images(r, max, on_count = () => {}) {
 const tpl = (k, key) => corpus_of(k)?.[key] ?? config[key];
 const image_url = (name, k) => (/^https?:/.test(name) ? name : (k ? tpl(k, "image_url") : config.image_url).replace("{name}", name));
 // Records made from image ranges (Lapie) have no notice of their own: their image stands for it.
+/** Where a video record plays (YouTube, PeerTube): the name of the site. */
+const video_site = (r) => (/youtu\.?be/.test(r.v) ? "YouTube" : "PeerTube");
+/** An address Arvest's server can read: images served by this site are given in full. */
+const absolute = (url) => new URL(url, location.href).href;
 const record_url = (r) => (r.u ? r.u : r.a ? tpl(r.k, "record_url").replace("{ir}", r.a).replace("{id}", r.i) : image_url(r.m[0], r.k));
 const aid_url = (ir) => config.finding_aid_url.replace("{ir}", ir);
 
@@ -451,7 +455,8 @@ function thumb(r, large = false) {
     const img = h("img", { src: image_url(r.tn ?? r.m[0], r.k), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
     img.addEventListener("error", () => img.replaceWith(h("span", { class: "none" }, "Image unavailable")));
     box.append(img);
-    if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, `${r.m.length} images`));
+    if (r.v) box.append(h("span", { class: "pages" }, `▶ ${video_site(r)}`));
+    else if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, `${r.m.length} images`));
     return box;
 }
 
@@ -522,7 +527,7 @@ function list_view(shown, several) {
         ["call", "Call number", "c", (r) => r.c ?? ""],
         several ? ["corpus", "Corpus", "k", (r) => corpus_of(r.k)?.title ?? ""] : null,
         ["path", single?.levels?.length ? single.levels.slice(0, 2).join(" › ") : "Classification", "p", (r) => (r.p ?? []).join(" › ")],
-        ["images", "Images", "n", (r) => (r.m?.length ? (paged(r) && !known(r).ended ? `${known(r).count}+` : String(known(r).count || r.m.length)) : "–")],
+        ["images", "Images", "n", (r) => (r.v ? "video" : r.m?.length ? (paged(r) && !known(r).ended ? `${known(r).count}+` : String(known(r).count || r.m.length)) : "–")],
     ].filter(Boolean);
     const head = h("tr", {},
         h("th", { class: "sel plain" }, h("input", { type: "checkbox", "aria-label": "Choose all on this page", "data-tip": "Choose all on this page",
@@ -684,13 +689,14 @@ function draw_detail() {
                 ...field("People", r.h?.join(" ; ")),
                 ...field("Subjects", r.s?.join(" ; ")),
                 ...field("Note", r.n),
-                ...field("Images", !n ? "" : paged(r)
+                ...field("Video", r.v ? h("a", { href: r.v, target: "_blank", rel: "noopener" }, `on ${video_site(r)}`) : ""),
+                ...field("Images", !n || r.v ? "" : paged(r)
                     ? (k.ended ? `${k.count}${k.count > MAX_IMAGES ? ` (the first ${MAX_IMAGES} go to Arvest)` : ""}` : `${k.count} seen so far: the dossier's pages are found when you turn them, or when it is added`)
                     : n > MAX_IMAGES ? `${n} (the first ${MAX_IMAGES} go to Arvest)` : String(n)))),
         h("div", { class: "detail-foot" },
             status ? h("div", { class: "status " + status.kind, role: status.kind === "err" ? "alert" : "status" },
                 status.kind === "busy" ? h("span", { class: "spinner" }) : null, status.text) : null,
-            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.a || r.u ? `On the site of ${config.source} ↗` : `The image on the site of ${config.source} ↗`),
+            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.v ? `Watch on ${video_site(r)} ↗` : r.a || r.u ? `On the site of ${c.source ?? config.source} ↗` : `The image on the site of ${c.source ?? config.source} ↗`),
             h("span", { class: "spacer" }),
             n ? h("button", { type: "button", class: "btn create", disabled: busy,
                 onclick: () => add_records([r.key]) },
@@ -732,13 +738,15 @@ const corpus_folder = (c) => `${config.folder ?? config.name}/${c.title.replace(
 
 async function arvest_document(r, on_step) {
     const c = corpus_of(r.k);
-    const images = await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(`Finding its pages on the site of ${config.source}: ${n}…`));
+    // A video record: Arvest's server makes the video document from its YouTube or PeerTube address.
+    const images = r.v ? [] : (await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(`Finding its pages on the site of ${config.source}: ${n}…`))).map(absolute);
     const aid_title = r.a ? c.irs.find((i) => i.id === r.a)?.title ?? r.a : "";
     return {
         title: r.t,
         description: [r.c, r.d, c.title].filter(Boolean).join(" · "),
         images,
-        thumbnail: images[0],
+        video: r.v ?? null,
+        thumbnail: r.v ? absolute(r.tn ?? r.m[0]) : images[0],
         homepage: record_url(r),
         folder: corpus_folder(c),
         attribution: c.attribution ?? config.attribution,
@@ -813,7 +821,7 @@ async function add_records(keys) {
 
 // ------------------------------------------------------------------ the rail's width
 
-// A preference of the person at this computer (not of an Arvest account): kept bare.
+// A preference of whoever uses this browser (not of an Arvest account): kept bare.
 const RAIL = { key: "arvest-learn-rail-width", usual: 300, min: 220, max: () => Math.max(260, Math.round(innerWidth * 0.5)) };
 
 function set_rail(width, save = true) {

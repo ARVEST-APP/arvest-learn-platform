@@ -1,4 +1,4 @@
-// The page in a headless Chrome that reaches nothing but this computer:
+// The page in a headless Chrome that reaches nothing outside the machine:
 //   node --experimental-websocket tests/browser/check.mjs [out folder]
 //
 // Chrome is launched with every host name mapped to nowhere and every request but the page's own
@@ -9,8 +9,8 @@
 // record, connect, add, choose several, add them. Clicks are real mouse events.
 // Screenshots go to the out folder (default: $TMPDIR/pictoria-check). Exit code 1 on a failed check.
 //
-// LOCAL_ACCOUNT=~/.config/arvest-local/test-account: the same Chrome, but the page works with the
-// Arvest run on this computer (?arvest=local; localhost:3100 and :9100 reachable, nothing mocked):
+// LOCAL_ACCOUNT=<file with "mail:" and "password:">: the same Chrome, but the page works with the
+// Arvest run locally (?arvest=local; localhost:3100 and :9100 reachable, nothing mocked):
 // one record is added with that account, then read back through the API. Arvest's server reads
 // the record's one image from the Archives nationales to size it (one request, as a visitor's).
 import { spawn } from "node:child_process";
@@ -119,6 +119,10 @@ handlers.push(async (msg) => {
             return send("Fetch.fulfillRequest", { requestId, responseCode: 404, body: b64("not found"), responseHeaders: cors });
         }
         return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(placeholder(name)),
+            responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, ...cors] });
+    }
+    if (url.startsWith("https://i.ytimg.com/") || /^https:\/\/resource\.arvest\.app\/.*thumbnail\.webp$/.test(url)) {   // video thumbnails
+        return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(placeholder(url.split("/").at(-2))),
             responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, ...cors] });
     }
     if (url.startsWith("https://tile.loc.gov/")) {   // the FSA photographs: a placeholder, never the real server
@@ -232,7 +236,7 @@ try {
     // The home page: two overviews, each opening its own page.
     await send("Page.navigate", { url: PAGE });
     check(await until(`document.querySelectorAll("#collections li").length === 3 && document.querySelectorAll("#notebooks li").length === 4`), "the home page sums up the collections and the notebooks' sections");
-    check(await js(`/documents/.test(document.querySelector("#collections li").textContent) && /in preparation/.test(document.querySelectorAll("#collections li")[2].textContent)`), "ready collections count their documents, the others say they are in preparation");
+    check(await js(`/documents/.test(document.querySelector("#collections li").textContent) && /documents/.test(document.querySelectorAll("#collections li")[2].textContent)`), "the collections count their documents");
     check(await js(`!!document.querySelector('a.panel-go[href="collections.html"]') && !!document.querySelector('a.panel-go[href="notebooks.html"]')`), "each overview opens its page");
     check(await until(`/Connect to Arvest/.test(document.getElementById("account").textContent)`), "the home page's top bar offers to connect to Arvest");
     await click("#account .btn.external");
@@ -242,7 +246,7 @@ try {
     await shot("0_home");
     await send("Page.navigate", { url: PAGE + "collections.html" });
     check(await until(`document.querySelectorAll(".coll-card").length === 3`), "the collections page shows three collections");
-    check(await js(`document.querySelectorAll(".coll-card.soon").length === 1 && /478 documents/.test(document.querySelectorAll(".coll-card")[1].textContent)`), "FSA is built (478 documents), Avignon in preparation");
+    check(await js(`document.querySelectorAll(".coll-card.soon").length === 0 && /478 documents/.test(document.querySelectorAll(".coll-card")[1].textContent) && /18 documents/.test(document.querySelectorAll(".coll-card")[2].textContent)`), "FSA (478 documents) and Avignon (Café Müller, 18) are built");
     await shot("0_collections");
     await send("Page.navigate", { url: PAGE + "notebooks.html" });
     check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 5`), "the notebooks page has four tabs, the first (Arvest basics, 5) open");
@@ -465,8 +469,34 @@ try {
     await key("Escape", "Escape");
     await shot("14_films");
 
+    // Café Müller: a video record becomes a video document; programmes send their images in full.
+    await send("Page.navigate", { url: PAGE + "collection.html?c=avignon&corpus=recordings" });
+    check(await until(`document.querySelectorAll(".card").length === 3`, 8000), "Café Müller's recordings: three videos");
+    check(await js(`[...document.querySelectorAll(".card")].every((c) => /YouTube/.test(c.textContent))`), "their cards say they play on YouTube");
+    await click(".card .card-title");
+    check(await until(`/Watch on YouTube/.test(document.querySelector(".detail-foot")?.textContent ?? "")`), "a recording links to YouTube");
+    await click(".detail .btn.create");
+    check(await until(`/In your Arvest documents/.test(document.querySelector(".detail-foot").textContent)`, 10000), "a recording is added");
+    const vid = arvest.created_bodies.at(-1)?.manifestMedias?.[0]?.media ?? [];
+    check(vid.length === 1 && vid[0].type === "Video" && /^https:\/\/www\.youtube\.com\/watch\?v=/.test(vid[0].value) && /^https:\/\/i\.ytimg\.com\//.test(vid[0].thumbnailUrl),
+        `as a video, from its YouTube address (${vid[0]?.value})`);
+    check(arvest.patched.at(-1)?.metadata?.folder === "Café Müller/Recordings published by the theatres", `in its corpus's folder (${arvest.patched.at(-1)?.metadata?.folder})`);
+    await shot("15_cafe_muller_video");
+    await send("Page.navigate", { url: PAGE + "collection.html?c=avignon&corpus=programmes" });
+    check(await until(`document.querySelectorAll(".card").length === 8`, 8000), "eight programmes");
+    await js(`[...document.querySelectorAll(".card")].find((c) => /Avignon 1995/.test(c.textContent)).querySelector(".card-title").id = "avignon-1995"`);
+    await click("#avignon-1995");
+    await until(`!document.getElementById("detail").hidden`);
+    check(await until(`document.querySelector(".viewer img")?.naturalWidth > 0`), "a programme's page shows (served by this site)");
+    await click(".detail .btn.create");
+    check(await until(`/In your Arvest documents/.test(document.querySelector(".detail-foot").textContent)`, 10000), "a programme is added");
+    const pages = arvest.created_bodies.at(-1)?.manifestMedias?.[0]?.media ?? [];
+    check(pages.length === 2 && pages.every((m) => m.type === "Image" && m.value.startsWith(PAGE + "data/collections/avignon/media/programmes/Avignon1995/")),
+        `with its two pages, given in full (${pages[0]?.value})`);
+    await shot("16_cafe_muller_programme");
+
     check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);
-    const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app|tile\.loc\.gov/.test(r));
+    const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app|tile\.loc\.gov|i\.ytimg\.com/.test(r));
     check(elsewhere.length === 0, `nothing else was asked of the internet ${elsewhere.slice(0, 3).join(", ")}`);
     check(console_errors.length === 0, `no error in the console ${console_errors.slice(0, 2).join(" | ")}`);
 } catch (e) {

@@ -60,7 +60,7 @@ class Notebook:
         rows = [("Task", self.task), ("Media", self.media), ("Level", f"{self.level} · about {self.minutes} min"), ("You need", self.needs)]
         steps = "\n".join(f"{n}. {s}" for n, s in enumerate(self.steps, 1))
         self.md(f"""
-<img src="{SITE}/notebooks/schemas/{self.schema}.svg" width="480" alt="">
+<img src="{SITE}/notebooks/schemas/{self.schema}.svg" width="100%" alt="">
 
 # {self.title}
 
@@ -161,6 +161,14 @@ def helpers(tag):
         print(f"\\n✔ {{len(picked)}} {{what}} chosen")
         return picked
 
+    def upload_manifest(ar, path):
+        """Uploads a manifest file to your documents; Arvest then gives it its own address (its id)."""
+        manifest = ar.add_manifest(path=path)
+        if manifest is None:
+            raise RuntimeError(f"Arvest did not take {{path}}")
+        _here(manifest).update_id(manifest.get_full_url())
+        return manifest
+
     def tag(item, title=None, description=None):
         """Titles what this notebook made and marks it, so the clean-up step finds it again."""
         if title:
@@ -212,7 +220,66 @@ def helpers(tag):
 
 
 PIP_ARVEST = "!pip install -q --disable-pip-version-check git+https://github.com/ARVEST-APP/arvest-api.git > /dev/null"
-PIP_TOOLS = "!pip install -q --disable-pip-version-check git+https://github.com/ARVEST-APP/arvest-api-tools.git iiif-prezi3 > /dev/null"
+PIP_PREZI = "!pip install -q --disable-pip-version-check iiif-prezi3 > /dev/null"
+
+# IIIF manifests as plain dictionaries: what Arvest reads, with nothing else to install.
+MANIFESTS = '''
+# ---- IIIF manifests, as plain dictionaries ----
+import mimetypes
+PLACEHOLDER = "https://placeholder.org"   # Arvest gives a manifest its real address when it is uploaded (upload_manifest)
+
+def file_info(path):
+    """A media file's IIIF type, format, size (and a video's duration)."""
+    mime = mimetypes.guess_type(path)[0] or ""
+    if mime.startswith("image"):
+        from PIL import Image
+        with Image.open(path) as im:
+            return {"type": "Image", "format": mime, "width": im.width, "height": im.height}
+    if mime.startswith("video"):
+        import cv2
+        cap = cv2.VideoCapture(path)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 25
+        info = {"type": "Video", "format": mime, "width": int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+                "height": int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), "duration": round(cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps, 3)}
+        cap.release()
+        return info
+    raise ValueError(f"{path}: not an image or a video")
+
+def manifest_for(media_item, path, label=None):
+    """A manifest showing one of your Arvest media (`path`: the file, downloaded or uploaded, to measure it)."""
+    label = label or media_item.title
+    info = file_info(path)
+    canvas_id = f"{PLACEHOLDER}/canvas/1"
+    canvas = {"id": canvas_id, "type": "Canvas", "label": {"none": [label]},
+              **{k: info[k] for k in ("width", "height", "duration") if k in info},
+              "items": [{"id": f"{canvas_id}/page/1", "type": "AnnotationPage", "items": [{
+                  "id": f"{canvas_id}/page/1/1", "type": "Annotation", "motivation": "painting", "target": canvas_id,
+                  "body": {"id": media_item.get_full_url(), **info}}]}]}
+    manifest = {"@context": "http://iiif.io/api/presentation/3/context.json", "id": f"{PLACEHOLDER}/manifest.json",
+                "type": "Manifest", "label": {"none": [label]}, "items": [canvas]}
+    if getattr(media_item, "thumbnail_url", None):
+        manifest["thumbnail"] = canvas["thumbnail"] = [{"id": media_item.thumbnail_url, "type": "Image", "format": "image/webp"}]
+    return manifest
+
+def annotate(manifest, html, xywh=None, t=None, link=None, motivation="commenting"):
+    """Adds a text annotation to the first canvas: on a region (xywh: {"x","y","w","h"}), a moment
+    (t: (start, end) in seconds), or both. `link`: a document's address; in Arvest, the annotation opens it."""
+    canvas = manifest["items"][0]
+    page = canvas.setdefault("annotations", [{"id": f"{canvas['id']}/annotations/1", "type": "AnnotationPage", "items": []}])[0]
+    n = len(page["items"]) + 1
+    where = ([f"xywh={xywh['x']},{xywh['y']},{xywh['w']},{xywh['h']}"] if xywh else []) + ([f"t={t[0]},{t[1]}"] if t else [])
+    page["items"].append({
+        "id": f"{canvas['id']}/annotation/{n}" + (f"#{link}" if link else ""),   # Arvest's convention for a linked document
+        "type": "Annotation", "motivation": motivation,
+        "target": canvas["id"] + ("#" + "&".join(where) if where else ""),
+        "body": {"type": "TextualBody", "format": "text/html", "value": html}})
+    return manifest
+
+def save_manifest(manifest, path):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    return path
+'''
 
 
 def setup(nb, pips=(), imports="", note=""):
@@ -438,9 +505,8 @@ nb = notebook(id="create-image-manifest", section="arvest", title="Create a IIIF
     schema="manifest", task="Add content", media="Images · IIIF manifests", level="Intermediate", minutes=20,
     needs="An Arvest account with a few images in its media",
     steps=["Connect and choose images", "Read their size", "Build the manifest: canvas, annotation page, painting annotation, thumbnail", "Upload and open it", "The quick version"])
-setup(nb, pips=[PIP_TOOLS], imports='''
-import iiif_prezi3, mimetypes, shutil
-import arvesttools.manifest_creation
+setup(nb, pips=[PIP_PREZI], imports=MANIFESTS + '''
+import iiif_prezi3, shutil
 from PIL import Image
 mimetypes.add_type("image/webp", ".webp")
 ''')
@@ -467,7 +533,7 @@ A manifest holds **canvases** (pages); a canvas holds an **annotation page**, wh
 Manifest ─ Canvas ─ AnnotationPage ─ Annotation (motivation: painting) ─ body: the image
 ```
 
-The addresses (`id`) are placeholders: Arvest gives the manifest its real address when it is uploaded (`update_id=True`).
+The addresses (`id`) are placeholders: once the manifest is uploaded, `upload_manifest()` gives it its real address in Arvest.
 """)
 nb.code('''
 manifests = {}
@@ -487,7 +553,7 @@ for m in chosen:
     manifests[m.id] = manifest
 print(manifests[chosen[0].id].json(indent=2)[:1500])
 ''')
-nb.step("Upload and open them", "Each manifest is saved as a JSON file, then `add_manifest(path=<file>, update_id=True)` uploads it.")
+nb.step("Upload and open them", "Each manifest is saved as a JSON file, then `upload_manifest()` (in the Setup cell) sends it with `add_manifest(path=<file>)` and gives it its address with `update_id()`.")
 nb.code('''
 os.makedirs("_downloads", exist_ok=True)
 made = []
@@ -495,7 +561,7 @@ for m in tqdm(chosen, desc="Uploading"):
     path = os.path.join("_downloads", f"{slugify(m.title)}-manifest.json")
     with open(path, "w") as f:
         f.write(manifests[m.id].json(indent=2))
-    added = ar.add_manifest(path=path, update_id=True)
+    added = upload_manifest(ar, path)
     tag(added, title=f"{m.title} (manifest)", description="Made step by step in a notebook (Arvest Learn).")
     if m.thumbnail_url:
         added.update_thumbnail_url(m.thumbnail_url)
@@ -503,14 +569,12 @@ for m in tqdm(chosen, desc="Uploading"):
 for added in made:
     print(" ·", added.get_preview_url())
 ''')
-nb.step("The quick version", "`arvesttools` does all of the above in one call, `media_to_manifest()`.")
+nb.step("The quick version", "The notebook's own `manifest_for()` (in the Setup cell) does all of the above in one call, with plain Python dictionaries.")
 nb.code('''
 for m in tqdm(chosen, desc="Quick version"):
-    manifest = arvesttools.manifest_creation.media_to_manifest(m)
-    path = os.path.join("_downloads", f"{slugify(m.title)}-quick.json")
-    with open(path, "w") as f:
-        f.write(manifest.json(indent=2))
-    added = tag(ar.add_manifest(path=path, update_id=True), title=f"{m.title} (quick manifest)")
+    manifest = manifest_for(m, download(m.get_full_url()))
+    path = save_manifest(manifest, os.path.join("_downloads", f"{slugify(m.title)}-quick.json"))
+    added = tag(upload_manifest(ar, path), title=f"{m.title} (quick manifest)")
     print(" ·", added.get_preview_url())
 ''')
 cleanup_step(nb)
@@ -543,9 +607,9 @@ nb = notebook(id="image-embeddings-projection", section="workflows", title="Lay 
     schema="embeddings", task="Compare & group", media="Images", level="Intermediate", minutes=25,
     needs="An Arvest account; images in your Arvest documents, or the example (FSA colour photographs)",
     steps=["Choose the images", "Compute their embeddings", "Project them in 2D, and group them", "Draw the map", "Make it a document in Arvest"])
-setup(nb, pips=[PIP_TOOLS, PIP_DVT], imports='''
+setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
-import dvt, arvesttools.manifest_creation
+import dvt
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 from sklearn.manifold import TSNE
 from sklearn.decomposition import PCA
@@ -615,14 +679,11 @@ The map goes to your media; a manifest is made around it, with an annotation on 
 """)
 nb.code('''
 picture_media = tag(ar.add_media(path="projection.jpg"), title="Projection by likeness", description="Images laid out by their embeddings (Arvest Learn).")
-manifest = arvesttools.manifest_creation.media_to_manifest(picture_media)
+manifest = manifest_for(picture_media, "projection.jpg")
 for c, box, g in zip(corpus, boxes, groups):
-    arvesttools.manifest_creation.add_textual_annotation(
-        manifest, text_content=f"<p><strong>{c['title']}</strong><br>group {g + 1}</p>",
-        xywh=box, **({"linked_manifest": c["manifest"]} if c["manifest"] else {}))
-with open("projection-manifest.json", "w") as f:
-    f.write(manifest.json(indent=2))
-document = tag(ar.add_manifest(path="projection-manifest.json", update_id=True), title="Projection by likeness")
+    annotate(manifest, f"<p><strong>{c['title']}</strong><br>group {g + 1}</p>", xywh=box, link=c["manifest"])
+save_manifest(manifest, "projection-manifest.json")
+document = tag(upload_manifest(ar, "projection-manifest.json"), title="Projection by likeness")
 print("👍 Open it:", document.get_preview_url())
 ''')
 cleanup_step(nb)
@@ -645,7 +706,7 @@ nb = notebook(id="video-shot-decomposition", section="workflows", title="Cut a v
     schema="shots", task="Segment", media="Video", level="Intermediate", minutes=15,
     needs="An Arvest account with a video uploaded to its media (a file, not a YouTube link: YouTube's terms forbid downloading)",
     steps=["Choose a video", "Detect its shots", "Annotate the video with them", "Open it in Arvest"])
-setup(nb, pips=[PIP_TOOLS, PIP_DVT], imports="import dvt, arvesttools.manifest_creation")
+setup(nb, pips=[PIP_DVT], imports=MANIFESTS + "import dvt")
 connect_step(nb)
 nb.step("Choose a video", "Your video media. It is downloaded into this session to be analysed.")
 nb.code(VIDEO_CHOICE)
@@ -660,18 +721,14 @@ for n, (a, b) in enumerate(shots[:10], 1):
 ''')
 nb.step("Annotate the video", "A manifest around the video, with one timed annotation per shot.")
 nb.code('''
-manifest = arvesttools.manifest_creation.media_to_manifest(video)
+manifest = manifest_for(video, video_path)
 for n, (a, b) in enumerate(shots, 1):
-    arvesttools.manifest_creation.add_textual_annotation(
-        manifest, text_content=f"<p><strong>Shot {n}</strong><br><em>{a:.2f} – {b:.2f} s</em></p>",
-        t={"start": f"{a:.4f}", "end": f"{b:.4f}"})
-path = f"_downloads/{slugify(video.title)}-shots.json"
-with open(path, "w") as f:
-    f.write(manifest.json(indent=2))
+    annotate(manifest, f"<p><strong>Shot {n}</strong><br><em>{a:.2f} – {b:.2f} s</em></p>", t=(round(a, 3), round(b, 3)))
+path = save_manifest(manifest, f"_downloads/{slugify(video.title)}-shots.json")
 ''')
 nb.step("Open it in Arvest")
 nb.code('''
-document = tag(ar.add_manifest(path=path, update_id=True), title=f"{video.title} (shots)", description="Shots found by a model (Arvest Learn).")
+document = tag(upload_manifest(ar, path), title=f"{video.title} (shots)", description="Shots found by a model (Arvest Learn).")
 if video.thumbnail_url:
     document.update_thumbnail_url(video.thumbnail_url)
 print("👍 Open it:", document.get_preview_url())
@@ -685,9 +742,9 @@ nb = notebook(id="video-frames-clustering", section="workflows", title="Group th
     schema="frames", task="Compare & group", media="Video", level="Advanced", minutes=30,
     needs="An Arvest account with video documents whose video is a file (uploaded to Arvest, or a direct link)",
     steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Draw the map", "Make it a document in Arvest"])
-setup(nb, pips=[PIP_TOOLS, PIP_DVT], imports='''
+setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
-import dvt, arvesttools.manifest_creation
+import dvt
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 from sklearn.manifold import TSNE
 from sklearn.cluster import KMeans
@@ -742,14 +799,11 @@ picture.resize((800, 800))
 nb.step("Make it a document in Arvest", "Each frame's annotation says its video and time, and links to the video's document.")
 nb.code('''
 picture_media = tag(ar.add_media(path="frames-projection.jpg"), title="Frames by likeness")
-manifest = arvesttools.manifest_creation.media_to_manifest(picture_media)
+manifest = manifest_for(picture_media, "frames-projection.jpg")
 for fr, box, g in zip(frames, boxes, groups):
-    arvesttools.manifest_creation.add_textual_annotation(
-        manifest, text_content=f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s · group {g + 1}</p>",
-        xywh=box, linked_manifest=fr["manifest"])
-with open("frames-manifest.json", "w") as f:
-    f.write(manifest.json(indent=2))
-document = tag(ar.add_manifest(path="frames-manifest.json", update_id=True), title="Frames by likeness")
+    annotate(manifest, f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s · group {g + 1}</p>", xywh=box, link=fr["manifest"])
+save_manifest(manifest, "frames-manifest.json")
+document = tag(upload_manifest(ar, "frames-manifest.json"), title="Frames by likeness")
 print("👍 Open it:", document.get_preview_url())
 ''')
 cleanup_step(nb)
@@ -761,12 +815,11 @@ nb = notebook(id="speech-recognition", section="workflows", title="Transcribe wh
     schema="speech", task="Transcribe", media="Video · Audio", level="Intermediate", minutes=20,
     needs="An Arvest account with a video or a sound uploaded to its media",
     steps=["Choose the model of the language spoken", "Choose a video", "Prepare its sound", "Recognise the words", "Annotate the video with them"])
-setup(nb, pips=[PIP_TOOLS, "!pip install -q --disable-pip-version-check vosk librosa scipy > /dev/null", "!apt-get -qq install -y ffmpeg > /dev/null"],
-      imports='''
+setup(nb, pips=["!pip install -q --disable-pip-version-check vosk librosa scipy > /dev/null", "!apt-get -qq install -y ffmpeg > /dev/null"],
+      imports=MANIFESTS + '''
 import zipfile, wave, numpy as np, librosa, vosk
 from scipy.io import wavfile
 from scipy.signal import wiener
-import arvesttools.manifest_creation
 ''')
 nb.step("Choose the model", "[Vosk's models](https://alphacephei.com/vosk/models), one per language: small ones are quick, large ones more accurate.")
 nb.code('''
@@ -807,15 +860,11 @@ print(" ".join(w["word"] for w in words)[:1500])
 ''')
 nb.step("Annotate the video", "One timed annotation per word: in Arvest, they scroll with the video.")
 nb.code('''
-manifest = arvesttools.manifest_creation.media_to_manifest(video)
+manifest = manifest_for(video, video_path)
 for w in words:
-    arvesttools.manifest_creation.add_textual_annotation(
-        manifest, text_content=f"<p><strong>{w['word']}</strong><br>confidence {w['conf']:.2f}</p>",
-        t={"start": f"{w['start']:.2f}", "end": f"{w['end']:.2f}"})
-path = f"_downloads/{slugify(video.title)}-speech.json"
-with open(path, "w") as f:
-    f.write(manifest.json(indent=2))
-document = tag(ar.add_manifest(path=path, update_id=True), title=f"{video.title} (speech)", description="Words recognised by Vosk (Arvest Learn).")
+    annotate(manifest, f"<p><strong>{w['word']}</strong><br>confidence {w['conf']:.2f}</p>", t=(round(w["start"], 2), round(w["end"], 2)))
+path = save_manifest(manifest, f"_downloads/{slugify(video.title)}-speech.json")
+document = tag(upload_manifest(ar, path), title=f"{video.title} (speech)", description="Words recognised by Vosk (Arvest Learn).")
 print("👍 Open it:", document.get_preview_url())
 ''')
 cleanup_step(nb)
@@ -827,10 +876,9 @@ nb = notebook(id="network-from-metadata", section="workflows", title="Draw a net
     schema="network", task="Network", media="Metadata", level="Intermediate", minutes=20,
     needs="An Arvest account with documents (for instance a corpus added from Arvest Learn: their manifests carry Lieux, Personnes, Sujets…)",
     steps=["Choose documents", "Build the network: documents, folders, metadata values", "Look at it", "Make it a document in Arvest"])
-setup(nb, pips=[PIP_TOOLS], imports='''
+setup(nb, imports=MANIFESTS + '''
 import networkx as nx, matplotlib.pyplot as plt
 from PIL import Image, ImageDraw
-import arvesttools.manifest_creation
 ''')
 connect_step(nb)
 nb.step("Choose documents", "A folder is a good start (its documents share a corpus).")
@@ -898,15 +946,12 @@ for n in G:
 img.save("network.png")
 
 picture = tag(ar.add_media(path="network.png"), title="Network of documents")
-manifest = arvesttools.manifest_creation.media_to_manifest(picture)
+manifest = manifest_for(picture, "network.png")
 for n in G:
     if G.nodes[n]["kind"] == "document":
-        arvesttools.manifest_creation.add_textual_annotation(
-            manifest, text_content=f"<p><strong>{G.nodes[n]['label']}</strong></p>",
-            xywh=boxes[n], linked_manifest=G.nodes[n]["manifest"])
-with open("network-manifest.json", "w") as f:
-    f.write(manifest.json(indent=2))
-document = tag(ar.add_manifest(path="network-manifest.json", update_id=True), title="Network of documents")
+        annotate(manifest, f"<p><strong>{G.nodes[n]['label']}</strong></p>", xywh=boxes[n], link=G.nodes[n]["manifest"])
+save_manifest(manifest, "network-manifest.json")
+document = tag(upload_manifest(ar, "network-manifest.json"), title="Network of documents")
 print("👍 Open it:", document.get_preview_url())
 ''')
 cleanup_step(nb)

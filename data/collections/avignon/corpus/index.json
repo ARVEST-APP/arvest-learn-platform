@@ -1,1 +1,26 @@
-{}
+{
+ "excerpts": {
+  "records": 7,
+  "with_images": 7,
+  "images": 7,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 4
+ },
+ "recordings": {
+  "records": 3,
+  "with_images": 3,
+  "images": 3,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 1
+ },
+ "programmes": {
+  "records": 8,
+  "with_images": 8,
+  "images": 184,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 18
+ }
+}

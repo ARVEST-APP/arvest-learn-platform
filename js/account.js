@@ -32,7 +32,7 @@ export const arvest = new Arvest(arvest_target());
 export function account(box, { busy = () => false, on_change = () => {}, restore = true } = {}) {
     function draw() {
         box.replaceChildren();
-        const local = arvest.target.id === "local" ? h("span", { class: "target", "data-tip": "This page works with the Arvest run on this computer (?arvest=local)." }, "local") : null;
+        const local = arvest.target.id === "local" ? h("span", { class: "target", "data-tip": "This page works with an Arvest run on your computer (?arvest=local)." }, "local") : null;
         if (arvest.connected) {
             box.append(local ?? "",
                 h("span", { class: "who", "data-tip": `Documents you add go to this Arvest account (${arvest.target.label}).` },
