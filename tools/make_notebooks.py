@@ -184,7 +184,7 @@ def need(*packages):
             for name in [m for m in sys.modules if m == p[0] or m.startswith(p[0] + ".")]:
                 del sys.modules[name]
 """
-PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
+PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.1"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
 PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
 
 # Manifests: arvestapi.iiif builds them and their annotations, as Arvest writes them.
