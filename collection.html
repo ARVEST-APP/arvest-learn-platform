@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arvest Learn</title>
+<meta name="description" content="Browse a collection of open corpora and add documents to your Arvest account.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/dialog.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" data-tip="All the collections and notebooks">
+    <img src="favicon.svg" alt="">
+    <span class="brand-name">Arvest Learn</span>
+  </a>
+  <span class="crumb" aria-hidden="true">›</span>
+  <div class="brand coll">
+    <h1 id="coll-name"></h1>
+    <span class="sub" id="coll-sub"></span>
+  </div>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main>
+  <aside class="rail" aria-label="Corpora and filters">
+    <section class="rail-section" id="corpora-section">
+      <h2><button type="button" class="fold" id="fold-corpora" aria-expanded="true" aria-controls="corpora"><span class="chev" aria-hidden="true"></span>Corpora <span class="fold-n" id="corpora-n"></span></button>
+        <span class="spacer"></span><button type="button" class="linkbtn" id="all-corpora">All</button><button type="button" class="linkbtn" id="no-corpora">None</button></h2>
+      <div id="corpora"></div>
+    </section>
+    <section class="rail-section" id="filters-section">
+      <h2><button type="button" class="fold" id="fold-filters" aria-expanded="false" aria-controls="filters"><span class="chev" aria-hidden="true"></span>Filters <span class="fold-n" id="filters-n"></span></button>
+        <span class="spacer"></span><button type="button" class="linkbtn" id="clear-filters" hidden>Clear all</button></h2>
+      <div id="filters"></div>
+    </section>
+    <section class="rail-section credit" id="credit"></section>
+  </aside>
+  <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Width of the corpora and filters" tabindex="0"
+       data-tip="Drag to widen or narrow · double-click: back to the usual width"></div>
+  <section class="results-pane" aria-label="Documents">
+    <div class="toolbar">
+      <div class="tb-line">
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="q" placeholder="Search the corpora ticked: names, places, call numbers…" autocomplete="off" spellcheck="false" aria-label="Search">
+        </div>
+        <div class="segmented" role="group" aria-label="View">
+          <button type="button" id="view-grid" data-tip="Images in a grid">Grid</button>
+          <button type="button" id="view-list" data-tip="A list: click a column's title to sort by it">List</button>
+        </div>
+        <button type="button" class="btn menu-btn" id="sort" aria-haspopup="menu"></button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="active-filters" id="active"></div>
+    </div>
+    <div class="results-wrap">
+      <div class="results" id="results"></div>
+      <aside class="detail" id="detail" hidden aria-label="Document"></aside>
+      <div class="selbar" id="selbar" hidden></div>
+    </div>
+  </section>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

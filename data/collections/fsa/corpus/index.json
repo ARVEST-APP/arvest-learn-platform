@@ -1,0 +1,57 @@
+{
+ "fsa-color": {
+  "records": 100,
+  "with_images": 100,
+  "images": 100,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 58,
+  "saved": 100,
+  "total": 1623,
+  "left_out": 0
+ },
+ "lange": {
+  "records": 85,
+  "with_images": 85,
+  "images": 85,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 51,
+  "saved": 100,
+  "total": 5395,
+  "left_out": 15
+ },
+ "evans": {
+  "records": 100,
+  "with_images": 100,
+  "images": 100,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 57,
+  "saved": 100,
+  "total": 840,
+  "left_out": 0
+ },
+ "lee": {
+  "records": 95,
+  "with_images": 95,
+  "images": 95,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 61,
+  "saved": 100,
+  "total": 24987,
+  "left_out": 5
+ },
+ "parks": {
+  "records": 98,
+  "with_images": 98,
+  "images": 98,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 60,
+  "saved": 100,
+  "total": 1941,
+  "left_out": 2
+ }
+}

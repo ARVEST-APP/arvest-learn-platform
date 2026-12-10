@@ -1,0 +1,35 @@
+{
+ "title": "Arvest Learn",
+ "about": "Open corpora and notebooks for workshops with Arvest: browse a collection, add what you need to your Arvest account, then work on it with a notebook.",
+ "repo": "ARVEST-APP/arvest-learn-platform",
+ "collections": [
+  {
+   "id": "pictoria",
+   "name": "PictorIA",
+   "title": "Archives nationales corpora · hackathon PictorIA",
+   "when": "16-18 December 2026, Paris",
+   "about": "Cadastre plans, émigrés' dossiers, 1751 inventories, ecclesiastics' cards, photographs and films from the Archives nationales, described by their finding aids.",
+   "source": "Archives nationales (Licence Ouverte 2.0)",
+   "status": "ready"
+  },
+  {
+   "id": "fsa",
+   "name": "FSA / OWI",
+   "title": "Farm Security Administration photographs",
+   "when": "1935–1944",
+   "about": "Photographs made for the US Farm Security Administration and Office of War Information, kept by the Library of Congress: colour transparencies and the work of a few of its photographers.",
+   "source": "Library of Congress (no known restrictions on publication)",
+   "status": "sources"
+  },
+  {
+   "id": "avignon",
+   "name": "Festival d'Avignon",
+   "title": "Festival d'Avignon",
+   "when": "since 1947",
+   "about": "Programmes and recordings of the Festival d'Avignon, from public sources whose terms allow their use.",
+   "source": "to be confirmed",
+   "status": "sources"
+  }
+ ],
+ "notebooks_about": "Python notebooks that run in Google Colab, with nothing to install. Each shows one task on your Arvest documents, step by step, and puts its result back in Arvest."
+}

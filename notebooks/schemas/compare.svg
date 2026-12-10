@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200" role="img" aria-label="Compare what the card says with what the inventory gives">
+<style>
+text{font:11px "Input Mono Narrow",ui-monospace,Menlo,monospace;fill:#111}
+.t{font-size:10px;fill:#555} .h{font:italic 15px Georgia,serif;fill:#111}
+.a{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.45,0,.25,1);transform-box:fill-box;transform-origin:center}
+@keyframes iv0{0%,10%{opacity:0;transform:translateY(6px)}16%,92%{opacity:1;transform:none}100%{opacity:0}}.iv0{animation-name:iv0}@keyframes iv1{0%,19%{opacity:0;transform:translateY(6px)}25%,92%{opacity:1;transform:none}100%{opacity:0}}.iv1{animation-name:iv1}@keyframes iv2{0%,28%{opacity:0;transform:translateY(6px)}34%,92%{opacity:1;transform:none}100%{opacity:0}}.iv2{animation-name:iv2}@keyframes iv3{0%,37%{opacity:0;transform:translateY(6px)}43%,92%{opacity:1;transform:none}100%{opacity:0}}.iv3{animation-name:iv3}@keyframes iv4{0%,46%{opacity:0;transform:translateY(6px)}52%,92%{opacity:1;transform:none}100%{opacity:0}}.iv4{animation-name:iv4}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>
+<rect x="1" y="1" width="478" height="198" rx="10" fill="#fbfaf7" stroke="#111" stroke-width="1.5"/>
+<text class="h" x="24" y="28">the card</text><text class="h" x="262" y="28">the inventory</text><rect x="24" y="38" width="200" height="140" rx="4" fill="#fdf8ec" stroke="#111"/><text x="34" y="58">Nom : ABDON</text><text x="34" y="80">Né le : 3 mai 1849</text><text x="34" y="102">Carrière : aumônier</text><text x="34" y="124">Renseignements : …</text><text x="34" y="146">Observations : 1901</text><rect x="262" y="38" width="196" height="140" rx="4" fill="#fff" stroke="#111"/><g class="a iv0"><text x="272" y="58" style="fill:#111;">✓ ABDON</text></g><g class="a iv1"><text x="272" y="80" style="fill:#800080;font-weight:600">✗ no birth date</text></g><g class="a iv2"><text x="272" y="102" style="fill:#111;">✓ aumônier</text></g><g class="a iv3"><text x="272" y="124" style="fill:#800080;font-weight:600">✗ not given</text></g><g class="a iv4"><text x="272" y="146" style="fill:#111;">✓ 1901</text></g>
+</svg>
