@@ -24,7 +24,6 @@ REPO = "ARVEST-APP/arvest-learn-platform"
 SITE = "https://arvest-app.github.io/arvest-learn-platform"   # GitHub Pages: the diagrams (served as SVG)
 RAW = f"https://raw.githubusercontent.com/{REPO}/main"           # the corpora's JSON
 COLAB = f"https://colab.research.google.com/github/{REPO}/blob/main"
-WORKSPACE = "https://workspace.arvest.app/playground/documents"
 
 
 def dedent(s):
@@ -185,7 +184,7 @@ def need(*packages):
             for name in [m for m in sys.modules if m == p[0] or m.startswith(p[0] + ".")]:
                 del sys.modules[name]
 """
-PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.2"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
+PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.3"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
 PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
 
 # Arvest Learn's own records, added to an account as the collection pages add them; examples when
@@ -257,12 +256,8 @@ def examples(ar, kind=None):
     kinds = [kind] if isinstance(kind, str) else list(kind or [])
     docs = ar.get_documents() or []
     if kinds:
-        for d in tqdm(docs, desc="Looking at your documents", leave=False):
-            try:
-                if d.kind in kinds:
-                    return []
-            except Exception:
-                pass
+        if any(k in kinds for k in ar.kinds(docs).values()):   # read several at a time, kept for the list that follows
+            return []
     elif docs:
         return []
     what = "video" if {"video", "audio"} & set(kinds) else "image"
@@ -381,7 +376,7 @@ next_md(nb, [("Upload files from your computer", site_nb("upload-media")), ("Lin
 nb = notebook(id="upload-media", section="arvest", title="Upload files from your computer",
     lead="Send a batch of images, videos or sounds to Arvest: each becomes a document, in a folder, with a description and data values you choose.",
     schema="upload", task="Add content", media="Images · Video · Audio", level="Beginner", minutes=10,
-    needs="An Arvest account, a few files (images, videos, sounds)",
+    needs="An Arvest account; a few files (images, videos, sounds), or example photographs",
     steps=["Choose the files to upload", "Connect to Arvest", "Upload them as documents", "Give them data values"])
 setup(nb)
 nb.step("Choose your files", "The cell opens a file picker: choose images (JPEG, PNG, WebP), videos (MP4, WebM, MOV) or sounds (MP3, WAV, M4A) from your computer. They are copied into this session, in `my_files/`.")
@@ -501,7 +496,7 @@ next_md(nb, [("Draw a network from your documents", site_nb("network-from-metada
 nb = notebook(id="create-image-manifest", section="arvest", title="Create a IIIF manifest from an image",
     lead="Build a IIIF manifest step by step around images of your Arvest documents, with the iiif-prezi3 package, then upload it and open it in Arvest. At the end, the one-line version.",
     schema="manifest", task="Add content", media="Images · IIIF manifests", level="Intermediate", minutes=20,
-    needs="An Arvest account with a few image documents",
+    needs="An Arvest account (your image documents, or Arvest Learn's examples)",
     steps=["Connect and choose images", "Read their size", "Build the manifest: canvas, annotation page, painting annotation, thumbnail", "Upload and open it", "The quick version"])
 setup(nb, pips=[PIP_PREZI], imports=MANIFESTS + '''
 import iiif_prezi3
@@ -514,7 +509,11 @@ nb.code('''
 chosen = picker.documents
 info = {}
 for d in tqdm(chosen, desc="Measuring"):
-    path = d.download_media()
+    try:
+        path = d.download_media()
+    except arvestapi.NotDownloadable as e:
+        print("⏭️", d.title, "·", e)
+        continue
     with Image.open(path) as im:
         info[d.id] = {"width": im.width, "height": im.height, "url": d.media_url(),
                       "format": mimetypes.guess_type(path)[0] or "image/jpeg"}
@@ -531,6 +530,7 @@ The addresses (`id`) are placeholders: once the manifest is uploaded, Arvest giv
 """)
 nb.code('''
 manifests = {}
+chosen = [d for d in chosen if d.id in info]   # those that could be measured
 for d in chosen:
     i = info[d.id]
     manifest = iiif_prezi3.Manifest(id=f"https://placeholder.org/{slugify(d.title)}.json", label={"en": [d.title]})
@@ -691,7 +691,7 @@ print("🎞️", video.title, "→", video_path)
 nb = notebook(id="video-shot-decomposition", section="workflows", title="Cut a video into shots",
     lead="Find where the shots of a video change with a model, then make them timed annotations on the video in Arvest: a table of contents to jump from shot to shot.",
     schema="shots", task="Segment", media="Video", level="Intermediate", minutes=15,
-    needs="An Arvest account with a video document (uploaded to Arvest, or a link to a file or a PeerTube video: not YouTube, whose terms forbid downloading)",
+    needs="An Arvest account (your video documents, uploaded to Arvest or linked from PeerTube, not YouTube; or Arvest Learn's examples)",
     steps=["Choose a video", "Detect its shots", "Annotate a copy of it with them", "Open it in Arvest"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + "import dvt")
 connect_step(nb)
@@ -725,7 +725,7 @@ next_md(nb, [("Transcribe its speech", site_nb("speech-recognition")), ("Group i
 nb = notebook(id="video-frames-clustering", section="workflows", title="Group the frames of videos",
     lead="Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. Each frame links back to its video in Arvest.",
     schema="frames", task="Compare & group", media="Video", level="Advanced", minutes=30,
-    needs="An Arvest account with video documents (uploaded to Arvest, or links to files or PeerTube videos)",
+    needs="An Arvest account (your video documents, or Arvest Learn's examples)",
     steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Draw the map", "Make it a document in Arvest"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
@@ -797,7 +797,7 @@ next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
 nb = notebook(id="speech-recognition", section="workflows", title="Transcribe what is said in a video",
     lead="Recognise the words spoken in a video or a sound with Vosk, a speech model that runs in the notebook, and put what is said, phrase by phrase, on the video's timeline in Arvest.",
     schema="speech", task="Transcribe", media="Video · Audio", level="Intermediate", minutes=20,
-    needs="An Arvest account with a video or a sound document (uploaded to Arvest, or a link to a file or a PeerTube video)",
+    needs="An Arvest account (your video or sound documents, or Arvest Learn's examples)",
     steps=["Choose the model of the language spoken", "Choose a video", "Prepare its sound", "Recognise the words", "Annotate a copy of the video with them"])
 setup(nb, pips=['need(("vosk", "vosk"), ("librosa", "librosa"), ("scipy", "scipy"), ("cv2", "opencv-python"))',
                 'import shutil\nif not shutil.which("ffmpeg"):   # Colab: install it; elsewhere: install ffmpeg yourself (macOS: brew install ffmpeg)\n    subprocess.run(["apt-get", "-qq", "install", "-y", "ffmpeg"], check=True)'],
@@ -876,7 +876,7 @@ next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
 nb = notebook(id="network-from-metadata", section="workflows", title="Draw a network from your documents",
     lead="Link your documents to their folders and to the people, places or subjects in their metadata, draw the network, and make it an interactive document in Arvest where each node opens its document.",
     schema="network", task="Network", media="Metadata", level="Intermediate", minutes=20,
-    needs="An Arvest account with documents (for instance a corpus added from Arvest Learn: their manifests carry Lieux, Personnes, Sujets…)",
+    needs="An Arvest account (your documents, for instance a corpus added from Arvest Learn; or its examples)",
     steps=["Choose documents", "Build the network: documents, folders, metadata values", "Look at it", "Make it a document in Arvest"])
 setup(nb, imports=MANIFESTS + '''
 import networkx as nx, matplotlib.pyplot as plt
@@ -1469,10 +1469,15 @@ fsa[["title", "date", "state", "photographer"]].head()
 nb.step("Download the images", "640-pixel copies from the Library of Congress, one at a time with a pause (its servers ask for at most 150 a minute).")
 nb.code('''
 N = 60
-paths = []
-for url in tqdm(fsa["image"][:N], desc="Downloading"):
-    paths.append(download(url))
+paths, rows = [], []   # each image's file, and its row in the table (a failed download is skipped)
+for i, url in tqdm(list(fsa["image"][:N].items()), desc="Downloading"):
+    try:
+        paths.append(download(url))
+        rows.append(i)
+    except arvestapi.NotDownloadable as e:
+        print("⏭️", e)
     time.sleep(0.5)
+measured = fsa.loc[rows]
 ''')
 nb.step("Measure each palette", "K-means on each image's pixels: its `K` main colours and their shares.")
 nb.code('''
@@ -1496,7 +1501,7 @@ nb.step("By year and by state", "The average share of warm colours (red over blu
 nb.code('''
 def warmth(colours, shares):
     return float(np.sum(shares * (colours[:, 0] - colours[:, 2])) / 255)
-sub = fsa.iloc[:len(palettes)].copy()
+sub = measured.copy()
 sub["warmth"] = [warmth(c, s) for c, s in palettes]
 print(sub.groupby("year")["warmth"].mean().round(2).to_string(), "\\n")
 print(sub.groupby("state")["warmth"].agg(["mean", "count"]).sort_values("count", ascending=False).head(10).round(2))
@@ -1511,10 +1516,10 @@ ADD_MISSING = True
 FOLDER = "FSA-OWI/Colour photographs (1939–1944)"
 
 ar = connect()
-docs = add_from_learn(ar, "fsa", "fsa-color", records=records[:len(palettes)], add=ADD_MISSING, mark=MARK)
+docs = add_from_learn(ar, "fsa", "fsa-color", records=[records[i] for i in rows], add=ADD_MISSING, mark=MARK)
 
 updated = 0
-for (_, r), (colours, shares) in zip(fsa.iterrows(), palettes):
+for (_, r), (colours, shares) in zip(measured.iterrows(), palettes):
     doc = docs.get(r["page"])
     if doc is None:
         continue

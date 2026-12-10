@@ -40,29 +40,20 @@ TERMS = {
     "Advanced": "Avancé",
     # needs
     "An Arvest account ([arvest.app](https://arvest.app))": "Un compte Arvest ([arvest.app](https://arvest.app))",
-    "An Arvest account with a few images in its media": "Un compte Arvest avec quelques images dans ses médias",
-    "An Arvest account with a video or a sound uploaded to its media": "Un compte Arvest avec une vidéo ou un son téléversé dans ses médias",
-    "An Arvest account with a video uploaded to its media (a file, not a YouTube link: YouTube's terms forbid downloading)":
-        "Un compte Arvest avec une vidéo téléversée dans ses médias (un fichier, pas un lien YouTube : les conditions de YouTube interdisent le téléchargement)",
-    "An Arvest account with documents (for instance a corpus added from Arvest Learn: their manifests carry Lieux, Personnes, Sujets…)":
-        "Un compte Arvest avec des documents (par exemple un corpus ajouté depuis Arvest Learn : leurs manifestes portent Lieux, Personnes, Sujets…)",
     "An Arvest account with video documents whose video is a file (uploaded to Arvest, or a direct link)":
         "Un compte Arvest avec des documents vidéo dont la vidéo est un fichier (téléversé dans Arvest, ou un lien direct)",
-    "An Arvest account, a few image files": "Un compte Arvest, quelques fichiers image",
     "An Arvest account, addresses of IIIF manifests": "Un compte Arvest, des adresses de manifestes IIIF",
     "An Arvest account, addresses of online media you may use": "Un compte Arvest, des adresses de médias en ligne que vous avez le droit d'utiliser",
     "An Arvest account; images in your Arvest documents, or the example (FSA colour photographs)":
         "Un compte Arvest ; des images dans vos documents Arvest, ou l'exemple (photographies couleur de la FSA)",
     "Images saved from Arvest Learn (pages of several dossiers); an Arvest account for the last step":
         "Des images enregistrées depuis Arvest Learn (pages de plusieurs dossiers) ; un compte Arvest pour la dernière étape",
-    "An Arvest account, a few files (images, videos, sounds)": "Un compte Arvest, quelques fichiers (images, vidéos, sons)",
-    "An Arvest account with a few image documents": "Un compte Arvest avec quelques documents image",
-    "An Arvest account with a video document (uploaded to Arvest, or a link to a file or a PeerTube video: not YouTube, whose terms forbid downloading)":
-        "Un compte Arvest avec un document vidéo (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube : pas YouTube, dont les conditions interdisent le téléchargement)",
-    "An Arvest account with video documents (uploaded to Arvest, or links to files or PeerTube videos)":
-        "Un compte Arvest avec des documents vidéo (téléversés dans Arvest, ou des liens vers des fichiers ou des vidéos PeerTube)",
-    "An Arvest account with a video or a sound document (uploaded to Arvest, or a link to a file or a PeerTube video)":
-        "Un compte Arvest avec un document vidéo ou son (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube)",
+    "An Arvest account (your image documents, or Arvest Learn's examples)": "Un compte Arvest (vos documents image, ou les exemples d'Arvest Learn)",
+    "An Arvest account (your video documents, uploaded to Arvest or linked from PeerTube, not YouTube; or Arvest Learn's examples)": "Un compte Arvest (vos documents vidéo, téléversés dans Arvest ou liés depuis PeerTube, pas YouTube ; ou les exemples d'Arvest Learn)",
+    "An Arvest account (your video documents, or Arvest Learn's examples)": "Un compte Arvest (vos documents vidéo, ou les exemples d'Arvest Learn)",
+    "An Arvest account (your video or sound documents, or Arvest Learn's examples)": "Un compte Arvest (vos documents vidéo ou son, ou les exemples d'Arvest Learn)",
+    "An Arvest account (your documents, for instance a corpus added from Arvest Learn; or its examples)": "Un compte Arvest (vos documents, par exemple un corpus ajouté depuis Arvest Learn ; ou ses exemples)",
+    "An Arvest account; a few files (images, videos, sounds), or example photographs": "Un compte Arvest ; quelques fichiers (images, vidéos, sons), ou des photographies d'exemple",
     "Nothing": "Rien",
     "Nothing to start (the images are free to use); an Arvest account for the last step":
         "Rien pour commencer (les images sont libres d'utilisation) ; un compte Arvest pour la dernière étape",
