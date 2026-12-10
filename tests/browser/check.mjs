@@ -590,6 +590,59 @@ try {
     await click('.lang button[lang="en"]');
     check(await until(`document.documentElement.lang === "en" && /Corpora/.test(document.querySelector(".rail").textContent) && localStorage.getItem("arvest-learn-lang") === "en"`, 8000), "EN switches back, and is kept");
 
+    // light | dark: the top bar's button, kept for the next page
+    await send("Page.navigate", { url: PAGE + "collections.html" });
+    await until(`document.querySelector(".theme-btn")`);
+    const bg = `getComputedStyle(document.body).backgroundColor`;
+    const before = await js(bg);
+    await click(".theme-btn");
+    const after = await js(bg);
+    const chosen = await js(`localStorage.getItem("arvest-learn-theme")`);
+    check(before !== after && ["light", "dark"].includes(chosen), `the theme button switches (${before} → ${after})`);
+    await send("Page.navigate", { url: PAGE + "notebooks.html" });
+    await until(`document.querySelector(".theme-btn")`);
+    check(await js(`document.documentElement.dataset.theme`) === chosen && await js(bg) === after, "and the choice is kept");
+    await shot("26_theme_switched");
+    await click(".theme-btn");
+    await js(`localStorage.removeItem("arvest-learn-theme")`);
+
+    // small screens: a phone and a tablet; nothing may be wider than the screen
+        // WIDE=1: print what is wider than the screen
+    const small_pages = [["home", ""], ["collections", "collections.html"], ["notebooks", "notebooks.html"], ["collection", "collection.html?c=pictoria&corpus=photos-idf"],
+        ["guides", "guides.html"], ["iiif", "guide-iiif.html"], ["ecosystem", "guide-ecosystem.html"], ["encyclopedia", "encyclopedia.html"], ["reference", "reference.html"]];
+    for (const [w, h, tag] of [[390, 844, "phone"], [768, 1024, "tablet"]]) {
+        await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+        for (const [name, url] of small_pages) {
+            await send("Page.navigate", { url: PAGE + url });
+            await until(`document.querySelector(".theme-btn") && document.readyState === "complete"`, 8000);
+            await sleep(600);
+            const wide = await js(`[...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > ${w} + 1 && !e.closest(".results, .list-wrap, pre, .x-scroll, .tabs") && !(e.ownerSVGElement); }).slice(0, 3).map((e) => e.tagName + "." + [...e.classList].join(".")).join(", ")`);
+            check(!wide, `${tag}: ${name} fits the screen ${wide}`);
+            check(await js(`innerWidth <= ${w} + 1 && document.documentElement.scrollWidth <= ${w} + 1`), `${tag}: ${name} does not scroll sideways`);
+            await shot(`m_${tag}_${name}`);
+            if (process.env.WIDE) console.log(tag, name, await js(`innerWidth + " " + document.documentElement.scrollWidth + " " + [...document.querySelectorAll("body *")].filter((e) => !e.ownerSVGElement && e.getBoundingClientRect().right > ${w} + 1).slice(0, 8).map((e) => e.tagName + "." + e.className + ":" + Math.round(e.getBoundingClientRect().width)).join(" | ")`));
+            if (tag === "phone" && name === "collection") {
+                check(await js(`document.querySelector(".rail").getBoundingClientRect().right <= 0`), "phone: the corpora are put away");
+                await click("#rail-open");
+                await sleep(300);
+                check(await js(`document.querySelector(".rail").getBoundingClientRect().left >= 0 && document.body.classList.contains("rail-open")`), "phone: Corpora & filters opens them");
+                await shot("m_phone_collection_rail");
+                await click("#rail-close");
+                await sleep(300);
+                check(await js(`!document.body.classList.contains("rail-open")`), "phone: Show the documents closes them");
+                await click(".card");
+                await until(`document.querySelector(".detail")`);
+                await shot("m_phone_collection_record");
+            }
+            if (name === "ecosystem") {
+                await js(`document.querySelector('.step[data-step="3"]').scrollIntoView({ block: "center" })`);
+                await sleep(700);
+                await shot(`m_${tag}_ecosystem_scrolled`);
+            }
+        }
+    }
+    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
     check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);
     const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app|tile\.loc\.gov|i\.ytimg\.com/.test(r));
     check(elsewhere.length === 0, `nothing else was asked of the internet ${elsewhere.slice(0, 3).join(", ")}`);

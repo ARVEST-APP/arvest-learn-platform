@@ -7,6 +7,7 @@
 <meta name="description" content="Browse a collection of open corpora and add documents to your Arvest account.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem("arvest-learn-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="js/dialog.js"></script>
 <script type="module" src="js/app.js"></script>
 </head>
@@ -25,7 +26,7 @@
   <div class="account" id="account"></div>
 </header>
 <main>
-  <aside class="rail" aria-label="Corpora and filters">
+  <aside class="rail" id="rail" aria-label="Corpora and filters">
     <section class="rail-section" id="corpora-section">
       <h2><button type="button" class="fold" id="fold-corpora" aria-expanded="true" aria-controls="corpora"><span class="chev" aria-hidden="true"></span>Corpora <span class="fold-n" id="corpora-n"></span></button>
         <span class="spacer"></span><button type="button" class="linkbtn" id="all-corpora">All</button><button type="button" class="linkbtn" id="no-corpora">None</button></h2>
@@ -37,12 +38,15 @@
       <div id="filters"></div>
     </section>
     <section class="rail-section credit" id="credit"></section>
+    <div class="rail-done"><button type="button" class="btn create" id="rail-close">Show the documents</button></div>
   </aside>
+  <div class="rail-back" id="rail-back" hidden></div>
   <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Width of the corpora and filters" tabindex="0"
        data-tip="Drag to widen or narrow · double-click: back to the usual width"></div>
   <section class="results-pane" aria-label="Documents">
     <div class="toolbar">
       <div class="tb-line">
+        <button type="button" class="btn rail-btn" id="rail-open" aria-controls="rail" aria-expanded="false">Corpora &amp; filters<span class="rail-n" id="rail-n"></span></button>
         <div class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input type="search" id="q" placeholder="Search the corpora ticked: names, places, call numbers…" autocomplete="off" spellcheck="false" aria-label="Search">

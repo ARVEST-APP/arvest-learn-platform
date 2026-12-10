@@ -13,6 +13,7 @@
 // - Anything with no French stays English and is listed in window.__i18n_missing (the browser
 //   check fails on it).
 
+import { theme_button } from "./theme.js";
 const KEY = "arvest-learn-lang";
 const LANGS = ["en", "fr"];
 
@@ -119,7 +120,8 @@ function draw_switch() {
         box.append(b);
     }
     const account = bar.querySelector(".account");
-    if (account) bar.insertBefore(box, account); else bar.append(box);
+    const theme = theme_button(t);
+    if (account) { bar.insertBefore(box, account); bar.insertBefore(theme, account); } else bar.append(box, theme);
 }
 
 // ------------------------------------------------------------------ French
@@ -208,6 +210,10 @@ const FR = {
     "Documents you add go to this Arvest account ({label}).": "Les documents que vous ajoutez vont dans ce compte Arvest ({label}).",
     "Open Arvest": "Ouvrir Arvest",
     "Open Arvest ↗": "Ouvrir Arvest ↗",
+    "Light mode": "Mode clair",
+    "Corpora & filters": "Corpus et filtres",
+    "Show the documents": "Voir les documents",
+    "Dark mode": "Mode sombre",
     "Disconnect": "Se déconnecter",
     "Connect your Arvest account to add documents to it.": "Connectez votre compte Arvest pour y ajouter des documents.",
     "Connect to Arvest": "Se connecter à Arvest",
