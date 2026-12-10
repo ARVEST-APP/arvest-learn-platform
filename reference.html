@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick reference · Arvest Learn</title>
+<meta name="description" content="Arvest on one page: where things are, the objects of a workspace, annotating, the keys and the IIIF addresses.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var l="en";try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("arvest-learn-lang")||((navigator.languages||[navigator.language]).some(function(x){return /^fr\b/i.test(x)})?"fr":"en")}catch(e){}document.documentElement.lang=l==="fr"?"fr":"en"})();</script>
+<script src="js/dialog.js"></script>
+<script type="module" src="js/article.js"></script>
+</head>
+<body class="landing" data-page="guides">
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="">
+    <h1>Arvest Learn</h1>
+  </a>
+  <span class="crumb"><a href="guides.html">/ Guides</a></span>
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+    <a href="guides.html">Guides</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main class="landing-main">
+  <div class="nb-head">
+    <h2 class="page-title"><span data-lang="en">Quick reference</span><span data-lang="fr">Aide-mémoire</span></h2>
+    <p data-lang="en">Arvest on one page, to keep beside you or print. Buttons and tabs are named as on screen; <kbd>Cmd</kbd> on a Mac is <kbd>Ctrl</kbd> elsewhere. Everything in more detail: <a href="encyclopedia.html">the encyclopedia</a>.</p>
+    <p data-lang="fr">Arvest sur une page, à garder à côté de soi ou à imprimer. Les boutons et les onglets sont nommés comme à l'écran (en anglais) ; <kbd>Cmd</kbd> sur Mac correspond à <kbd>Ctrl</kbd> ailleurs. Tout cela en détail : <a href="encyclopedia.html">l'encyclopédie</a>.</p>
+  </div>
+  <div class="ref-grid">
+
+    <section class="ref">
+      <div data-lang="en"><h3>Where things are</h3>
+        <dl><dt>Top bar</dt><dd><b>Dashboard</b>, <b>Projects</b>, <b>Documents</b>; on the right the Encyclopedia, Settings, Log out</dd>
+          <dt>Documents</dt><dd>your media; views: list, icons, graph (bottom bar)</dd>
+          <dt>Document info</dt><dd><b>About</b> (title, description), <b>Data</b> (your values), <b>Library metadata</b></dd>
+          <dt>Edit</dt><dd>the document editor: pages, start and end, its own annotations</dd>
+          <dt>Projects</dt><dd><b>+ New project</b>, or <b>Project from selection</b> in Documents</dd>
+          <dt>A project</dt><dd>one or more workspaces (the <b>Project</b> tab)</dd></dl></div>
+      <div data-lang="fr"><h3>Où sont les choses</h3>
+        <dl><dt>Barre du haut</dt><dd><b>Dashboard</b>, <b>Projects</b>, <b>Documents</b> ; à droite l'encyclopédie, Settings, Log out</dd>
+          <dt>Documents</dt><dd>vos médias ; vues : liste, icônes, graphique (barre du bas)</dd>
+          <dt>Document info</dt><dd><b>About</b> (titre, description), <b>Data</b> (vos valeurs), <b>Library metadata</b></dd>
+          <dt>Edit</dt><dd>l'éditeur de documents : pages, début et fin, ses propres annotations</dd>
+          <dt>Projets</dt><dd><b>+ New project</b>, ou <b>Project from selection</b> dans Documents</dd>
+          <dt>Un projet</dt><dd>un ou plusieurs espaces de travail (l'onglet <b>Project</b>)</dd></dl></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>Getting documents in, and out</h3>
+        <dl><dt>Upload documents</dt><dd>files or a whole folder; or drop files on the list or on a workspace</dd>
+          <dt>Link documents</dt><dd>the address of an image, a video (YouTube, PeerTube), a sound or a IIIF manifest</dd>
+          <dt>IIIF Search</dt><dd>search Gallica (BnF) and the Fracs, then <b>Add</b></dd>
+          <dt>Arvest Learn</dt><dd><b>Add to Arvest</b> on a collection's documents: one folder per corpus</dd>
+          <dt>Download documents</dt><dd>one IIIF manifest per document selected</dd>
+          <dt>A project</dt><dd><b>Download JSON</b> (Share tab); <b>Upload project</b> brings it back</dd></dl></div>
+      <div data-lang="fr"><h3>Faire entrer des documents, et les sortir</h3>
+        <dl><dt>Upload documents</dt><dd>des fichiers ou tout un dossier ; ou déposez des fichiers sur la liste ou sur un espace de travail</dd>
+          <dt>Link documents</dt><dd>l'adresse d'une image, d'une vidéo (YouTube, PeerTube), d'un son ou d'un manifeste IIIF</dd>
+          <dt>IIIF Search</dt><dd>chercher dans Gallica (BnF) et les Frac, puis <b>Add</b></dd>
+          <dt>Arvest Learn</dt><dd><b>Ajouter à Arvest</b> sur les documents d'une collection : un dossier par corpus</dd>
+          <dt>Download documents</dt><dd>un manifeste IIIF par document sélectionné</dd>
+          <dt>Un projet</dt><dd><b>Download JSON</b> (onglet Share) ; <b>Upload project</b> le fait revenir</dd></dl></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>A workspace</h3>
+        <dl><dt>Modes</dt><dd><b>Edit</b>, <b>Draw</b>, <b>Presentation</b> (bottom bar); <kbd>Cmd</kbd> <kbd>E</kbd>: edit ⇄ presentation</dd>
+          <dt>Left</dt><dd><b>Project</b> (workspaces, documents used), <b>Project info</b> (save), <b>Groups</b></dd>
+          <dt>Right</dt><dd><b>Add documents</b>, <b>Add other objects</b>, <b>Object info</b>, <b>Manage Annotations</b></dd>
+          <dt>Save</dt><dd><kbd>Cmd</kbd> <kbd>S</kbd>; <b>Save as a copy</b> in Project info</dd>
+          <dt>Undo</dt><dd><kbd>Cmd</kbd> <kbd>Z</kbd>; redo <kbd>Shift</kbd> <kbd>Cmd</kbd> <kbd>Z</kbd></dd></dl></div>
+      <div data-lang="fr"><h3>Un espace de travail</h3>
+        <dl><dt>Modes</dt><dd><b>Edit</b>, <b>Draw</b>, <b>Presentation</b> (barre du bas) ; <kbd>Cmd</kbd> <kbd>E</kbd> : édition ⇄ présentation</dd>
+          <dt>À gauche</dt><dd><b>Project</b> (espaces de travail, documents utilisés), <b>Project info</b> (enregistrer), <b>Groups</b></dd>
+          <dt>À droite</dt><dd><b>Add documents</b>, <b>Add other objects</b>, <b>Object info</b>, <b>Manage Annotations</b></dd>
+          <dt>Enregistrer</dt><dd><kbd>Cmd</kbd> <kbd>S</kbd> ; <b>Save as a copy</b> dans Project info</dd>
+          <dt>Annuler</dt><dd><kbd>Cmd</kbd> <kbd>Z</kbd> ; rétablir <kbd>Maj</kbd> <kbd>Cmd</kbd> <kbd>Z</kbd></dd></dl></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>Objects (edit mode)</h3>
+        <dl><dt><kbd>C</kbd></dt><dd>Note: double-click to write</dd>
+          <dt><kbd>M</kbd></dt><dd>Metadata of the documents linked to it</dd>
+          <dt><kbd>A</kbd></dt><dd>Annotations of the documents linked to it</dd>
+          <dt><kbd>K</kbd></dt><dd>Controller: plays linked videos and sounds together, turns pages</dd>
+          <dt><kbd>R</kbd></dt><dd>Map: places and dates of linked documents (map or timeline)</dd>
+          <dt><kbd>B</kbd></dt><dd>Button: opens a workspace, and more</dd>
+          <dt><kbd>E</kbd></dt><dd>link the selected objects to the next one clicked; give the link a role</dd>
+          <dt><kbd>G</kbd></dt><dd>snap to the grid</dd></dl></div>
+      <div data-lang="fr"><h3>Les objets (mode édition)</h3>
+        <dl><dt><kbd>C</kbd></dt><dd>Note : double-cliquez pour écrire</dd>
+          <dt><kbd>M</kbd></dt><dd>Métadonnées des documents qui lui sont reliés</dd>
+          <dt><kbd>A</kbd></dt><dd>Annotations des documents qui lui sont reliés</dd>
+          <dt><kbd>K</kbd></dt><dd>Contrôleur : joue ensemble les vidéos et sons reliés, tourne les pages</dd>
+          <dt><kbd>R</kbd></dt><dd>Carte : lieux et dates des documents reliés (carte ou frise)</dd>
+          <dt><kbd>B</kbd></dt><dd>Bouton : ouvre un espace de travail, entre autres</dd>
+          <dt><kbd>E</kbd></dt><dd>relier les objets sélectionnés au prochain cliqué ; donner un rôle au lien</dd>
+          <dt><kbd>G</kbd></dt><dd>aligner sur la grille</dd></dl></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>Annotating</h3>
+        <dl><dt>Double-click</dt><dd>go inside a document; <kbd>Esc</kbd> or <b>Done</b> to leave</dd>
+          <dt>Tools</dt><dd><kbd>H</kbd> move the image · <kbd>V</kbd> select · <kbd>R</kbd> box · <kbd>O</kbd> ellipse · <kbd>P</kbd> polygon · <kbd>F</kbd> freehand · <kbd>I</kbd> point · <kbd>T</kbd> words</dd>
+          <dt>Kinds</dt><dd>Comment, Tag, Transcription, Identification, Detail, Link, Question</dd>
+          <dt>Video, sound</dt><dd>an annotation has a time: the <em>now</em> buttons</dd>
+          <dt>Where it shows</dt><dd>This object · This workspace · This project · The document</dd>
+          <dt>A region</dt><dd><b>Make a document</b> turns it into a document of its own</dd>
+          <dt><kbd>Shift</kbd> <kbd>A</kbd></dt><dd>annotate the workspace itself</dd></dl></div>
+      <div data-lang="fr"><h3>Annoter</h3>
+        <dl><dt>Double-clic</dt><dd>entrer dans un document ; <kbd>Échap</kbd> ou <b>Done</b> pour en sortir</dd>
+          <dt>Outils</dt><dd><kbd>H</kbd> déplacer l'image · <kbd>V</kbd> sélectionner · <kbd>R</kbd> rectangle · <kbd>O</kbd> ellipse · <kbd>P</kbd> polygone · <kbd>F</kbd> main levée · <kbd>I</kbd> point · <kbd>T</kbd> mots</dd>
+          <dt>Types</dt><dd>Comment, Tag, Transcription, Identification, Detail, Link, Question</dd>
+          <dt>Vidéo, son</dt><dd>une annotation a un temps : les boutons <em>now</em></dd>
+          <dt>Où elle apparaît</dt><dd>This object · This workspace · This project · The document</dd>
+          <dt>Une région</dt><dd><b>Make a document</b> en fait un document à part entière</dd>
+          <dt><kbd>Maj</kbd> <kbd>A</kbd></dt><dd>annoter l'espace de travail lui-même</dd></dl></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>Moving around</h3>
+        <dl><dt>Trackpad</dt><dd>two fingers move, pinch zooms</dd>
+          <dt>Mouse</dt><dd>the wheel zooms; <kbd>Space</kbd> + drag moves</dd>
+          <dt>Zoom</dt><dd><kbd>Cmd</kbd> <kbd>+</kbd> / <kbd>−</kbd>; <kbd>Cmd</kbd> <kbd>0</kbd> 100%</dd>
+          <dt><kbd>Shift</kbd> <kbd>1</kbd></dt><dd>see everything (when lost)</dd>
+          <dt>Hold <kbd>I</kbd></dt><dd>use a document (zoom, play) without entering it</dd>
+          <dt>Select</dt><dd>click; <kbd>Shift</kbd> + click adds; drag a box; <kbd>Cmd</kbd> <kbd>A</kbd> all</dd>
+          <dt>Copy</dt><dd><kbd>Cmd</kbd> <kbd>D</kbd> duplicate; <kbd>Cmd</kbd> <kbd>C</kbd> / <kbd>V</kbd>, also into another project</dd></dl></div>
+      <div data-lang="fr"><h3>Se déplacer</h3>
+        <dl><dt>Pavé tactile</dt><dd>deux doigts déplacent, le pincement zoome</dd>
+          <dt>Souris</dt><dd>la molette zoome ; <kbd>Espace</kbd> + glisser déplace</dd>
+          <dt>Zoom</dt><dd><kbd>Cmd</kbd> <kbd>+</kbd> / <kbd>−</kbd> ; <kbd>Cmd</kbd> <kbd>0</kbd> 100 %</dd>
+          <dt><kbd>Maj</kbd> <kbd>1</kbd></dt><dd>tout voir (quand on est perdu)</dd>
+          <dt>Maintenir <kbd>I</kbd></dt><dd>se servir d'un document (zoomer, lire) sans y entrer</dd>
+          <dt>Sélectionner</dt><dd>clic ; <kbd>Maj</kbd> + clic ajoute ; tracer un cadre ; <kbd>Cmd</kbd> <kbd>A</kbd> tout</dd>
+          <dt>Copier</dt><dd><kbd>Cmd</kbd> <kbd>D</kbd> dupliquer ; <kbd>Cmd</kbd> <kbd>C</kbd> / <kbd>V</kbd>, aussi vers un autre projet</dd></dl></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>Draw mode</h3>
+        <p><kbd>P</kbd> pen · <kbd>H</kbd> highlighter · <kbd>L</kbd> line · <kbd>A</kbd> arrow · <kbd>R</kbd> rectangle · <kbd>O</kbd> ellipse · <kbd>T</kbd> text · <kbd>E</kbd> eraser. <kbd>Shift</kbd>: 45° lines, squares, circles. Drawings stay with the workspace, over the objects.</p></div>
+      <div data-lang="fr"><h3>Mode dessin</h3>
+        <p><kbd>P</kbd> stylo · <kbd>H</kbd> surligneur · <kbd>L</kbd> ligne · <kbd>A</kbd> flèche · <kbd>R</kbd> rectangle · <kbd>O</kbd> ellipse · <kbd>T</kbd> texte · <kbd>E</kbd> gomme. <kbd>Maj</kbd> : lignes à 45°, carrés, cercles. Les dessins restent avec l'espace de travail, par-dessus les objets.</p></div>
+    </section>
+
+    <section class="ref">
+      <div data-lang="en"><h3>IIIF addresses</h3>
+        <p><code>{image}/{region}/{size}/{rotation}/{quality}.{format}</code></p>
+        <dl><dt>region</dt><dd><code>full</code>, <code>square</code>, <code>x,y,w,h</code>, <code>pct:x,y,w,h</code></dd>
+          <dt>size</dt><dd><code>max</code>, <code>600,</code>, <code>,400</code>, <code>!300,300</code> (fit)</dd>
+          <dt>rotation</dt><dd><code>0</code>, <code>90</code>… <code>!0</code> mirrored</dd>
+          <dt>quality</dt><dd><code>default</code>, <code>color</code>, <code>gray</code>, <code>bitonal</code></dd>
+          <dt>info</dt><dd><code>{image}/info.json</code>: size and tiles</dd>
+          <dt>Manifest</dt><dd>label, metadata, rights → items: canvases → painting annotation → image or video</dd>
+          <dt>Targets</dt><dd><code>canvas#xywh=x,y,w,h</code> a region · <code>canvas#t=12,18</code> a moment</dd></dl>
+        <p><a href="guide-iiif.html">The IIIF guide →</a></p></div>
+      <div data-lang="fr"><h3>Les adresses IIIF</h3>
+        <p><code>{image}/{région}/{taille}/{rotation}/{qualité}.{format}</code></p>
+        <dl><dt>région</dt><dd><code>full</code>, <code>square</code>, <code>x,y,l,h</code>, <code>pct:x,y,l,h</code></dd>
+          <dt>taille</dt><dd><code>max</code>, <code>600,</code>, <code>,400</code>, <code>!300,300</code> (ajustée)</dd>
+          <dt>rotation</dt><dd><code>0</code>, <code>90</code>… <code>!0</code> en miroir</dd>
+          <dt>qualité</dt><dd><code>default</code>, <code>color</code>, <code>gray</code>, <code>bitonal</code></dd>
+          <dt>info</dt><dd><code>{image}/info.json</code> : taille et tuiles</dd>
+          <dt>Manifeste</dt><dd>label, metadata, rights → items : canevas → annotation de peinture → image ou vidéo</dd>
+          <dt>Cibles</dt><dd><code>canvas#xywh=x,y,l,h</code> une région · <code>canvas#t=12,18</code> un moment</dd></dl>
+        <p><a href="guide-iiif.html">Le guide IIIF →</a></p></div>
+    </section>
+
+  </div>
+  <footer class="landing-foot" data-i18n-html>Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
+</main>
+</body>
+</html>

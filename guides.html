@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guides · Arvest Learn</title>
+<meta name="description" content="Articles on IIIF and Arvest, challenges to build projects and workflows, a quick reference and the encyclopedia.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var l="en";try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("arvest-learn-lang")||((navigator.languages||[navigator.language]).some(function(x){return /^fr\b/i.test(x)})?"fr":"en")}catch(e){}document.documentElement.lang=l==="fr"?"fr":"en"})();</script>
+<script src="js/dialog.js"></script>
+<script type="module" src="js/guides.js"></script>
+</head>
+<body class="landing" data-page="guides">
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="">
+    <h1>Arvest Learn</h1>
+  </a>
+  <span class="crumb">/ Guides</span>
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+    <a href="guides.html">Guides</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main class="landing-main">
+  <div class="nb-head">
+    <h2 class="page-title">Guides</h2>
+    <p data-lang="en">To understand what Arvest does with your documents, to practise on real projects, and to find a control or a key quickly.</p>
+    <p data-lang="fr">Pour comprendre ce qu'Arvest fait de vos documents, s'exercer sur de vrais projets, et retrouver vite une commande ou un raccourci.</p>
+  </div>
+
+  <h3 class="guide-h" id="articles"><span data-lang="en">Articles</span><span data-lang="fr">Articles</span></h3>
+  <p class="guide-sub" data-lang="en">Read in a few minutes, with diagrams that move as you scroll.</p>
+  <p class="guide-sub" data-lang="fr">À lire en quelques minutes, avec des schémas qui bougent au fil du défilement.</p>
+  <div class="art-grid">
+    <a class="art-card" href="guide-iiif.html">
+      <svg class="dia" viewBox="0 0 300 120" aria-hidden="true">
+        <defs><marker id="a-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:var(--accent)"/></marker></defs>
+        <rect class="box" x="20" y="14" width="120" height="92" rx="4"/><text x="28" y="30" class="code">Manifest</text>
+        <rect class="soft" x="30" y="40" width="30" height="56" style="stroke-dasharray:3 2"/><rect class="pic" x="33" y="44" width="24" height="48"/>
+        <rect class="soft" x="66" y="40" width="30" height="56" style="stroke-dasharray:3 2"/><rect class="pic" x="69" y="44" width="24" height="48" style="opacity:.7"/>
+        <rect class="soft" x="102" y="40" width="30" height="56" style="stroke-dasharray:3 2"/>
+        <path class="acc flow" d="M146 60h40" marker-end="url(#a-acc)"/>
+        <rect class="box" x="192" y="22" width="90" height="76" rx="4"/><rect class="pic" x="200" y="30" width="74" height="60" style="opacity:.6"/><rect class="region" x="208" y="38" width="40" height="30"/>
+      </svg>
+      <span class="meta">Guide · 10 min</span>
+      <h3><span data-lang="en">IIIF, and what a manifest holds</span><span data-lang="fr">IIIF, et ce que contient un manifeste</span></h3>
+      <p><span data-lang="en">Why a shared standard, how an image becomes an address, and the parts of a manifest: canvases, painting, annotations on a region or a moment.</span><span data-lang="fr">Pourquoi un standard commun, comment une image devient une adresse, et les parties d'un manifeste : canevas, peinture, annotations sur une région ou un moment.</span></p>
+    </a>
+    <a class="art-card" href="guide-ecosystem.html">
+      <svg class="dia" viewBox="0 0 300 120" aria-hidden="true">
+        <path class="line" d="M150 40v18M130 80l-30 14M170 80l30 14"/><path class="acc flow" d="M80 30l30 30M220 30l-30 30"/>
+        <rect class="box" x="110" y="10" width="80" height="30" rx="4"/><text x="124" y="29" class="small" style="font-weight:600">Arvest</text>
+        <rect class="box" x="110" y="58" width="80" height="22" rx="4"/><text x="140" y="73" class="small">API</text>
+        <rect class="box" x="40" y="94" width="90" height="20" rx="4"/><rect class="box" x="170" y="94" width="90" height="20" rx="4"/>
+        <rect class="box" x="10" y="10" width="70" height="30" rx="4"/><rect class="box" x="220" y="10" width="70" height="30" rx="4"/>
+      </svg>
+      <span class="meta">Guide · 8 min</span>
+      <h3><span data-lang="en">The Arvest ecosystem</span><span data-lang="fr">L'écosystème Arvest</span></h3>
+      <p><span data-lang="en">The app, its API and its servers; linked and uploaded documents; how this site, the notebooks and other IIIF tools connect to it.</span><span data-lang="fr">L'application, son API et ses serveurs ; documents liés et téléversés ; comment ce site, les notebooks et d'autres outils IIIF s'y connectent.</span></p>
+    </a>
+  </div>
+
+  <h3 class="guide-h" id="challenges"><span data-lang="en">Challenges: projects to build</span><span data-lang="fr">Défis : des projets à construire</span></h3>
+  <p class="guide-sub" data-lang="en">Each starts from a collection of this site and ends with a project in your Arvest account. Open one for its steps.</p>
+  <p class="guide-sub" data-lang="fr">Chacun part d'une collection de ce site et aboutit à un projet dans votre compte Arvest. Ouvrez-en un pour ses étapes.</p>
+  <div class="ch-list" id="ch-projects"></div>
+  <h3 class="guide-h" id="workflows"><span data-lang="en">Workflows for given situations</span><span data-lang="fr">Des méthodes pour des situations données</span></h3>
+  <p class="guide-sub" data-lang="en">Longer sequences: your own corpus, a recording to study, a workshop to run.</p>
+  <p class="guide-sub" data-lang="fr">Des enchaînements plus longs : votre propre corpus, un enregistrement à étudier, un atelier à animer.</p>
+  <div class="ch-list" id="ch-workflows"></div>
+
+  <h3 class="guide-h" id="reference"><span data-lang="en">Reference</span><span data-lang="fr">Référence</span></h3>
+  <div class="art-grid">
+    <a class="art-card" href="reference.html" style="padding-top:14px">
+      <span class="meta"><span data-lang="en">One page, to print</span><span data-lang="fr">Une page, à imprimer</span></span>
+      <h3><span data-lang="en">Quick reference</span><span data-lang="fr">Aide-mémoire</span></h3>
+      <p><span data-lang="en">Where things are, the objects of a workspace, annotating, the keys, and the IIIF addresses.</span><span data-lang="fr">Où sont les choses, les objets d'un espace de travail, l'annotation, les raccourcis et les adresses IIIF.</span></p>
+    </a>
+    <a class="art-card" href="encyclopedia.html" style="padding-top:14px">
+      <span class="meta"><span data-lang="en">Searchable</span><span data-lang="fr">Avec recherche</span></span>
+      <h3><span data-lang="en">Encyclopedia</span><span data-lang="fr">Encyclopédie</span></h3>
+      <p><span data-lang="en">Arvest's own help, every page of it in one place: documents, the document editor, projects and workspaces.</span><span data-lang="fr">L'aide d'Arvest elle-même, toutes ses pages au même endroit : documents, éditeur de documents, projets et espaces de travail.</span></p>
+    </a>
+  </div>
+  <footer class="landing-foot" data-i18n-html>Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,1195 @@
+{
+ "from": "ARVEST-APP/arvest-playground cac5714892a6c40a3c9c781dfa7faf849d41f24b 2026-12-07",
+ "parts": [
+  {
+   "id": "general",
+   "title": "Arvest",
+   "fr": {
+    "title": "Arvest"
+   },
+   "sections": [
+    {
+     "title": "Arvest in short",
+     "about": "What is where: documents, projects, workspaces.",
+     "fr": {
+      "title": "Arvest en bref",
+      "about": "Qu'est-ce qui est où : documents, projets, espaces de travail."
+     },
+     "items": [
+      {
+       "q": "Documents, projects, workspaces",
+       "a": "<ul><li><strong>Documents</strong>: your media (images, sounds, videos, PDFs, texts), uploaded to Arvest or linked from the web.</li><li><strong>Projects</strong>: where documents are put to work, on one or more workspaces.</li><li><strong>Workspaces</strong>: canvases where documents sit with notes, links, maps, annotations and drawings.</li></ul><p>The top bar: <strong>Dashboard</strong> (what you did last), <strong>Projects</strong>, <strong>Documents</strong>, <strong>Groups</strong> (coming), <strong>Community</strong> (coming). On the right: the Encyclopedia (this page), Settings and Log out. Each page has its own help, its <em>?</em> tab.</p>",
+       "fr": {
+        "q": "Documents, projets, espaces de travail",
+        "a": "<ul><li><strong>Documents</strong> : vos médias (images, sons, vidéos, PDF, textes), téléversés dans Arvest ou liés depuis le web.</li><li><strong>Projets</strong> : là où les documents sont mis au travail, sur un ou plusieurs espaces de travail.</li><li><strong>Espaces de travail</strong> : des toiles où les documents côtoient notes, liens, cartes, annotations et dessins.</li></ul><p>La barre du haut : <strong>Dashboard</strong> (ce que vous avez fait en dernier), <strong>Projects</strong>, <strong>Documents</strong>, <strong>Groups</strong> (à venir), <strong>Community</strong> (à venir). À droite : l'Encyclopédie (cette page), Settings et Log out. Chaque page a sa propre aide, son onglet <em>?</em>.</p>"
+       }
+      },
+      {
+       "q": "Saving",
+       "a": "<p>A project is saved with <strong>Save</strong> or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>; the canvas says when something is not saved, and Arvest asks before you leave. Documents' information (title, data, library metadata) is saved as soon as you change it.</p>",
+       "fr": {
+        "q": "Enregistrer",
+        "a": "<p>Un projet s'enregistre avec <strong>Save</strong> ou <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> ; la toile signale ce qui n'est pas enregistré, et Arvest demande avant que vous ne quittiez la page. Les informations des documents (titre, données, métadonnées de bibliothèque) sont enregistrées dès que vous les modifiez.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Your account",
+     "about": "Creating it, logging in, a forgotten password.",
+     "fr": {
+      "title": "Votre compte",
+      "about": "Le créer, se connecter, un mot de passe oublié."
+     },
+     "items": [
+      {
+       "q": "Creating an account",
+       "a": "<p>On the login page, <strong>Create an account</strong>: your name (it cannot be changed later), your email address and a password, typed twice (16 characters or more: a few words make a good one). Arvest emails you a link: open it, do what the page asks (it includes accepting the terms of use), and your account is open. Until then, logging in says so and can send the link again.</p>",
+       "note": "In this version, videos and sounds you upload go to Arvest's PeerTube: log in to it in Settings › Document sources (its first card), once per visit; the PeerTube light at the top right then turns green. An account made and connected by Arvest itself, and uploads to another PeerTube, are coming in a later version.",
+       "fr": {
+        "q": "Créer un compte",
+        "a": "<p>Sur la page de connexion, <strong>Create an account</strong> : votre nom (il ne pourra plus être changé), votre adresse e-mail et un mot de passe, tapé deux fois (16 caractères ou plus : quelques mots en font un bon). Arvest vous envoie un lien par e-mail : ouvrez-le, faites ce que demande la page (dont l'acceptation des conditions d'utilisation), et votre compte est ouvert. D'ici là, la connexion vous le signale et peut renvoyer le lien.</p>",
+        "note": "Dans cette version, les vidéos et les sons que vous téléversez vont sur le PeerTube d'Arvest : connectez-vous-y dans Settings › Document sources (sa première carte), une fois par visite ; le voyant PeerTube en haut à droite passe alors au vert. Un compte créé et connecté par Arvest lui-même, et les envois vers un autre PeerTube, arrivent dans une prochaine version."
+       }
+      },
+      {
+       "q": "A forgotten password",
+       "a": "<p><strong>Forgot your password?</strong> on the login page: give your email address, and Arvest sends a link to choose a new one.</p>",
+       "fr": {
+        "q": "Un mot de passe oublié",
+        "a": "<p><strong>Forgot your password?</strong> sur la page de connexion : indiquez votre adresse e-mail, et Arvest vous envoie un lien pour en choisir un nouveau.</p>"
+       }
+      }
+     ],
+     "id": "account"
+    },
+    {
+     "title": "The tutorial",
+     "about": "Pulsing boxes that show what is what.",
+     "fr": {
+      "title": "Le tutoriel",
+      "about": "Des cadres pulsants qui montrent ce qui est quoi."
+     },
+     "items": [
+      {
+       "q": "How it works",
+       "a": "<p>The first time you open a page, pulsing boxes show its main controls, one at a time: read the card beside it, then <strong>Got it</strong> (or use the thing itself). Small dots mark the page's other steps: click one to see it. <strong>Skip this page</strong> leaves the rest of the page out.</p><p>It picks up where you left it, in this browser. <strong>Settings › Interface</strong>: start it again from the beginning, turn it off, or carry on.</p><p>A new account's dashboard has a <em>Getting started</em> card: <strong>Hide</strong> puts it away; <strong>Settings › Interface › Getting started card</strong> shows it again.</p>",
+       "fr": {
+        "q": "Comment ça marche",
+        "a": "<p>La première fois que vous ouvrez une page, des cadres pulsants montrent ses commandes principales, une à la fois : lisez la carte à côté, puis <strong>Got it</strong> (ou utilisez la commande elle-même). De petits points marquent les autres étapes de la page : cliquez sur l'un pour le voir. <strong>Skip this page</strong> laisse de côté le reste de la page.</p><p>Il reprend là où vous l'avez laissé, dans ce navigateur. <strong>Settings › Interface</strong> : le relancer depuis le début, le désactiver ou continuer.</p><p>Le tableau de bord d'un nouveau compte a une carte <em>Getting started</em> : <strong>Hide</strong> la range ; <strong>Settings › Interface › Getting started card</strong> la fait réapparaître.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Data and library metadata",
+     "about": "Two ways of describing a document, for two uses.",
+     "fr": {
+      "title": "Données et métadonnées de bibliothèque",
+      "about": "Deux façons de décrire un document, pour deux usages."
+     },
+     "items": [
+      {
+       "q": "The difference",
+       "a": "<p><strong>Data</strong> are values for working with your documents: a year, a place, tags, a count. Any number of them, added or removed at any time; they are the columns, filters and graph axes of your lists.</p><p><strong>Library metadata</strong> describes a document as libraries do (creator, date, rights…), in a <strong>schema</strong> (Dublin Core, or your own), to exchange with other collections. A document can have several <strong>versions</strong> of it; one is the <strong>original</strong>.</p>",
+       "fr": {
+        "q": "La différence",
+        "a": "<p>Les <strong>données</strong> (Data) sont des valeurs pour travailler avec vos documents : une année, un lieu, des étiquettes, un nombre. Autant que vous voulez, ajoutées ou retirées à tout moment ; ce sont les colonnes, les filtres et les axes de graphique de vos listes.</p><p>Les <strong>métadonnées de bibliothèque</strong> (Library metadata) décrivent un document comme le font les bibliothèques (créateur, date, droits…), selon un <strong>schéma</strong> (Dublin Core, ou le vôtre), pour échanger avec d'autres collections. Un document peut en avoir plusieurs <strong>versions</strong> ; l'une est l'<strong>originale</strong>.</p>"
+       }
+      },
+      {
+       "q": "Schemas",
+       "a": "<p><strong>Settings › Vocabularies › Library metadata</strong>: Dublin Core (built in), your Arvest account's formats (fixed: <em>Make my own from it</em>), and your own schemas, changed at any time (fields, their type and definition).</p>",
+       "note": "In this version, documents are described with Dublin Core and your account's formats. Schemas of your own (made from nothing, from another or from a document's data, and changed) are coming in a later version.",
+       "fr": {
+        "q": "Schémas",
+        "a": "<p><strong>Settings › Vocabularies › Library metadata</strong> : Dublin Core (intégré), les formats de votre compte Arvest (fixes : <em>Make my own from it</em>), et vos propres schémas, modifiables à tout moment (champs, leur type et leur définition).</p>",
+        "note": "Dans cette version, les documents sont décrits avec Dublin Core et les formats de votre compte. Les schémas personnels (créés de zéro, à partir d'un autre ou des données d'un document, et modifiables) arrivent dans une prochaine version."
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Document sources",
+     "about": "Channels and collections whose items become documents.",
+     "fr": {
+      "title": "Sources de documents",
+      "about": "Des chaînes et des collections dont les éléments deviennent des documents."
+     },
+     "items": [
+      {
+       "q": "Where uploads go",
+       "a": "<p>Videos and sounds you upload go to one PeerTube account: <strong>Uploads go here</strong> on its card. Arvest's PeerTube is connected by itself; for another PeerTube account, log in to it once (its password is not kept).</p>",
+       "note": "In this version, videos and sounds you upload go to Arvest's PeerTube: log in to it in Settings › Document sources (its first card), once per visit; the PeerTube light at the top right then turns green. An account made and connected by Arvest itself, and uploads to another PeerTube, are coming in a later version.",
+       "fr": {
+        "q": "Où vont les envois",
+        "a": "<p>Les vidéos et les sons que vous téléversez vont vers un compte PeerTube : <strong>Uploads go here</strong> sur sa carte. Le PeerTube d'Arvest est connecté de lui-même ; pour un autre compte PeerTube, connectez-vous-y une fois (son mot de passe n'est pas gardé).</p>",
+        "note": "Dans cette version, les vidéos et les sons que vous téléversez vont sur le PeerTube d'Arvest : connectez-vous-y dans Settings › Document sources (sa première carte), une fois par visite ; le voyant PeerTube en haut à droite passe alors au vert. Un compte créé et connecté par Arvest lui-même, et les envois vers un autre PeerTube, arrivent dans une prochaine version."
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Settings",
+     "about": "What each tab of Settings holds.",
+     "fr": {
+      "title": "Réglages",
+      "about": "Ce que contient chaque onglet de Settings."
+     },
+     "items": [
+      {
+       "q": "The tabs",
+       "a": "<ul><li><strong>Account</strong>: your name, e-mail, password.</li><li><strong>Document sources</strong>: places whose videos, sounds and pictures become your documents (below), the PeerTube account your uploaded videos and sounds go to, and <strong>Connectors</strong>: files of this computer.</li><li><strong>Interface</strong>: text size, a compact density, what the scroll wheel does and how fast it zooms, mobile mode (automatic, always, never), and the <strong>dashboard background</strong>: pictures of your own documents going past (a few at random, or those you tick), or none (Arvest's colours, drifting slowly). Only you see them. Left alone for ten seconds, the dashboard fades away to show just the background; move the mouse or press a key to bring it back. <strong>Open in a project</strong>, faint in the bottom right corner above the picture's title, opens that document in a new project.</li><li><strong>Vocabularies</strong>: the words you describe your work with. <strong>Annotation kinds</strong>: the kinds of annotation you use (person, place…), their colours and fields. <strong>Link roles</strong>: what links between objects can say (same place, detail of…), their colour, line and direction; change them or add your own. <strong>Library metadata</strong>: your schemas.</li></ul>",
+       "fr": {
+        "q": "Les onglets",
+        "a": "<ul><li><strong>Account</strong> : votre nom, votre e-mail, votre mot de passe.</li><li><strong>Document sources</strong> : les endroits dont les vidéos, sons et images deviennent vos documents (ci-dessous), le compte PeerTube où vont vos vidéos et sons téléversés, et <strong>Connectors</strong> : les fichiers de cet ordinateur.</li><li><strong>Interface</strong> : taille du texte, densité compacte, ce que fait la molette et à quelle vitesse elle zoome, le mode mobile (automatique, toujours, jamais), et le <strong>fond du tableau de bord</strong> : des images de vos propres documents qui défilent (quelques-unes au hasard, ou celles que vous cochez), ou aucune (les couleurs d'Arvest, qui dérivent lentement). Vous seul les voyez. Laissé dix secondes sans rien faire, le tableau de bord s'efface pour ne montrer que le fond ; bougez la souris ou appuyez sur une touche pour le faire revenir. <strong>Open in a project</strong>, discret dans le coin en bas à droite au-dessus du titre de l'image, ouvre ce document dans un nouveau projet.</li><li><strong>Vocabularies</strong> : les mots avec lesquels vous décrivez votre travail. <strong>Annotation kinds</strong> : les types d'annotation que vous utilisez (personne, lieu…), leurs couleurs et leurs champs. <strong>Link roles</strong> : ce que peuvent dire les liens entre objets (même lieu, détail de…), leur couleur, leur trait et leur sens ; modifiez-les ou ajoutez les vôtres. <strong>Library metadata</strong> : vos schémas.</li></ul>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Keys everywhere",
+     "about": "The keys worth knowing, wherever you are.",
+     "fr": {
+      "title": "Les raccourcis partout",
+      "about": "Les touches à connaître, où que vous soyez."
+     },
+     "items": [
+      {
+       "q": "Keys",
+       "a": "<ul><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>: save the project. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: undo; <kbd>Shift</kbd> + <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: redo.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd>: select every object; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd>: duplicate them; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd>: copy and paste them (also into another project).</li><li>Hold <kbd>I</kbd> over a document: use it (drag, zoom, play) without entering it. Double-click: enter it; <kbd>Esc</kbd>: leave.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>E</kbd>: edit or presentation mode.</li><li>The workspace's own keys: its help, <em>Hotkeys</em>.</li></ul>",
+       "fr": {
+        "q": "Raccourcis",
+        "a": "<ul><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> : enregistrer le projet. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> : annuler ; <kbd>Maj</kbd> + <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> : rétablir.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd> : sélectionner tous les objets ; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd> : les dupliquer ; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd> : les copier et les coller (aussi dans un autre projet).</li><li>Maintenir <kbd>I</kbd> au-dessus d'un document : s'en servir (glisser, zoomer, lire) sans y entrer. Double-clic : y entrer ; <kbd>Échap</kbd> : en sortir.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>E</kbd> : mode édition ou présentation.</li><li>Les raccourcis propres à l'espace de travail : son aide, <em>Hotkeys</em>.</li></ul>"
+       }
+      }
+     ],
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "documents",
+   "title": "Documents",
+   "fr": {
+    "title": "Documents"
+   },
+   "sections": [
+    {
+     "title": "Documents overview",
+     "about": "What documents are in Arvest and how to move around them.",
+     "fr": {
+      "title": "Vue d'ensemble des documents",
+      "about": "Ce que sont les documents dans Arvest et comment s'y déplacer."
+     },
+     "items": [
+      {
+       "q": "What is a document?",
+       "a": "<p>A document is a media file in your Arvest account: an image, a sound, a video, a PDF or a text, uploaded from your computer or linked from the web.</p><p>Besides its content, a document carries information about itself: a title, a description, a thumbnail, and any <strong>data</strong> and <strong>library metadata</strong> you give it. That information is what lets you search, filter, sort and plot your collection.</p>",
+       "fr": {
+        "q": "Qu'est-ce qu'un document ?",
+        "a": "<p>Un document est un fichier média de votre compte Arvest : une image, un son, une vidéo, un PDF ou un texte, téléversé depuis votre ordinateur ou lié depuis le web.</p><p>En plus de son contenu, un document porte des informations sur lui-même : un titre, une description, une vignette, et les <strong>données</strong> et <strong>métadonnées de bibliothèque</strong> que vous lui donnez. Ce sont ces informations qui permettent de chercher, filtrer, trier et représenter votre collection.</p>"
+       }
+      },
+      {
+       "q": "The three views",
+       "a": "<p>The bar at the bottom of the page switches between three ways of seeing your documents:</p><ul><li><strong>List view</strong>: one line per document, with columns you choose. A small icon at the start of each line says what it is: an image, a video, a sound, a text, a PDF, mixed media or something else.</li><li><strong>Icon view</strong>: a card per document (its picture with the same kind icon in its corner, title, date or the value sorted by). A slider sets the card size.</li><li><strong>Graph view</strong>: your documents as points on a chart, one value on each axis (see <em>Finding and sorting › The graph view</em>).</li></ul><p>The search, filters and hidden documents are shared by the three views.</p><p>The first time, Arvest reads each document to find its kind (a faint icon until it is known), then remembers it in this browser. <em>Kind</em> is also a column, a filter and an axis: <em>where Kind is video</em>.</p><p>The panel on the right can be made wider or narrower: drag its edge (the side facing the list). Double-click the edge for its usual width. Arvest remembers the width in this browser. Clicking a document opens the panel; the list holds still while it slides in, then what you clicked stays at the same height (a double-click opens the document without the panel coming in between).</p>",
+       "fr": {
+        "q": "Les trois vues",
+        "a": "<p>La barre en bas de la page passe d'une façon de voir vos documents à l'autre :</p><ul><li><strong>Vue liste</strong> : une ligne par document, avec les colonnes que vous choisissez. Une petite icône au début de chaque ligne dit ce que c'est : une image, une vidéo, un son, un texte, un PDF, des médias mixtes ou autre chose.</li><li><strong>Vue icônes</strong> : une carte par document (son image avec la même icône de type dans son coin, son titre, sa date ou la valeur de tri). Un curseur règle la taille des cartes.</li><li><strong>Vue graphique</strong> : vos documents comme des points sur un graphique, une valeur sur chaque axe (voir <em>Chercher et trier › La vue graphique</em>).</li></ul><p>La recherche, les filtres et les documents masqués sont communs aux trois vues.</p><p>La première fois, Arvest lit chaque document pour trouver son type (une icône pâle tant qu'il n'est pas connu), puis le retient dans ce navigateur. <em>Kind</em> est aussi une colonne, un filtre et un axe : <em>where Kind is video</em>.</p><p>Le panneau de droite peut être élargi ou rétréci : faites glisser son bord (côté liste). Double-cliquez sur le bord pour sa largeur habituelle. Arvest retient la largeur dans ce navigateur. Cliquer sur un document ouvre le panneau ; la liste reste immobile pendant qu'il glisse, puis ce que vous avez cliqué reste à la même hauteur (un double-clic ouvre le document sans que le panneau s'interpose).</p>"
+       }
+      },
+      {
+       "q": "Selecting documents",
+       "a": "<p>Click a document to select it: its information opens in the <strong>Document info</strong> tab on the right.</p><ul><li><kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + click adds a document to the selection, or removes it.</li><li><kbd>Shift</kbd> + click selects every document between the last one clicked and this one.</li><li>In the graph view, hold <kbd>Shift</kbd> and drag a box around points to select them (hold <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> too to add to the selection).</li><li>Click an empty space to clear the selection.</li></ul><p>Tabs that work on the selection (Download) stay open while you select; the others switch to Document info.</p>",
+       "fr": {
+        "q": "Sélectionner des documents",
+        "a": "<p>Cliquez sur un document pour le sélectionner : ses informations s'ouvrent dans l'onglet <strong>Document info</strong> à droite.</p><ul><li><kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + clic ajoute un document à la sélection, ou l'en retire.</li><li><kbd>Maj</kbd> + clic sélectionne tous les documents entre le dernier cliqué et celui-ci.</li><li>Dans la vue graphique, maintenez <kbd>Maj</kbd> et tracez un cadre autour des points pour les sélectionner (maintenez aussi <kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> pour ajouter à la sélection).</li><li>Cliquez dans un espace vide pour vider la sélection.</li></ul><p>Les onglets qui agissent sur la sélection (Download) restent ouverts pendant que vous sélectionnez ; les autres passent à Document info.</p>"
+       }
+      },
+      {
+       "q": "Opening a document",
+       "a": "<p><strong>Double-click</strong> a document to open it in a new project, on its own. From there you can annotate it, or add other documents next to it.</p><p>In the Document info tab, <strong>View</strong> opens the document itself.</p>",
+       "fr": {
+        "q": "Ouvrir un document",
+        "a": "<p><strong>Double-cliquez</strong> sur un document pour l'ouvrir seul dans un nouveau projet. De là, vous pouvez l'annoter, ou ajouter d'autres documents à côté.</p><p>Dans l'onglet Document info, <strong>View</strong> ouvre le document lui-même.</p>"
+       }
+      },
+      {
+       "q": "Document types",
+       "a": "<p>Arvest is made for media files: images, sounds, videos, PDFs and text files.</p><p>A <strong>PDF</strong> becomes one page per PDF page, each keeping its text: select its words on the image, and annotate them. A <strong>text file</strong> (plain text, Markdown <em>.md</em>, HTML) is shown as a text to read, scroll, search and annotate by character. A file of another kind that holds readable text (CSV, XML, JSON) is shown as text too.</p><p>Any other file can be uploaded too, but the file itself is not kept: a document is created with its name and the metadata you give, saying the file is not supported.</p>",
+       "fr": {
+        "q": "Types de documents",
+        "a": "<p>Arvest est fait pour les fichiers médias : images, sons, vidéos, PDF et fichiers texte.</p><p>Un <strong>PDF</strong> devient une page par page du PDF, chacune gardant son texte : sélectionnez ses mots sur l'image, et annotez-les. Un <strong>fichier texte</strong> (texte brut, Markdown <em>.md</em>, HTML) s'affiche comme un texte à lire, faire défiler, chercher et annoter caractère par caractère. Un fichier d'un autre type qui contient du texte lisible (CSV, XML, JSON) s'affiche aussi comme du texte.</p><p>Tout autre fichier peut aussi être téléversé, mais le fichier lui-même n'est pas gardé : un document est créé avec son nom et les métadonnées que vous donnez, indiquant que le fichier n'est pas pris en charge.</p>"
+       }
+      },
+      {
+       "q": "IIIF manifests",
+       "a": "<p>Arvest describes every document with <strong>IIIF</strong> (the International Image Interoperability Framework), the standard used by libraries, museums and archives to share images and media.</p><p>So the documents you make in Arvest can be opened in other IIIF tools, and IIIF documents from other institutions can be brought into Arvest. More on <a href=\"https://iiif.io/\" target=\"_blank\" rel=\"noopener\">iiif.io</a>.</p>",
+       "fr": {
+        "q": "Manifestes IIIF",
+        "a": "<p>Arvest décrit chaque document avec <strong>IIIF</strong> (International Image Interoperability Framework), le standard qu'utilisent bibliothèques, musées et services d'archives pour partager images et médias.</p><p>Ainsi, les documents que vous créez dans Arvest peuvent s'ouvrir dans d'autres outils IIIF, et les documents IIIF d'autres institutions peuvent entrer dans Arvest. Plus d'informations sur <a href=\"https://iiif.io/\" target=\"_blank\" rel=\"noopener\">iiif.io</a>.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Finding and sorting",
+     "about": "Searching, filtering, hiding and sorting your documents, and plotting them on a graph.",
+     "fr": {
+      "title": "Chercher et trier",
+      "about": "Chercher, filtrer, masquer et trier vos documents, et les représenter sur un graphique."
+     },
+     "items": [
+      {
+       "q": "Searching",
+       "a": "<p>The <strong>Find</strong> bar above the documents searches every value at once: titles, descriptions, dates, your data and the rest. Results update as you type; <strong>×</strong> clears it.</p><p>The count next to it says how many documents the search and filters keep, e.g. <em>99 of 240 documents</em>.</p>",
+       "fr": {
+        "q": "Chercher",
+        "a": "<p>La barre <strong>Find</strong> au-dessus des documents cherche dans toutes les valeurs à la fois : titres, descriptions, dates, vos données et le reste. Les résultats se mettent à jour pendant la frappe ; <strong>×</strong> l'efface.</p><p>Le compteur à côté indique combien de documents la recherche et les filtres gardent, par exemple <em>99 of 240 documents</em>.</p>"
+       }
+      },
+      {
+       "q": "Filters",
+       "a": "<p><strong>+ Add a filter</strong> keeps only the documents whose value passes a test. A filter reads as a sentence: <em>where [dimension] [test] [value]</em>.</p><p>The tests depend on the kind of value:</p><ul><li><strong>Numbers</strong>: greater than, less than, between…</li><li><strong>Dates</strong>: before, after, on (<em>2024</em> or <em>2024-05-01</em>).</li><li><strong>Lists</strong> (e.g. tags): has, has any of <em>a; b</em>, has all of, at least N values.</li><li><strong>Text</strong>: contains, is, starts with.</li><li>Any kind: is empty.</li></ul><p>With several filters, choose whether a document must pass <strong>all</strong> of them or <strong>any</strong>. <em>Read as</em> changes how a dimension is understood, for instance a number stored as text.</p><p>The <strong>Source</strong> row shows where documents come from (a document source such as a YouTube channel, <em>This computer</em>, <em>Uploaded</em>, <em>Linked</em>…), with their number: click one or more to keep only theirs, and <strong>All</strong> to show every source again.</p>",
+       "fr": {
+        "q": "Filtres",
+        "a": "<p><strong>+ Add a filter</strong> ne garde que les documents dont une valeur passe un test. Un filtre se lit comme une phrase : <em>where [dimension] [test] [valeur]</em>.</p><p>Les tests dépendent du type de valeur :</p><ul><li><strong>Nombres</strong> : supérieur à, inférieur à, entre…</li><li><strong>Dates</strong> : avant, après, le (<em>2024</em> ou <em>2024-05-01</em>).</li><li><strong>Listes</strong> (par exemple des étiquettes) : contient, contient l'un de <em>a; b</em>, contient tous, au moins N valeurs.</li><li><strong>Texte</strong> : contient, est, commence par.</li><li>Tout type : est vide.</li></ul><p>Avec plusieurs filtres, choisissez si un document doit les passer <strong>tous</strong> ou <strong>l'un d'eux</strong>. <em>Read as</em> change la façon dont une dimension est comprise, par exemple un nombre enregistré comme texte.</p><p>La ligne <strong>Source</strong> montre d'où viennent les documents (une source de documents comme une chaîne YouTube, <em>This computer</em>, <em>Uploaded</em>, <em>Linked</em>…), avec leur nombre : cliquez sur une ou plusieurs pour ne garder que les leurs, et sur <strong>All</strong> pour montrer à nouveau toutes les sources.</p>"
+       }
+      },
+      {
+       "q": "Hiding documents",
+       "a": "<p>Select documents and choose <strong>Hide them</strong> to take them out of every view without deleting them. The <strong>Hidden</strong> row then appears: <strong>Show them (greyed)</strong> shows them faded, and <strong>Unhide all</strong> brings them back.</p><p>With documents selected, <strong>Hide them</strong> hides the visible ones and <strong>Unhide them</strong> brings back the hidden ones (<strong>Hide it</strong> and <strong>Unhide it</strong> for one). In the graph view, <strong>Keep only these</strong> hides every other document and shows the selected ones, hidden ones included.</p>",
+       "fr": {
+        "q": "Masquer des documents",
+        "a": "<p>Sélectionnez des documents et choisissez <strong>Hide them</strong> pour les retirer de toutes les vues sans les supprimer. La ligne <strong>Hidden</strong> apparaît alors : <strong>Show them (greyed)</strong> les montre estompés, et <strong>Unhide all</strong> les fait revenir.</p><p>Avec des documents sélectionnés, <strong>Hide them</strong> masque ceux qui sont visibles et <strong>Unhide them</strong> fait revenir ceux qui sont masqués (<strong>Hide it</strong> et <strong>Unhide it</strong> pour un seul). Dans la vue graphique, <strong>Keep only these</strong> masque tous les autres documents et montre ceux qui sont sélectionnés, masqués compris.</p>"
+       }
+      },
+      {
+       "q": "Sorting and columns",
+       "a": "<p><strong>Sort</strong> orders the documents by any dimension, A→Z or Z→A, with empty values last. <strong>Show</strong> sets how many documents are shown per page and, in the list view, which <strong>Columns</strong> (in the icon view, the card size).</p><p>Under the search line, these settings are tabs (Sort, Show, Source, Hidden), each saying what it holds; open one at a time, or fold the toolbar with ▾. The page count and the pages stay at the right.</p>",
+       "fr": {
+        "q": "Trier et choisir les colonnes",
+        "a": "<p><strong>Sort</strong> ordonne les documents selon n'importe quelle dimension, de A à Z ou de Z à A, les valeurs vides à la fin. <strong>Show</strong> règle combien de documents sont affichés par page et, dans la vue liste, quelles <strong>colonnes</strong> (dans la vue icônes, la taille des cartes).</p><p>Sous la ligne de recherche, ces réglages sont des onglets (Sort, Show, Source, Hidden), chacun disant ce qu'il contient ; ouvrez-en un à la fois, ou repliez la barre d'outils avec ▾. Le nombre de pages et les pages restent à droite.</p>"
+       }
+      },
+      {
+       "q": "Library metadata",
+       "a": "<p>Your documents' library metadata is always there to search, filter, sort and plot: <em>Original › Creator</em> (the original version, whatever its schema), <em>Dublin Core › Date</em> (the newest version in that schema)…</p><p class=\"note\"><strong>Library metadata (slow)</strong> also reads what Arvest's older formats keep, one document at a time: only useful for documents described before versions existed. What it read is kept while Arvest stays open in this tab; reload the page to read it all again. If some could not be read, the count says so, with a button to read the missing ones again.</p>",
+       "fr": {
+        "q": "Métadonnées de bibliothèque",
+        "a": "<p>Les métadonnées de bibliothèque de vos documents sont toujours là pour chercher, filtrer, trier et représenter : <em>Original › Creator</em> (la version originale, quel que soit son schéma), <em>Dublin Core › Date</em> (la version la plus récente dans ce schéma)…</p><p class=\"note\"><strong>Library metadata (slow)</strong> lit aussi ce que gardent les anciens formats d'Arvest, un document à la fois : utile seulement pour des documents décrits avant l'existence des versions. Ce qui a été lu est gardé tant qu'Arvest reste ouvert dans cet onglet ; rechargez la page pour tout relire. Si certains n'ont pas pu être lus, le compteur le dit, avec un bouton pour relire ceux qui manquent.</p>"
+       }
+      },
+      {
+       "q": "The graph view",
+       "a": "<p>The graph view places each document as a point: choose a dimension for each axis (a number, a date or a text). Hover a point to see the document and its values; click it to select it, or hold <kbd>Shift</kbd> and drag a box to select several. A drag without <kbd>Shift</kbd> moves the view, and the wheel zooms. The zoom buttons at the bottom right of the chart zoom out (−) and in (+) and show how far you have zoomed (×1: every point in view); the last one, four corners (<strong>Fit</strong>), or a click on the level, brings every point back into view.</p><p>The search and filters apply here too, so you can plot just part of your collection.</p><p><strong>Size</strong> (in the Points line) makes the points and thumbnails larger or smaller. <strong>Trend</strong> draws a line over the points, to see what they tend to do: a straight line or a curve (with R², how much of the spread it explains), or a moving average; when the horizontal axis holds categories, the mean of each.</p><p><strong>Clusters</strong> finds groups of documents that sit together on the two axes shown: a number of groups (or <em>Auto</em>), or <em>by closeness</em>, where lone documents stay out. Show them as coloured points, coloured rings, or areas with their names. Click a cluster to select its documents; double-click to rename it; split, merge or remove one, or move the selected documents to another. A cluster you change is kept when the others are found again (Cmd/Ctrl Z undoes). <em>Only these</em> keeps just those clusters' documents, in every view, and <em>Project from selection</em> turns each cluster into a group of the project.</p><p>The settings of the graph are in tabs (Axes, Points, Trend, Clusters, Source), each saying what it holds; open one at a time, or fold the toolbar with ▾.</p>",
+       "fr": {
+        "q": "La vue graphique",
+        "a": "<p>La vue graphique place chaque document comme un point : choisissez une dimension pour chaque axe (un nombre, une date ou un texte). Survolez un point pour voir le document et ses valeurs ; cliquez dessus pour le sélectionner, ou maintenez <kbd>Maj</kbd> et tracez un cadre pour en sélectionner plusieurs. Un glisser sans <kbd>Maj</kbd> déplace la vue, et la molette zoome. Les boutons de zoom en bas à droite du graphique dézooment (−) et zooment (+) et indiquent le niveau de zoom (×1 : tous les points visibles) ; le dernier, quatre coins (<strong>Fit</strong>), ou un clic sur le niveau, ramène tous les points dans la vue.</p><p>La recherche et les filtres s'appliquent ici aussi : vous pouvez ne représenter qu'une partie de votre collection.</p><p><strong>Size</strong> (ligne Points) agrandit ou réduit les points et les vignettes. <strong>Trend</strong> trace une ligne sur les points, pour voir leur tendance : une droite ou une courbe (avec R², la part de la dispersion qu'elle explique), ou une moyenne glissante ; quand l'axe horizontal porte des catégories, la moyenne de chacune.</p><p><strong>Clusters</strong> trouve des groupes de documents proches sur les deux axes affichés : un nombre de groupes (ou <em>Auto</em>), ou <em>by closeness</em>, où les documents isolés restent à l'écart. Affichez-les en points colorés, en anneaux colorés, ou en zones avec leur nom. Cliquez sur un groupe pour sélectionner ses documents ; double-cliquez pour le renommer ; divisez, fusionnez ou supprimez-en un, ou déplacez les documents sélectionnés vers un autre. Un groupe que vous modifiez est gardé quand les autres sont recalculés (Cmd/Ctrl Z annule). <em>Only these</em> ne garde que les documents de ces groupes, dans toutes les vues, et <em>Project from selection</em> transforme chaque groupe en groupe du projet.</p><p>Les réglages du graphique sont dans des onglets (Axes, Points, Trend, Clusters, Source), chacun disant ce qu'il contient ; ouvrez-en un à la fois, ou repliez la barre d'outils avec ▾.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Importing documents",
+     "about": "The ways of getting documents into Arvest.",
+     "fr": {
+      "title": "Importer des documents",
+      "about": "Les façons de faire entrer des documents dans Arvest."
+     },
+     "items": [
+      {
+       "q": "Uploading files and folders",
+       "a": "<p>The <strong>Upload documents</strong> tab sends files from your computer to Arvest:</p><ul><li><strong>Files</strong>: one or several files at once.</li><li><strong>Folder</strong>: everything in a folder and its sub-folders.</li></ul><p>When the upload is done, the new documents are selected and their <strong>Document info</strong> opens. If some files could not be uploaded, or come with a note (a name changed…), the Upload tab stays open with them, each with its reason; <strong>Download the list (CSV)</strong> keeps the failures, to try them again later.</p><p>You can also <strong>drop files</strong> from your computer on the list (or the cards, or the graph): Arvest asks first, then the Upload tab opens and sends them, with what it says.</p><p>Below the buttons, two sections open and close: <strong>Title and description</strong> and <strong>Library metadata</strong>. What you fill in there is given to <em>every</em> document the upload makes (their badge says how many fields are filled). An empty title keeps each file's name.</p>",
+       "fr": {
+        "q": "Téléverser des fichiers et des dossiers",
+        "a": "<p>L'onglet <strong>Upload documents</strong> envoie des fichiers de votre ordinateur dans Arvest :</p><ul><li><strong>Files</strong> : un ou plusieurs fichiers à la fois.</li><li><strong>Folder</strong> : tout le contenu d'un dossier et de ses sous-dossiers.</li></ul><p>Une fois l'envoi terminé, les nouveaux documents sont sélectionnés et leur <strong>Document info</strong> s'ouvre. Si des fichiers n'ont pas pu être envoyés, ou sont accompagnés d'une remarque (un nom changé…), l'onglet Upload reste ouvert avec eux, chacun avec sa raison ; <strong>Download the list (CSV)</strong> garde les échecs, pour réessayer plus tard.</p><p>Vous pouvez aussi <strong>déposer des fichiers</strong> de votre ordinateur sur la liste (ou les cartes, ou le graphique) : Arvest demande d'abord, puis l'onglet Upload s'ouvre et les envoie, avec ses remarques.</p><p>Sous les boutons, deux sections s'ouvrent et se ferment : <strong>Title and description</strong> et <strong>Library metadata</strong>. Ce que vous y remplissez est donné à <em>chaque</em> document créé par l'envoi (leur pastille indique combien de champs sont remplis). Un titre vide garde le nom de chaque fichier.</p>"
+       }
+      },
+      {
+       "q": "Automatic metadata",
+       "a": "<p>A metadata field can be filled with the same value for every file, or with a <strong>code</strong> that is replaced by each file's own value when it is uploaded. The buttons above the fields (<em>file name</em>, <em>size</em>, <em>date changed</em>…) insert them in the last field you clicked. The codes:</p><ul><li><strong>&amp;&amp;LOCAL_PATH</strong>: the file's path inside the uploaded folder.</li><li><strong>&amp;&amp;FILE_NAME</strong>: the file's original name.</li><li><strong>&amp;&amp;FILE_SIZE</strong>: its size, in bytes.</li><li><strong>&amp;&amp;FILE_TYPE</strong>: its type (e.g. image/png).</li><li><strong>&amp;&amp;LAST_MODIFIED_DATE</strong> and <strong>&amp;&amp;LAST_MODIFIED_TIME</strong>: when the file was last changed.</li><li><strong>&amp;&amp;DATE</strong> and <strong>&amp;&amp;TIME</strong>: when it was uploaded.</li><li><strong>&amp;&amp;ARVEST_USER_ID</strong> and <strong>&amp;&amp;ARVEST_USER_NAME</strong>: your Arvest account.</li><li><strong>&amp;&amp;TEXT_CONTENT</strong>: the text of a text file.</li></ul>",
+       "fr": {
+        "q": "Métadonnées automatiques",
+        "a": "<p>Un champ de métadonnées peut recevoir la même valeur pour chaque fichier, ou un <strong>code</strong> remplacé par la valeur propre de chaque fichier au moment de l'envoi. Les boutons au-dessus des champs (<em>file name</em>, <em>size</em>, <em>date changed</em>…) les insèrent dans le dernier champ cliqué. Les codes :</p><ul><li><strong>&amp;&amp;LOCAL_PATH</strong> : le chemin du fichier dans le dossier envoyé.</li><li><strong>&amp;&amp;FILE_NAME</strong> : le nom d'origine du fichier.</li><li><strong>&amp;&amp;FILE_SIZE</strong> : sa taille, en octets.</li><li><strong>&amp;&amp;FILE_TYPE</strong> : son type (par exemple image/png).</li><li><strong>&amp;&amp;LAST_MODIFIED_DATE</strong> et <strong>&amp;&amp;LAST_MODIFIED_TIME</strong> : quand le fichier a été modifié pour la dernière fois.</li><li><strong>&amp;&amp;DATE</strong> et <strong>&amp;&amp;TIME</strong> : quand il a été envoyé.</li><li><strong>&amp;&amp;ARVEST_USER_ID</strong> et <strong>&amp;&amp;ARVEST_USER_NAME</strong> : votre compte Arvest.</li><li><strong>&amp;&amp;TEXT_CONTENT</strong> : le texte d'un fichier texte.</li></ul>"
+       }
+      },
+      {
+       "q": "Linking documents from the web",
+       "a": "<p>The <strong>Link documents</strong> tab adds a document from its web address, without downloading it: paste the URL of an image, a media file or a IIIF manifest, check the preview, and choose <strong>Add</strong>. It says when it is added, or why not.</p>",
+       "fr": {
+        "q": "Lier des documents du web",
+        "a": "<p>L'onglet <strong>Link documents</strong> ajoute un document à partir de son adresse web, sans le télécharger : collez l'URL d'une image, d'un fichier média ou d'un manifeste IIIF, vérifiez l'aperçu, et choisissez <strong>Add</strong>. Il dit quand c'est ajouté, ou pourquoi pas.</p>"
+       }
+      },
+      {
+       "q": "Searching IIIF collections",
+       "a": "<p>The <strong>IIIF Search</strong> tab searches the collections of cultural institutions, for now <strong>BnF (Gallica)</strong> and <strong>Fracs</strong>. Choose where to search and how many results per page, then type your terms.</p><p>Each collection has its own tab, with its number of results and its pages. <strong>Add</strong> puts a result in your documents (a IIIF link for Gallica, a link and a thumbnail for Fracs); <strong>Source</strong> opens it where it comes from.</p><p class=\"note\">If a collection cannot be searched, its tab says why, and the others still work. Gallica sometimes refuses searches with its protection against automated requests: try again later, or find the document on gallica.bnf.fr and paste its IIIF manifest link in <strong>Link documents</strong>.</p>",
+       "fr": {
+        "q": "Chercher dans des collections IIIF",
+        "a": "<p>L'onglet <strong>IIIF Search</strong> cherche dans les collections d'institutions culturelles, pour l'instant <strong>BnF (Gallica)</strong> et les <strong>Frac</strong>. Choisissez où chercher et combien de résultats par page, puis tapez vos termes.</p><p>Chaque collection a son onglet, avec son nombre de résultats et ses pages. <strong>Add</strong> met un résultat dans vos documents (un lien IIIF pour Gallica, un lien et une vignette pour les Frac) ; <strong>Source</strong> l'ouvre là d'où il vient.</p><p class=\"note\">Si une collection ne peut pas être interrogée, son onglet dit pourquoi, et les autres fonctionnent toujours. Gallica refuse parfois les recherches avec sa protection contre les requêtes automatisées : réessayez plus tard, ou trouvez le document sur gallica.bnf.fr et collez le lien de son manifeste IIIF dans <strong>Link documents</strong>.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Editing documents",
+     "about": "Changing a document's information, data and annotations.",
+     "fr": {
+      "title": "Modifier des documents",
+      "about": "Changer les informations, les données et les annotations d'un document."
+     },
+     "items": [
+      {
+       "q": "Title, description and thumbnail",
+       "a": "<p>Select a document: the <strong>Document info</strong> tab shows it under its thumbnail, with its actions (View, Delete…), then three tabs: <strong>About</strong>, <strong>Data</strong> and <strong>Library metadata</strong>.</p><p>In <strong>About</strong>, its title, description and thumbnail address are changed and saved when you leave the field (it says <em>Saved</em>). Below them, its details: when it was created and changed, where it comes from, its address.</p>",
+       "fr": {
+        "q": "Titre, description et vignette",
+        "a": "<p>Sélectionnez un document : l'onglet <strong>Document info</strong> l'affiche sous sa vignette, avec ses actions (View, Delete…), puis trois onglets : <strong>About</strong>, <strong>Data</strong> et <strong>Library metadata</strong>.</p><p>Dans <strong>About</strong>, son titre, sa description et l'adresse de sa vignette se modifient et s'enregistrent quand vous quittez le champ (il indique <em>Saved</em>). En dessous, ses détails : quand il a été créé et modifié, d'où il vient, son adresse.</p>"
+       }
+      },
+      {
+       "q": "Data",
+       "a": "<p>The <strong>Data</strong> tab holds your own values for the document, as many as you like: a year, a place, a list of tags, a number of pages…</p><p>Each is a <strong>dimension</strong>: a name and a value. Arvest guesses what kind of value it is (number, date, list of <em>a; b; c</em>, or text), and you can change that. Dimensions are what the search, filters, sorting and graph view use.</p><p><strong>Into library metadata</strong>, at the end of the tab, makes a schema of its fields (or adds them to one of yours), to describe documents with them in library metadata as well.</p>",
+       "note": "In this version, documents are described with Dublin Core and your account's formats. Schemas of your own (made from nothing, from another or from a document's data, and changed) are coming in a later version.",
+       "fr": {
+        "q": "Données",
+        "a": "<p>L'onglet <strong>Data</strong> contient vos propres valeurs pour le document, autant que vous voulez : une année, un lieu, une liste d'étiquettes, un nombre de pages…</p><p>Chacune est une <strong>dimension</strong> : un nom et une valeur. Arvest devine de quel type de valeur il s'agit (nombre, date, liste <em>a; b; c</em>, ou texte), et vous pouvez le changer. Les dimensions sont ce qu'utilisent la recherche, les filtres, le tri et la vue graphique.</p><p><strong>Into library metadata</strong>, à la fin de l'onglet, fait de ses champs un schéma (ou les ajoute à l'un des vôtres), pour décrire aussi des documents avec eux en métadonnées de bibliothèque.</p>",
+        "note": "Dans cette version, les documents sont décrits avec Dublin Core et les formats de votre compte. Les schémas personnels (créés de zéro, à partir d'un autre ou des données d'un document, et modifiables) arrivent dans une prochaine version."
+       }
+      },
+      {
+       "q": "Library metadata",
+       "a": "<p>The <strong>Library metadata</strong> tab describes the document as libraries do (creator, date, rights…), to exchange descriptions with other collections. Unlike data, it follows a <strong>schema</strong>: Dublin Core, or your own (Settings › Vocabularies › Library metadata).</p><p>A document can have several <strong>versions</strong> of its description, each in a schema; one is the <strong>original</strong> (★), kept as it is unless you unlock it. <strong>+ Version</strong> makes one, starting from nothing, from another version (its values carried to the new fields, by hand for the rest) or from <em>its data</em>. <strong>Compare with</strong> shows two side by side. Every change is saved at once; Undo and Redo are under it.</p>",
+       "fr": {
+        "q": "Métadonnées de bibliothèque",
+        "a": "<p>L'onglet <strong>Library metadata</strong> décrit le document comme le font les bibliothèques (créateur, date, droits…), pour échanger des descriptions avec d'autres collections. Contrairement aux données, il suit un <strong>schéma</strong> : Dublin Core, ou le vôtre (Settings › Vocabularies › Library metadata).</p><p>Un document peut avoir plusieurs <strong>versions</strong> de sa description, chacune dans un schéma ; l'une est l'<strong>originale</strong> (★), gardée telle quelle sauf si vous la déverrouillez. <strong>+ Version</strong> en crée une, de zéro, à partir d'une autre version (ses valeurs reportées dans les nouveaux champs, à la main pour le reste) ou à partir de <em>ses données</em>. <strong>Compare with</strong> en montre deux côte à côte. Chaque modification est enregistrée aussitôt ; Undo et Redo sont en dessous.</p>"
+       }
+      },
+      {
+       "q": "Annotations",
+       "a": "<p>Annotations (notes and regions drawn on an image or a moment of a video) are made in a <strong>workspace</strong> (kept in that workspace, on that document), or in the <strong>document editor</strong> (part of the document itself: they show wherever it is used).</p>",
+       "fr": {
+        "q": "Annotations",
+        "a": "<p>Les annotations (notes et régions dessinées sur une image ou un moment d'une vidéo) se font dans un <strong>espace de travail</strong> (gardées dans cet espace, sur ce document), ou dans l'<strong>éditeur de documents</strong> (elles font partie du document lui-même : elles apparaissent partout où il est utilisé).</p>"
+       }
+      },
+      {
+       "q": "Folders",
+       "a": "<p>The <strong>Folders</strong> panel (left; its button opens it) arranges your documents in folders and subfolders. Click a folder to see only what is in it; <em>With their subfolders</em> shows what its subfolders hold too; the path above the list (<em>All documents › Research › 2024</em>) goes back up.</p><ul><li>Drag documents from the list onto a folder to move them there (several: select them first).</li><li><strong>+ New folder</strong> makes one in the folder shown; a folder's <strong>⋯</strong> menu adds a subfolder, renames it (or double-click its name) or deletes it: what it held goes up one level, nothing is deleted.</li><li>Drag a folder onto another to move it, with all it holds.</li><li><strong>Folder</strong>, in the Document info tab, moves the selected documents too.</li></ul><p><strong>Folders in the list</strong> (the switch at the right of the path above the list) shows folders as a computer's file explorer does: the folder's subfolders first, then only the documents right in it. Double-click a folder to open it; drag documents or folders onto a folder to move them, or onto a step of the path to move them up; a folder's <strong>⋯</strong> opens, renames or deletes it; <strong>+ New folder</strong> makes one here. The graph view still shows everything in the folder. Arvest remembers the switch for your account.</p><p>In the project editor, <strong>Add documents</strong> can show one folder.</p>",
+       "note": "In this version, a folder is made from the item's info: Folder › New folder…. Making an empty folder directly (+ New folder, a subfolder from the ⋯ menu) is coming in a later version.",
+       "fr": {
+        "q": "Dossiers",
+        "a": "<p>Le panneau <strong>Folders</strong> (à gauche ; son bouton l'ouvre) range vos documents en dossiers et sous-dossiers. Cliquez sur un dossier pour ne voir que son contenu ; <em>With their subfolders</em> montre aussi ce que contiennent ses sous-dossiers ; le chemin au-dessus de la liste (<em>All documents › Research › 2024</em>) permet de remonter.</p><ul><li>Faites glisser des documents de la liste sur un dossier pour les y déplacer (plusieurs : sélectionnez-les d'abord).</li><li><strong>+ New folder</strong> en crée un dans le dossier affiché ; le menu <strong>⋯</strong> d'un dossier ajoute un sous-dossier, le renomme (ou double-cliquez sur son nom) ou le supprime : son contenu remonte d'un niveau, rien n'est supprimé.</li><li>Faites glisser un dossier sur un autre pour le déplacer, avec tout son contenu.</li><li><strong>Folder</strong>, dans l'onglet Document info, déplace aussi les documents sélectionnés.</li></ul><p><strong>Folders in the list</strong> (l'interrupteur à droite du chemin au-dessus de la liste) montre les dossiers comme l'explorateur de fichiers d'un ordinateur : d'abord les sous-dossiers du dossier, puis seulement les documents qu'il contient directement. Double-cliquez sur un dossier pour l'ouvrir ; faites glisser des documents ou des dossiers sur un dossier pour les déplacer, ou sur une étape du chemin pour les remonter ; le <strong>⋯</strong> d'un dossier l'ouvre, le renomme ou le supprime ; <strong>+ New folder</strong> en crée un ici. La vue graphique montre toujours tout le contenu du dossier. Arvest retient l'interrupteur pour votre compte.</p><p>Dans l'éditeur de projets, <strong>Add documents</strong> peut afficher un seul dossier.</p>",
+        "note": "Dans cette version, un dossier se crée depuis les informations de l'élément : Folder › New folder…. Créer directement un dossier vide (+ New folder, un sous-dossier depuis le menu ⋯) arrive dans une prochaine version."
+       }
+      },
+      {
+       "q": "Deleting",
+       "a": "<p>In the Document info tab, <strong>Delete</strong> removes the selected document (<strong>Delete 3</strong>, the number selected, when several are), after asking; while it deletes, the page waits under a card that counts them, so nothing else is changed meanwhile. <strong>Duplicate</strong> makes your own copy, “… (copy)”, with its description, data and library metadata; the copy is then selected.</p><p class=\"note\">Deleting cannot be undone.</p>",
+       "fr": {
+        "q": "Supprimer",
+        "a": "<p>Dans l'onglet Document info, <strong>Delete</strong> supprime le document sélectionné (<strong>Delete 3</strong>, le nombre sélectionné, quand il y en a plusieurs), après confirmation ; pendant la suppression, la page attend sous une carte qui les compte, pour que rien d'autre ne change entre-temps. <strong>Duplicate</strong> crée votre propre copie, « … (copy) », avec sa description, ses données et ses métadonnées de bibliothèque ; la copie est ensuite sélectionnée.</p><p class=\"note\">La suppression ne peut pas être annulée.</p>"
+       }
+      },
+      {
+       "q": "The document editor",
+       "a": "<p>Select one of your documents, then <strong>Edit</strong> (Document info tab). On the left, its <strong>pages</strong>: click one to show it, drag it to move it, its <strong>⋯</strong> menu to remove it; <strong>+ Add a page</strong> makes one from an image, a video or a sound (an address, or a file of your computer).</p><p>On the right: the <strong>Page</strong> (its name, its metadata, where the document opens), its <strong>Annotations</strong> (<strong>Annotate</strong>, or <strong>A</strong>, then draw as in a workspace) and the <strong>Document</strong> (title, description, metadata, credits and rights).</p><p>For a video or a sound, <strong>Change start and end…</strong> keeps only part of it: drag the two handles under it, or use <em>Start here</em> and <em>End here</em> while it plays, then <strong>Apply</strong>. Its annotations keep their moments.</p><p>Nothing is written until <strong>Save</strong> (Cmd/Ctrl S); <strong>Undo</strong> (Cmd/Ctrl Z) goes back step by step. A document linked from elsewhere (a museum, a library) opens read-only (the <strong>Pages</strong> button): <strong>Make my own copy</strong> gives you one you can change.</p>",
+       "fr": {
+        "q": "L'éditeur de documents",
+        "a": "<p>Sélectionnez l'un de vos documents, puis <strong>Edit</strong> (onglet Document info). À gauche, ses <strong>pages</strong> : cliquez sur l'une pour l'afficher, faites-la glisser pour la déplacer, son menu <strong>⋯</strong> pour la retirer ; <strong>+ Add a page</strong> en crée une à partir d'une image, d'une vidéo ou d'un son (une adresse, ou un fichier de votre ordinateur).</p><p>À droite : la <strong>Page</strong> (son nom, ses métadonnées, où le document s'ouvre), ses <strong>Annotations</strong> (<strong>Annotate</strong>, ou <strong>A</strong>, puis dessinez comme dans un espace de travail) et le <strong>Document</strong> (titre, description, métadonnées, crédits et droits).</p><p>Pour une vidéo ou un son, <strong>Change start and end…</strong> n'en garde qu'une partie : faites glisser les deux poignées en dessous, ou utilisez <em>Start here</em> et <em>End here</em> pendant la lecture, puis <strong>Apply</strong>. Ses annotations gardent leurs moments.</p><p>Rien n'est écrit avant <strong>Save</strong> (Cmd/Ctrl S) ; <strong>Undo</strong> (Cmd/Ctrl Z) revient en arrière pas à pas. Un document lié depuis ailleurs (un musée, une bibliothèque) s'ouvre en lecture seule (le bouton <strong>Pages</strong>) : <strong>Make my own copy</strong> vous en donne une que vous pouvez modifier.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Downloading documents",
+     "about": "Getting documents and their annotations out of Arvest, and why you would.",
+     "fr": {
+      "title": "Télécharger des documents",
+      "about": "Sortir des documents et leurs annotations d'Arvest, et pourquoi le faire."
+     },
+     "items": [
+      {
+       "q": "What you can download",
+       "a": "<p>Select documents, then use the <strong>Download documents</strong> tab:</p><ul><li><strong>IIIF Manifest</strong>: one file per document, describing it and where its files are.</li></ul>",
+       "note": "Downloading a IIIF collection of the selected documents and their annotations (as CSV or JSON) is coming in a later version.",
+       "fr": {
+        "q": "Ce que vous pouvez télécharger",
+        "a": "<p>Sélectionnez des documents, puis utilisez l'onglet <strong>Download documents</strong> :</p><ul><li><strong>IIIF Manifest</strong> : un fichier par document, qui le décrit et dit où sont ses fichiers.</li></ul>",
+        "note": "Télécharger une collection IIIF des documents sélectionnés et leurs annotations (en CSV ou JSON) arrive dans une prochaine version."
+       }
+      },
+      {
+       "q": "Why download?",
+       "a": "<ul><li>To open your documents in another IIIF viewer, such as Mirador or Universal Viewer, or to give them to an institution.</li><li>To study the relations between documents as a network.</li><li>To keep a copy of your work.</li></ul>",
+       "note": "Studying the relations between documents as a network is coming in a later version.",
+       "fr": {
+        "q": "Pourquoi télécharger ?",
+        "a": "<ul><li>Pour ouvrir vos documents dans une autre visionneuse IIIF, comme Mirador ou Universal Viewer, ou pour les confier à une institution.</li><li>Pour étudier les relations entre documents sous forme de réseau.</li><li>Pour garder une copie de votre travail.</li></ul>",
+        "note": "L'étude des relations entre documents sous forme de réseau arrive dans une prochaine version."
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Sharing and privacy",
+     "about": "Who can see your documents, and how to show them to others.",
+     "fr": {
+      "title": "Partage et confidentialité",
+      "about": "Qui peut voir vos documents, et comment les montrer à d'autres."
+     },
+     "items": [
+      {
+       "q": "Who can see my documents?",
+       "a": "<p>Your documents are in your own account: other Arvest users do not see them in their lists, and they are never listed publicly.</p><p class=\"note\">The files themselves are stored on Arvest's server at addresses that are long and hard to guess, but not protected by a password: anyone given such an address can open the file. Do not upload confidential material.</p>",
+       "fr": {
+        "q": "Qui peut voir mes documents ?",
+        "a": "<p>Vos documents sont dans votre propre compte : les autres utilisateurs d'Arvest ne les voient pas dans leurs listes, et ils ne sont jamais listés publiquement.</p><p class=\"note\">Les fichiers eux-mêmes sont stockés sur le serveur d'Arvest à des adresses longues et difficiles à deviner, mais pas protégées par un mot de passe : quiconque reçoit une telle adresse peut ouvrir le fichier. Ne téléversez pas de documents confidentiels.</p>"
+       }
+      }
+     ],
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "doc_editor",
+   "title": "The document editor",
+   "fr": {
+    "title": "L'éditeur de documents"
+   },
+   "sections": [
+    {
+     "title": "The document editor",
+     "about": "What it changes, and how changes are kept.",
+     "fr": {
+      "title": "L'éditeur de documents",
+      "about": "Ce qu'il modifie, et comment les modifications sont gardées."
+     },
+     "items": [
+      {
+       "q": "What is it for?",
+       "a": "<p>It changes one of your documents itself: its pages, the part of a video or a sound each page plays, its annotations and its metadata. What you change here shows wherever the document is used: in every workspace, in shared links, in other IIIF viewers.</p><p>To annotate a document only for one workspace, annotate it in that workspace instead.</p>",
+       "fr": {
+        "q": "À quoi sert-il ?",
+        "a": "<p>Il modifie l'un de vos documents lui-même : ses pages, la partie d'une vidéo ou d'un son que joue chaque page, ses annotations et ses métadonnées. Ce que vous changez ici apparaît partout où le document est utilisé : dans chaque espace de travail, dans les liens partagés, dans les autres visionneuses IIIF.</p><p>Pour annoter un document seulement dans un espace de travail, annotez-le plutôt dans cet espace.</p>"
+       }
+      },
+      {
+       "q": "Opening it",
+       "a": "<p>In <strong>Documents</strong>, select a document, then <strong>Edit</strong> in its Document info tab. ← (top left) goes back to your documents.</p>",
+       "fr": {
+        "q": "L'ouvrir",
+        "a": "<p>Dans <strong>Documents</strong>, sélectionnez un document, puis <strong>Edit</strong> dans son onglet Document info. ← (en haut à gauche) ramène à vos documents.</p>"
+       }
+      },
+      {
+       "q": "Saving",
+       "a": "<p>Nothing is written into the document until <strong>Save</strong> (<kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>S</kbd>). Next to it, <em>Unsaved changes</em> or <em>Saved</em> says where you are; leaving the page with unsaved changes asks first.</p><p>After saving, Arvest reads the document back to check it: <em>Saved, and checked</em>. If what it reads is not what was sent, a warning says so: the change did not reach the document on Arvest's side. Keep the page open and tell the Arvest team.</p>",
+       "fr": {
+        "q": "Enregistrer",
+        "a": "<p>Rien n'est écrit dans le document avant <strong>Save</strong> (<kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + <kbd>S</kbd>). À côté, <em>Unsaved changes</em> ou <em>Saved</em> indique où vous en êtes ; quitter la page avec des modifications non enregistrées demande d'abord confirmation.</p><p>Après l'enregistrement, Arvest relit le document pour le vérifier : <em>Saved, and checked</em>. Si ce qu'il lit n'est pas ce qui a été envoyé, un avertissement le dit : la modification n'a pas atteint le document du côté d'Arvest. Gardez la page ouverte et prévenez l'équipe d'Arvest.</p>"
+       }
+      },
+      {
+       "q": "Undo",
+       "a": "<p><kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>Z</kbd> (or ↶ at the top) goes back one change at a time, <kbd>Shift</kbd> + <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>Z</kbd> (or ↷) forward again: adding, moving and removing pages, start and end, annotations, metadata. Undo works until you leave the page, saved or not.</p>",
+       "fr": {
+        "q": "Annuler",
+        "a": "<p><kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + <kbd>Z</kbd> (ou ↶ en haut) revient en arrière une modification à la fois, <kbd>Maj</kbd> + <kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + <kbd>Z</kbd> (ou ↷) en avant : ajout, déplacement et retrait de pages, début et fin, annotations, métadonnées. L'annulation fonctionne jusqu'à ce que vous quittiez la page, enregistrée ou non.</p>"
+       }
+      },
+      {
+       "q": "Documents you cannot change",
+       "a": "<p>A document linked from elsewhere (a museum, a library) is kept on their site: Arvest shows it, read only, and says why. <strong>Make my own copy</strong> makes a copy among your documents, which you can change.</p><p>Some documents in an older format, often from libraries, can be shown but not changed: <strong>Make my own copy</strong> is not offered for them yet.</p>",
+       "fr": {
+        "q": "Les documents que vous ne pouvez pas modifier",
+        "a": "<p>Un document lié depuis ailleurs (un musée, une bibliothèque) reste sur leur site : Arvest le montre, en lecture seule, et dit pourquoi. <strong>Make my own copy</strong> en crée une copie parmi vos documents, que vous pouvez modifier.</p><p>Certains documents dans un format plus ancien, souvent venus de bibliothèques, peuvent être affichés mais pas modifiés : <strong>Make my own copy</strong> ne leur est pas encore proposé.</p>"
+       }
+      },
+      {
+       "q": "Changes not seen in a project",
+       "a": "<p>A project open in another tab keeps the document as it was when it was opened: reload that project to see the saved changes.</p>",
+       "fr": {
+        "q": "Des modifications invisibles dans un projet",
+        "a": "<p>Un projet ouvert dans un autre onglet garde le document tel qu'il était à son ouverture : rechargez ce projet pour voir les modifications enregistrées.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Pages",
+     "about": "Showing, adding, moving and removing pages (left panel).",
+     "fr": {
+      "title": "Pages",
+      "about": "Afficher, ajouter, déplacer et retirer des pages (panneau de gauche)."
+     },
+     "items": [
+      {
+       "q": "Showing a page",
+       "a": "<p>Click a page in the list to show it in the middle. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> go to the page before or after.</p><p>Move around the page by dragging it; the wheel (or <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd>) zooms; <strong>Fit</strong> (or <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>0</kbd>) shows all of it.</p>",
+       "fr": {
+        "q": "Afficher une page",
+        "a": "<p>Cliquez sur une page de la liste pour l'afficher au milieu. <kbd>Page Up</kbd> et <kbd>Page Down</kbd> passent à la page précédente ou suivante.</p><p>Déplacez-vous dans la page en la faisant glisser ; la molette (ou <kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd>) zoome ; <strong>Fit</strong> (ou <kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + <kbd>0</kbd>) la montre en entier.</p>"
+       }
+      },
+      {
+       "q": "Adding a page",
+       "a": "<p><strong>+ Add a page</strong>, under the list. It comes after the page shown.</p><ul><li><strong>An address</strong>: an image, a video or a sound online, a YouTube or a PeerTube video. Nothing is downloaded: the page shows it from where it is.</li><li><strong>A file</strong> of your computer: images are kept by Arvest; videos and sounds go to your PeerTube (connected by itself; another account can be chosen in Settings › Document sources).</li></ul><p>Arvest reads the size or the length of the image, video or sound, and proposes a name (the file's, or the video's title): change it if you like.</p>",
+       "note": "In this version, videos and sounds you upload go to Arvest's PeerTube: log in to it in Settings › Document sources (its first card), once per visit; the PeerTube light at the top right then turns green. An account made and connected by Arvest itself, and uploads to another PeerTube, are coming in a later version.",
+       "fr": {
+        "q": "Ajouter une page",
+        "a": "<p><strong>+ Add a page</strong>, sous la liste. Elle vient après la page affichée.</p><ul><li><strong>Une adresse</strong> : une image, une vidéo ou un son en ligne, une vidéo YouTube ou PeerTube. Rien n'est téléchargé : la page l'affiche depuis là où il est.</li><li><strong>Un fichier</strong> de votre ordinateur : les images sont gardées par Arvest ; les vidéos et les sons vont sur votre PeerTube (connecté de lui-même ; un autre compte peut être choisi dans Settings › Document sources).</li></ul><p>Arvest lit la taille ou la durée de l'image, de la vidéo ou du son, et propose un nom (celui du fichier, ou le titre de la vidéo) : changez-le si vous voulez.</p>",
+        "note": "Dans cette version, les vidéos et les sons que vous téléversez vont sur le PeerTube d'Arvest : connectez-vous-y dans Settings › Document sources (sa première carte), une fois par visite ; le voyant PeerTube en haut à droite passe alors au vert. Un compte créé et connecté par Arvest lui-même, et les envois vers un autre PeerTube, arrivent dans une prochaine version."
+       }
+      },
+      {
+       "q": "Moving a page",
+       "a": "<p>Drag it in the list, above or below another (a purple line shows where it will go). Or its <strong>⋯</strong> menu: <em>Move up</em>, <em>Move down</em>.</p>",
+       "fr": {
+        "q": "Déplacer une page",
+        "a": "<p>Faites-la glisser dans la liste, au-dessus ou en dessous d'une autre (une ligne violette montre où elle ira). Ou son menu <strong>⋯</strong> : <em>Move up</em>, <em>Move down</em>.</p>"
+       }
+      },
+      {
+       "q": "Removing a page",
+       "a": "<p>Its <strong>⋯</strong> menu → <strong>Remove…</strong>, after asking. Its annotations go with it; its image or video stays among your media. Undo brings it back.</p><p class=\"note\">A document keeps at least one page.</p>",
+       "fr": {
+        "q": "Retirer une page",
+        "a": "<p>Son menu <strong>⋯</strong> → <strong>Remove…</strong>, après confirmation. Ses annotations partent avec elle ; son image ou sa vidéo reste parmi vos médias. Annuler la fait revenir.</p><p class=\"note\">Un document garde au moins une page.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Video and sound",
+     "about": "Keeping only part of a recording, where the document starts, and how its sound is drawn.",
+     "fr": {
+      "title": "Vidéo et son",
+      "about": "Ne garder qu'une partie d'un enregistrement, où le document commence, et comment son son est dessiné."
+     },
+     "items": [
+      {
+       "q": "Its sound: waveform, spectrum",
+       "a": "<p>A sound page shows its <strong>waveform</strong>, its <strong>spectrum</strong> (pitches over time) or both; a video can show the same as a strip under the picture (a YouTube video cannot: YouTube never gives its sound). Choose in the <strong>Page</strong> tab.</p><p>It is <strong>saved with the document</strong>: every project showing it draws it so, unless a project changes it for its own object (Object info).</p>",
+       "fr": {
+        "q": "Son son : forme d'onde, spectre",
+        "a": "<p>Une page de son montre sa <strong>forme d'onde</strong>, son <strong>spectre</strong> (les hauteurs dans le temps) ou les deux ; une vidéo peut montrer la même chose en bande sous l'image (pas une vidéo YouTube : YouTube ne donne jamais son son). Choisissez dans l'onglet <strong>Page</strong>.</p><p>C'est <strong>enregistré avec le document</strong> : tout projet qui le montre le dessine ainsi, sauf si un projet le change pour son propre objet (Object info).</p>"
+       }
+      },
+      {
+       "q": "Start and end of a page",
+       "a": "<p>A page of video or sound can play only part of its recording. In the <strong>Page</strong> tab, <strong>Change start and end…</strong>: the whole recording shows, with a bar of its length under it.</p><ul><li>Drag the two purple handles; or play it and use <em>Start here</em> and <em>End here</em> at the right moments; or type the times (<em>1:15.5</em> or <em>75.5</em>).</li><li>Click the bar to go to a moment; ▶ plays.</li><li><strong>Apply</strong> keeps it, <strong>Cancel</strong> leaves things as they were, <em>Whole media</em> plays all of it again.</li></ul><p>The page then lasts only the part kept, and plays only that part everywhere.</p>",
+       "fr": {
+        "q": "Début et fin d'une page",
+        "a": "<p>Une page de vidéo ou de son peut ne jouer qu'une partie de son enregistrement. Dans l'onglet <strong>Page</strong>, <strong>Change start and end…</strong> : tout l'enregistrement s'affiche, avec une barre de sa durée en dessous.</p><ul><li>Faites glisser les deux poignées violettes ; ou lancez la lecture et utilisez <em>Start here</em> et <em>End here</em> aux bons moments ; ou tapez les temps (<em>1:15.5</em> ou <em>75.5</em>).</li><li>Cliquez sur la barre pour aller à un moment ; ▶ lance la lecture.</li><li><strong>Apply</strong> garde le choix, <strong>Cancel</strong> laisse tout comme avant, <em>Whole media</em> rejoue l'enregistrement entier.</li></ul><p>La page ne dure alors que la partie gardée, et ne joue que cette partie partout.</p>"
+       }
+      },
+      {
+       "q": "Its annotations",
+       "a": "<p>The page's annotations stay on their moments of the recording when the start moves. Those that end up outside the part kept are deleted, after asking (Undo brings them back).</p>",
+       "fr": {
+        "q": "Ses annotations",
+        "a": "<p>Les annotations de la page restent sur leurs moments de l'enregistrement quand le début bouge. Celles qui se retrouvent hors de la partie gardée sont supprimées, après confirmation (Annuler les fait revenir).</p>"
+       }
+      },
+      {
+       "q": "Where the document opens",
+       "a": "<p>In the <strong>Page</strong> tab, <strong>Open on this page</strong> (for video and sound: <em>Open here, at this moment</em>, the player's moment). Placed in a workspace, the document then starts there. <em>Open at the beginning</em> undoes it.</p>",
+       "fr": {
+        "q": "Où le document s'ouvre",
+        "a": "<p>Dans l'onglet <strong>Page</strong>, <strong>Open on this page</strong> (pour la vidéo et le son : <em>Open here, at this moment</em>, le moment du lecteur). Placé dans un espace de travail, le document commence alors là. <em>Open at the beginning</em> l'annule.</p>"
+       }
+      },
+      {
+       "q": "Length not known",
+       "a": "<p>For a YouTube or PeerTube video, the length may not be known at first: play it once, and Arvest keeps it.</p>",
+       "fr": {
+        "q": "Durée inconnue",
+        "a": "<p>Pour une vidéo YouTube ou PeerTube, la durée peut être inconnue au début : lisez-la une fois, et Arvest la retient.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Annotations",
+     "about": "Notes and regions that are part of the document (Annotations tab).",
+     "fr": {
+      "title": "Annotations",
+      "about": "Des notes et des régions qui font partie du document (onglet Annotations)."
+     },
+     "items": [
+      {
+       "q": "Annotating",
+       "a": "<p><strong>Annotate</strong> (or <kbd>A</kbd>), then draw on the page, as in a workspace: box <kbd>R</kbd>, ellipse <kbd>O</kbd>, polygon <kbd>P</kbd>, freehand <kbd>F</kbd>, point <kbd>I</kbd>, select and move <kbd>V</kbd>. The toolbar at the top of the page also sets the kind of the next annotations.</p><p>A new annotation opens its card, ready for its text: <kbd>Enter</kbd> or <strong>Done</strong> when finished. Drag the card by its top to move it out of the way.</p>",
+       "fr": {
+        "q": "Annoter",
+        "a": "<p><strong>Annotate</strong> (ou <kbd>A</kbd>), puis dessinez sur la page, comme dans un espace de travail : rectangle <kbd>R</kbd>, ellipse <kbd>O</kbd>, polygone <kbd>P</kbd>, main levée <kbd>F</kbd>, point <kbd>I</kbd>, sélectionner et déplacer <kbd>V</kbd>. La barre d'outils en haut de la page règle aussi le type des prochaines annotations.</p><p>Une nouvelle annotation ouvre sa carte, prête pour son texte : <kbd>Entrée</kbd> ou <strong>Done</strong> quand c'est fini. Faites glisser la carte par le haut pour la déplacer.</p>"
+       }
+      },
+      {
+       "q": "Changing one",
+       "a": "<p>Click it (on the page or in the list): every field shows in the Annotations tab (kind, text, tags, links, time, colours, curve). In annotate mode, drag it to move it, its corners to resize it. <kbd>Delete</kbd> removes the one selected.</p>",
+       "fr": {
+        "q": "En modifier une",
+        "a": "<p>Cliquez dessus (sur la page ou dans la liste) : tous ses champs s'affichent dans l'onglet Annotations (type, texte, étiquettes, liens, temps, couleurs, courbe). En mode annotation, faites-la glisser pour la déplacer, ses coins pour la redimensionner. <kbd>Suppr</kbd> retire celle qui est sélectionnée.</p>"
+       }
+      },
+      {
+       "q": "One thing at a time",
+       "a": "<p>While an annotation's card is open, while annotating, and while choosing a start and an end, the panels that would take you elsewhere wait (they say how to finish). <kbd>Esc</kbd> goes back one step.</p>",
+       "fr": {
+        "q": "Une chose à la fois",
+        "a": "<p>Tant que la carte d'une annotation est ouverte, pendant l'annotation et pendant le choix d'un début et d'une fin, les panneaux qui vous emmèneraient ailleurs attendent (ils disent comment terminer). <kbd>Échap</kbd> revient d'une étape.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Text",
+     "about": "The words of an image (PDF, OCR), and text documents.",
+     "fr": {
+      "title": "Texte",
+      "about": "Les mots d'une image (PDF, OCR), et les documents texte."
+     },
+     "items": [
+      {
+       "q": "The text of an image",
+       "a": "<p>A PDF's pages keep their text, and an image's can be recognised: in the <strong>Page</strong> tab, <strong>Text</strong> › <strong>Recognise the text (OCR)</strong> (choose its language first). It runs in your browser; the first time takes a moment.</p><p>The words are over the image, invisible: select them with the mouse (they show in purple), then <strong>Annotate</strong>, next to them. <em>Show it over the image</em> shows them. <em>Read it again</em> replaces them; <em>Remove the text</em> removes them (Undo brings them back).</p>",
+       "note": "In this version, a PDF's text, and a text recognised before, work as below; recognising a page's text (OCR) is coming in a later version.",
+       "fr": {
+        "q": "Le texte d'une image",
+        "a": "<p>Les pages d'un PDF gardent leur texte, et celui d'une image peut être reconnu : dans l'onglet <strong>Page</strong>, <strong>Text</strong> › <strong>Recognise the text (OCR)</strong> (choisissez d'abord sa langue). Cela tourne dans votre navigateur ; la première fois prend un moment.</p><p>Les mots sont sur l'image, invisibles : sélectionnez-les à la souris (ils apparaissent en violet), puis <strong>Annotate</strong>, à côté. <em>Show it over the image</em> les affiche. <em>Read it again</em> les remplace ; <em>Remove the text</em> les retire (Annuler les fait revenir).</p>",
+        "note": "Dans cette version, le texte d'un PDF, et un texte reconnu auparavant, fonctionnent comme ci-dessous ; la reconnaissance du texte d'une page (OCR) arrive dans une prochaine version."
+       }
+      },
+      {
+       "q": "Text documents",
+       "a": "<p>A text file (plain text, Markdown, HTML) is shown as a page to read: scroll it, select words, <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>F</kbd> finds words. In annotate mode, select words to annotate them, character by character.</p>",
+       "fr": {
+        "q": "Documents texte",
+        "a": "<p>Un fichier texte (texte brut, Markdown, HTML) s'affiche comme une page à lire : faites-le défiler, sélectionnez des mots, <kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + <kbd>F</kbd> cherche des mots. En mode annotation, sélectionnez des mots pour les annoter, au caractère près.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Metadata",
+     "about": "The page's and the document's information.",
+     "fr": {
+      "title": "Métadonnées",
+      "about": "Les informations de la page et du document."
+     },
+     "items": [
+      {
+       "q": "The document",
+       "a": "<p>The <strong>Document</strong> tab: its title and description (also shown in your documents list), its metadata (a label and a value per row: Date, Author, Place…), the attribution shown with it and its rights (a licence).</p><p>Fields are kept when you leave them (a click elsewhere, or Tab); <strong>Save</strong> writes them.</p>",
+       "fr": {
+        "q": "Le document",
+        "a": "<p>L'onglet <strong>Document</strong> : son titre et sa description (aussi affichés dans votre liste de documents), ses métadonnées (un libellé et une valeur par ligne : Date, Auteur, Lieu…), l'attribution affichée avec lui et ses droits (une licence).</p><p>Les champs sont gardés quand vous les quittez (un clic ailleurs, ou Tab) ; <strong>Save</strong> les écrit.</p>"
+       }
+      },
+      {
+       "q": "A page",
+       "a": "<p>The <strong>Page</strong> tab: its name and its own metadata rows.</p>",
+       "fr": {
+        "q": "Une page",
+        "a": "<p>L'onglet <strong>Page</strong> : son nom et ses propres lignes de métadonnées.</p>"
+       }
+      },
+      {
+       "q": "Library metadata and data",
+       "a": "<p>A document's library metadata (Dublin Core…) and its data (the values used to sort and plot your documents) are changed in Documents, in the Document info tab.</p>",
+       "fr": {
+        "q": "Métadonnées de bibliothèque et données",
+        "a": "<p>Les métadonnées de bibliothèque d'un document (Dublin Core…) et ses données (les valeurs qui servent à trier et représenter vos documents) se modifient dans Documents, dans l'onglet Document info.</p>"
+       }
+      }
+     ],
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "workspace_browser",
+   "title": "Projects",
+   "fr": {
+    "title": "Projets"
+   },
+   "sections": [
+    {
+     "title": "Projects overview",
+     "about": "What projects are, and how to find, open and make them.",
+     "fr": {
+      "title": "Vue d'ensemble des projets",
+      "about": "Ce que sont les projets, et comment les trouver, les ouvrir et les créer."
+     },
+     "items": [
+      {
+       "q": "What is a project?",
+       "a": "<p>A project gathers your work on a subject: one or more <strong>workspaces</strong>, open canvases on which you lay out your documents, side by side and at any size, with other objects around them: comments, metadata boxes, controls, maps, timelines.</p><p>You can link objects to each other, annotate documents, group them, and present the result. Your documents stay in the Documents page: a project only shows them.</p>",
+       "fr": {
+        "q": "Qu'est-ce qu'un projet ?",
+        "a": "<p>Un projet rassemble votre travail sur un sujet : un ou plusieurs <strong>espaces de travail</strong>, des toiles ouvertes sur lesquelles vous disposez vos documents, côte à côte et à n'importe quelle taille, avec d'autres objets autour : commentaires, cadres de métadonnées, contrôleurs, cartes, frises.</p><p>Vous pouvez relier les objets entre eux, annoter les documents, les regrouper, et présenter le résultat. Vos documents restent dans la page Documents : un projet ne fait que les montrer.</p>"
+       }
+      },
+      {
+       "q": "Workspaces in a project",
+       "a": "<p>In the project editor, the <strong>Project</strong> tab (left) lists the project's workspaces on a timeline, by their date and time (a rehearsal, an event… you set them): open one, go to the one before or after, add one (<strong>+ New workspace</strong>, with its name, date and time), rename it, change its date or time, duplicate or delete it.</p><p>Each workspace keeps its own view; <strong>Save</strong> saves them all. A <strong>Button</strong> object can open another workspace (Object info › <em>When clicked</em> › <em>Open a workspace</em>).</p><p>The tab's <strong>Documents</strong> part chooses which of your documents the project uses: all of them (the default), or those you pick, one by one or a folder at once. <strong>Add documents</strong> then offers only those.</p>",
+       "fr": {
+        "q": "Les espaces de travail d'un projet",
+        "a": "<p>Dans l'éditeur de projets, l'onglet <strong>Project</strong> (à gauche) liste les espaces de travail du projet sur une frise, selon leur date et leur heure (une répétition, un événement… c'est vous qui les fixez) : ouvrez-en un, passez au précédent ou au suivant, ajoutez-en un (<strong>+ New workspace</strong>, avec son nom, sa date et son heure), renommez-le, changez sa date ou son heure, dupliquez-le ou supprimez-le.</p><p>Chaque espace garde sa propre vue ; <strong>Save</strong> les enregistre tous. Un objet <strong>Button</strong> peut ouvrir un autre espace de travail (Object info › <em>When clicked</em> › <em>Open a workspace</em>).</p><p>La partie <strong>Documents</strong> de l'onglet choisit quels documents le projet utilise : tous (par défaut), ou ceux que vous choisissez, un par un ou un dossier d'un coup. <strong>Add documents</strong> ne propose alors que ceux-là.</p>"
+       }
+      },
+      {
+       "q": "Folders",
+       "a": "<p>The <strong>Folders</strong> panel (left) arranges your projects in folders and subfolders, as the Documents page does for documents: click a folder to see only what is in it (with its subfolders, or not); drag projects onto a folder to move them; drag a folder onto another to move it; its <strong>⋯</strong> menu adds a subfolder, renames it or deletes it (what it holds goes up one level). <strong>Folder</strong>, in Project info, moves the selected projects too.</p><p><strong>Folders in the list</strong> (at the right of the path above the list) shows the folders among your projects, as a file explorer: double-click one to open it, drag projects and folders onto it, or onto the path to move them up.</p>",
+       "note": "In this version, a folder is made from the item's info: Folder › New folder…. Making an empty folder directly (+ New folder, a subfolder from the ⋯ menu) is coming in a later version.",
+       "fr": {
+        "q": "Dossiers",
+        "a": "<p>Le panneau <strong>Folders</strong> (à gauche) range vos projets en dossiers et sous-dossiers, comme la page Documents le fait pour les documents : cliquez sur un dossier pour ne voir que son contenu (avec ses sous-dossiers, ou non) ; faites glisser des projets sur un dossier pour les y déplacer ; faites glisser un dossier sur un autre pour le déplacer ; son menu <strong>⋯</strong> ajoute un sous-dossier, le renomme ou le supprime (son contenu remonte d'un niveau). <strong>Folder</strong>, dans Project info, déplace aussi les projets sélectionnés.</p><p><strong>Folders in the list</strong> (à droite du chemin au-dessus de la liste) montre les dossiers parmi vos projets, comme un explorateur de fichiers : double-cliquez sur l'un pour l'ouvrir, faites-y glisser des projets et des dossiers, ou sur le chemin pour les remonter.</p>",
+        "note": "Dans cette version, un dossier se crée depuis les informations de l'élément : Folder › New folder…. Créer directement un dossier vide (+ New folder, un sous-dossier depuis le menu ⋯) arrive dans une prochaine version."
+       }
+      },
+      {
+       "q": "The projects browser",
+       "a": "<p>This page lists your projects, as a <strong>list</strong> or as <strong>cards</strong> (bar at the bottom: each card shows its picture, title and date; the slider sets their size). The <strong>Find</strong> bar, filters and sorting work as on the Documents page.</p><p>Click a project to select it: its information opens in the <strong>Project info</strong> tab. <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + click and <kbd>Shift</kbd> + click select several.</p><p>A <strong>green light</strong> marks a live project: it is shared, and its link opens. It glows brighter when the project is listed in the community.</p><p>The panel on the right can be made wider or narrower: drag its edge (the side facing the list); double-click it for its usual width.</p>",
+       "fr": {
+        "q": "La liste des projets",
+        "a": "<p>Cette page liste vos projets, en <strong>liste</strong> ou en <strong>cartes</strong> (barre du bas : chaque carte montre son image, son titre et sa date ; le curseur règle leur taille). La barre <strong>Find</strong>, les filtres et le tri fonctionnent comme sur la page Documents.</p><p>Cliquez sur un projet pour le sélectionner : ses informations s'ouvrent dans l'onglet <strong>Project info</strong>. <kbd>Cmd</kbd> (Mac) ou <kbd>Ctrl</kbd> + clic et <kbd>Maj</kbd> + clic en sélectionnent plusieurs.</p><p>Un <strong>voyant vert</strong> marque un projet en ligne : il est partagé, et son lien s'ouvre. Il brille davantage quand le projet est listé dans la communauté.</p><p>Le panneau de droite peut être élargi ou rétréci : faites glisser son bord (côté liste) ; double-cliquez dessus pour sa largeur habituelle.</p>"
+       }
+      },
+      {
+       "q": "Opening a project",
+       "a": "<p><strong>Double-click</strong> a project, or select it and choose <strong>Edit</strong> in the Project info tab: it opens in the project editor.</p>",
+       "fr": {
+        "q": "Ouvrir un projet",
+        "a": "<p><strong>Double-cliquez</strong> sur un projet, ou sélectionnez-le et choisissez <strong>Edit</strong> dans l'onglet Project info : il s'ouvre dans l'éditeur de projets.</p>"
+       }
+      },
+      {
+       "q": "Making a project",
+       "a": "<ul><li><strong>+ New project</strong>, the purple button at the bottom right, starts an empty one in the project editor.</li><li>On the Documents page, select several documents and choose <strong>Project from selection</strong>.</li><li>The <strong>Upload project</strong> tab brings one in from a file (see <em>Managing projects</em>).</li></ul>",
+       "fr": {
+        "q": "Créer un projet",
+        "a": "<ul><li><strong>+ New project</strong>, le bouton violet en bas à droite, en commence un vide dans l'éditeur de projets.</li><li>Sur la page Documents, sélectionnez plusieurs documents et choisissez <strong>Project from selection</strong>.</li><li>L'onglet <strong>Upload project</strong> en fait entrer un depuis un fichier (voir <em>Gérer les projets</em>).</li></ul>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Managing projects",
+     "about": "Their title and description, deleting them, and moving them as files.",
+     "fr": {
+      "title": "Gérer les projets",
+      "about": "Leur titre et leur description, les supprimer, et les déplacer sous forme de fichiers."
+     },
+     "items": [
+      {
+       "q": "Title, description and thumbnail",
+       "a": "<p>Select a project: the <strong>Project info</strong> tab shows it under its thumbnail, with what it holds (objects, documents, links, annotations, groups, snapshots) and whether it is live.</p><p>Its title, description and thumbnail address are changed there: each is saved when you leave the field, and says <em>Saved</em> (or <em>Not saved</em>).</p>",
+       "fr": {
+        "q": "Titre, description et vignette",
+        "a": "<p>Sélectionnez un projet : l'onglet <strong>Project info</strong> l'affiche sous sa vignette, avec ce qu'il contient (objets, documents, liens, annotations, groupes, instantanés) et s'il est en ligne.</p><p>Son titre, sa description et l'adresse de sa vignette se modifient là : chacun est enregistré quand vous quittez le champ, et indique <em>Saved</em> (ou <em>Not saved</em>).</p>"
+       }
+      },
+      {
+       "q": "Deleting",
+       "a": "<p><strong>Delete</strong>, in the Project info tab, removes the selected project, after asking. <strong>Duplicate</strong> makes your own copy, “… (copy)”, with all its workspaces, its description and thumbnail (not its sharing); the copy is then selected. A snapshot, instead, keeps a state of the same project to go back to.</p><p class=\"note\">Deleting a project does not delete its documents, but it cannot be undone. Its shared snapshots keep working until you delete them.</p>",
+       "fr": {
+        "q": "Supprimer",
+        "a": "<p><strong>Delete</strong>, dans l'onglet Project info, supprime le projet sélectionné, après confirmation. <strong>Duplicate</strong> crée votre propre copie, « … (copy) », avec tous ses espaces de travail, sa description et sa vignette (pas son partage) ; la copie est ensuite sélectionnée. Un instantané, lui, garde un état du même projet pour y revenir.</p><p class=\"note\">Supprimer un projet ne supprime pas ses documents, mais ne peut pas être annulé. Ses instantanés partagés continuent de fonctionner jusqu'à ce que vous les supprimiez.</p>"
+       }
+      },
+      {
+       "q": "Projects as files",
+       "a": "<p>A project can be saved as a <strong>JSON</strong> file: select it, then <strong>Download JSON</strong> in the Share tab.</p><p>The <strong>Upload project</strong> tab does the reverse: drop such a file (or click to choose it), or paste its content. It is checked at once: valid JSON, an Arvest project, and at most 5 MB (Arvest's limit for a project). If it is, you see its name (which you can change) and what it holds, then <strong>Create the project</strong>. Nothing existing is changed.</p>",
+       "fr": {
+        "q": "Les projets comme fichiers",
+        "a": "<p>Un projet peut être enregistré comme fichier <strong>JSON</strong> : sélectionnez-le, puis <strong>Download JSON</strong> dans l'onglet Share.</p><p>L'onglet <strong>Upload project</strong> fait l'inverse : déposez-y un tel fichier (ou cliquez pour le choisir), ou collez son contenu. Il est vérifié aussitôt : du JSON valide, un projet Arvest, et au plus 5 Mo (la limite d'Arvest pour un projet). Si c'est le cas, vous voyez son nom (que vous pouvez changer) et ce qu'il contient, puis <strong>Create the project</strong>. Rien d'existant n'est modifié.</p>"
+       }
+      }
+     ],
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "workspace",
+   "title": "The project editor",
+   "fr": {
+    "title": "L'éditeur de projets"
+   },
+   "sections": [
+    {
+     "title": "Project overview",
+     "about": "What a project and its workspaces are, the modes, and keeping your work.",
+     "fr": {
+      "title": "Vue d'ensemble du projet",
+      "about": "Ce que sont un projet et ses espaces de travail, les modes, et comment garder votre travail."
+     },
+     "items": [
+      {
+       "q": "What is a project?",
+       "a": "<p>A project holds one or more <strong>workspaces</strong>: open canvases on which you lay out documents at any size, add comments, metadata boxes, controls, maps and timelines around them, link them, annotate them, and present the result.</p><p>Your documents stay in the Documents page: a project only shows them, so the same document can be in several projects and workspaces.</p>",
+       "fr": {
+        "q": "Qu'est-ce qu'un projet ?",
+        "a": "<p>Un projet contient un ou plusieurs <strong>espaces de travail</strong> : des toiles ouvertes sur lesquelles vous disposez des documents à n'importe quelle taille, ajoutez autour d'eux des commentaires, des cadres de métadonnées, des contrôleurs, des cartes et des frises, les reliez, les annotez, et présentez le résultat.</p><p>Vos documents restent dans la page Documents : un projet ne fait que les montrer, si bien qu'un même document peut être dans plusieurs projets et espaces de travail.</p>"
+       }
+      },
+      {
+       "q": "Edit, draw and presentation modes",
+       "a": "<p>The bar at the bottom switches mode:</p><ul><li><strong>Edit mode</strong>: add, move, resize, rotate and link objects.</li><li><strong>Draw mode</strong>: draw on the workspace (see Drawing).</li><li><strong>Presentation mode</strong>: the objects are fixed, to show and explore the workspace without changing it.</li></ul><p><kbd>Cmd</kbd> + <kbd>E</kbd> (Mac) switches between edit and presentation.</p>",
+       "fr": {
+        "q": "Modes édition, dessin et présentation",
+        "a": "<p>La barre du bas change de mode :</p><ul><li><strong>Edit mode</strong> : ajouter, déplacer, redimensionner, faire pivoter et relier des objets.</li><li><strong>Draw mode</strong> : dessiner sur l'espace de travail (voir Dessiner).</li><li><strong>Presentation mode</strong> : les objets sont fixes, pour montrer et explorer l'espace de travail sans le modifier.</li></ul><p><kbd>Cmd</kbd> + <kbd>E</kbd> (Mac) passe de l'édition à la présentation.</p>"
+       }
+      },
+      {
+       "q": "Several workspaces in a project",
+       "a": "<p>The <strong>Project</strong> tab (left side) shows the project's workspaces on a timeline by date and time: open one, go to the one before or after (<em>‹ Earlier</em>, <em>Later ›</em>), add one (with its name, date and, if you like, time), rename it, change its date or time, duplicate or delete it. Its <strong>Documents</strong> part chooses which of your documents the project uses (<strong>Add documents</strong> then offers only those).</p><p>Each keeps its own view; <strong>Save</strong> saves them all. A Button object can open another workspace (Object info › <em>When clicked</em>).</p>",
+       "fr": {
+        "q": "Plusieurs espaces de travail dans un projet",
+        "a": "<p>L'onglet <strong>Project</strong> (à gauche) montre les espaces de travail du projet sur une frise, par date et heure : ouvrez-en un, passez au précédent ou au suivant (<em>‹ Earlier</em>, <em>Later ›</em>), ajoutez-en un (avec son nom, sa date et, si vous voulez, son heure), renommez-le, changez sa date ou son heure, dupliquez-le ou supprimez-le. Sa partie <strong>Documents</strong> choisit quels documents le projet utilise (<strong>Add documents</strong> ne propose alors que ceux-là).</p><p>Chacun garde sa propre vue ; <strong>Save</strong> les enregistre tous. Un objet Button peut ouvrir un autre espace de travail (Object info › <em>When clicked</em>).</p>"
+       }
+      },
+      {
+       "q": "Saving your work",
+       "a": "<p>The <strong>Project info</strong> tab (left side) shows the project under its thumbnail, what it holds (objects, documents, links, annotations, groups), and its title, description, authors and thumbnail address. Changes to these show at once and are marked <em>changed</em> until you save.</p><ul><li><strong>Save</strong> (or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> anywhere in the project editor): saves the project, all its workspaces. A message says whether it worked.</li><li><strong>Save as a copy</strong>: saves a new project, and you go on editing the copy; the original stays as it was.</li></ul><p class=\"note\">Save before leaving the page. Snapshots and shared links are made from the saved project.</p>",
+       "fr": {
+        "q": "Enregistrer votre travail",
+        "a": "<p>L'onglet <strong>Project info</strong> (à gauche) montre le projet sous sa vignette, ce qu'il contient (objets, documents, liens, annotations, groupes), et son titre, sa description, ses auteurs et l'adresse de sa vignette. Les modifications apparaissent aussitôt et sont marquées <em>changed</em> jusqu'à l'enregistrement.</p><ul><li><strong>Save</strong> (ou <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> n'importe où dans l'éditeur de projets) : enregistre le projet, tous ses espaces de travail. Un message dit si cela a marché.</li><li><strong>Save as a copy</strong> : enregistre un nouveau projet, et vous continuez sur la copie ; l'original reste tel quel.</li></ul><p class=\"note\">Enregistrez avant de quitter la page. Les instantanés et les liens partagés sont faits à partir du projet enregistré.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Moving around",
+     "about": "Zooming, moving across the workspace and finding your objects again, as in other canvas tools.",
+     "fr": {
+      "title": "Se déplacer",
+      "about": "Zoomer, se déplacer dans l'espace de travail et retrouver ses objets, comme dans d'autres outils de toile."
+     },
+     "items": [
+      {
+       "q": "With a trackpad",
+       "a": "<p><strong>Two fingers</strong> move across the workspace; <strong>pinch</strong>, or Ctrl/Cmd + two fingers, to zoom. If two fingers zoom instead of moving (Firefox on Linux, for one), choose <em>Move</em> in <strong>Settings › Interface › Scroll wheel in projects</strong>.</p>",
+       "fr": {
+        "q": "Avec un pavé tactile",
+        "a": "<p><strong>Deux doigts</strong> déplacent dans l'espace de travail ; <strong>pincez</strong>, ou Ctrl/Cmd + deux doigts, pour zoomer. Si deux doigts zooment au lieu de déplacer (Firefox sous Linux, par exemple), choisissez <em>Move</em> dans <strong>Settings › Interface › Scroll wheel in projects</strong>.</p>"
+       }
+      },
+      {
+       "q": "With a mouse",
+       "a": "<p>The <strong>wheel</strong> zooms, around the pointer. To move across, drag with <kbd>Space</kbd> held, or with the middle (or right) button. <kbd>Shift</kbd> + wheel moves sideways. Over a note or a list too long to fit in it, the wheel scrolls it; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + wheel still zooms.</p><p>If your mouse or trackpad is not recognised, choose what the wheel does in <strong>Settings › Interface › Scroll wheel in projects</strong>: <em>Zoom</em> or <em>Move</em>. If zooming goes too fast or too slow, change <strong>Zoom speed in projects</strong> just below.</p>",
+       "fr": {
+        "q": "Avec une souris",
+        "a": "<p>La <strong>molette</strong> zoome, autour du pointeur. Pour vous déplacer, faites glisser en maintenant <kbd>Espace</kbd>, ou avec le bouton du milieu (ou de droite). <kbd>Maj</kbd> + molette déplace latéralement. Au-dessus d'une note ou d'une liste trop longue pour tenir, la molette la fait défiler ; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + molette zoome toujours.</p><p>Si votre souris ou votre pavé tactile n'est pas reconnu, choisissez ce que fait la molette dans <strong>Settings › Interface › Scroll wheel in projects</strong> : <em>Zoom</em> ou <em>Move</em>. Si le zoom va trop vite ou trop lentement, changez <strong>Zoom speed in projects</strong> juste en dessous.</p>"
+       }
+      },
+      {
+       "q": "Zoom keys and the zoom control",
+       "a": "<p><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>+</kbd> and <kbd>−</kbd> zoom in and out, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>0</kbd> goes back to 100%, and <kbd>Shift</kbd> + <kbd>1</kbd> shows everything. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + wheel always zooms.</p><p>The control at the bottom right does the same: −, the zoom (click it for 100%), +, and fit everything.</p>",
+       "fr": {
+        "q": "Les touches de zoom et la commande de zoom",
+        "a": "<p><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>+</kbd> et <kbd>−</kbd> zooment et dézooment, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>0</kbd> revient à 100 %, et <kbd>Maj</kbd> + <kbd>1</kbd> montre tout. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + molette zoome toujours.</p><p>La commande en bas à droite fait de même : −, le zoom (cliquez dessus pour 100 %), +, et tout ajuster.</p>"
+       }
+      },
+      {
+       "q": "See everything",
+       "a": "<p>The fit button of the zoom control (bottom right), or <kbd>Shift</kbd> + <kbd>1</kbd>, shows every object: handy when you are lost. In the <strong>Groups</strong> tab, <strong>Show</strong> does the same for one group.</p>",
+       "fr": {
+        "q": "Tout voir",
+        "a": "<p>Le bouton d'ajustement de la commande de zoom (en bas à droite), ou <kbd>Maj</kbd> + <kbd>1</kbd>, montre tous les objets : pratique quand vous êtes perdu. Dans l'onglet <strong>Groups</strong>, <strong>Show</strong> fait de même pour un groupe.</p>"
+       }
+      },
+      {
+       "q": "In presentation mode",
+       "a": "<p>Objects cannot be moved: a drag on the background moves across the workspace.</p>",
+       "fr": {
+        "q": "En mode présentation",
+        "a": "<p>Les objets ne peuvent pas être déplacés : un glisser sur le fond déplace la vue dans l'espace de travail.</p>"
+       }
+      },
+      {
+       "q": "Wider panels",
+       "a": "<p>The side panels can be made wider or narrower: drag the edge facing the workspace. Double-click it for the usual width. Arvest remembers it in this browser.</p><p>Opening, closing or resizing a panel keeps the middle of the view where it is: what you centred stays centred, and what you are working on is kept in view.</p>",
+       "fr": {
+        "q": "Des panneaux plus larges",
+        "a": "<p>Les panneaux latéraux peuvent être élargis ou rétrécis : faites glisser le bord tourné vers l'espace de travail. Double-cliquez dessus pour la largeur habituelle. Arvest la retient dans ce navigateur.</p><p>Ouvrir, fermer ou redimensionner un panneau garde le milieu de la vue en place : ce que vous avez centré reste centré, et ce sur quoi vous travaillez reste visible.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Objects",
+     "about": "Adding, selecting, moving, linking and grouping the things on the canvas.",
+     "fr": {
+      "title": "Objets",
+      "about": "Ajouter, sélectionner, déplacer, relier et grouper les éléments de la toile."
+     },
+     "items": [
+      {
+       "q": "Adding documents",
+       "a": "<p>Open the <strong>Add documents</strong> tab (right side) and drag documents from it onto the workspace, or double-click one: it goes in the middle of the view.</p><p>Or <strong>drop files</strong> from your computer on the workspace (edit mode): Arvest asks first, uploads them (a document each, named after its file) and places them where you dropped them.</p>",
+       "fr": {
+        "q": "Ajouter des documents",
+        "a": "<p>Ouvrez l'onglet <strong>Add documents</strong> (à droite) et faites-en glisser des documents sur l'espace de travail, ou double-cliquez sur l'un : il se place au milieu de la vue.</p><p>Ou <strong>déposez des fichiers</strong> de votre ordinateur sur l'espace de travail (mode édition) : Arvest demande d'abord, les téléverse (un document chacun, nommé d'après son fichier) et les place là où vous les avez déposés.</p>"
+       }
+      },
+      {
+       "q": "Other objects",
+       "a": "<p>The <strong>Add other objects</strong> tab lists the rest, by use: drag one onto the workspace, click it to add it in the middle of the view, or use its key:</p><ul><li><strong>Metadata</strong> (<kbd>M</kbd>): shows the metadata of the documents it is linked to.</li><li><strong>Annotations</strong> (<kbd>A</kbd>): shows the annotations of the documents it is linked to.</li><li><strong>Controller</strong> (<kbd>K</kbd>): link it to documents to turn their pages and play their videos and sounds together. Every player bar of those documents then plays them all, kept in step, with their annotations; playing starts when all of them have loaded (<em>Loading…</em> meanwhile). Linked to several, it lasts as long as the longest: its <em>tracks</em> show where each starts and ends (a shorter one waits on its last moment); drag a track to start that medium later. <em>N tracks</em> folds them into marks on the bar. <strong>↻</strong> loops: on the controller's bar, all of its time (every document starts again together); on a linked document's own bar, that document's part only (the others play along).</li><li><strong>Button</strong> (<kbd>B</kbd>): adds interaction to the workspace.</li><li><strong>Note</strong> (<kbd>C</kbd>): a sticky note. Double-click it to write in it: a toolbar appears above it (bold, italic, underline, title, lists, link, text colour, highlight, the note's colour, text size). <kbd>Esc</kbd>, <strong>Done</strong> or a click outside finishes. <strong>Fit to content</strong> (Object info) makes the note just big enough for its text.</li><li><strong>Timeline</strong> (<kbd>H</kbd>): a timeline (still a demo).</li><li><strong>Map</strong> (<kbd>R</kbd>): places and times on a map.</li></ul>",
+       "note": "In this version, the Timeline object (a demo) cannot be added; a project that already has one still shows it.",
+       "fr": {
+        "q": "Les autres objets",
+        "a": "<p>L'onglet <strong>Add other objects</strong> liste le reste, par usage : faites-en glisser un sur l'espace de travail, cliquez dessus pour l'ajouter au milieu de la vue, ou utilisez sa touche :</p><ul><li><strong>Metadata</strong> (<kbd>M</kbd>) : montre les métadonnées des documents auxquels il est relié.</li><li><strong>Annotations</strong> (<kbd>A</kbd>) : montre les annotations des documents auxquels il est relié.</li><li><strong>Controller</strong> (<kbd>K</kbd>) : reliez-le à des documents pour tourner leurs pages et lire ensemble leurs vidéos et leurs sons. Chaque barre de lecture de ces documents les lit alors tous, synchronisés, avec leurs annotations ; la lecture commence quand tous sont chargés (<em>Loading…</em> en attendant). Relié à plusieurs, il dure autant que le plus long : ses <em>pistes</em> montrent où chacun commence et finit (un plus court attend sur son dernier moment) ; faites glisser une piste pour faire commencer ce média plus tard. <em>N tracks</em> les replie en repères sur la barre. <strong>↻</strong> boucle : sur la barre du contrôleur, toute sa durée (tous les documents recommencent ensemble) ; sur la barre propre d'un document relié, seulement sa partie (les autres suivent).</li><li><strong>Button</strong> (<kbd>B</kbd>) : ajoute de l'interaction à l'espace de travail.</li><li><strong>Note</strong> (<kbd>C</kbd>) : une note autocollante. Double-cliquez dessus pour y écrire : une barre d'outils apparaît au-dessus (gras, italique, souligné, titre, listes, lien, couleur du texte, surlignage, couleur de la note, taille du texte). <kbd>Échap</kbd>, <strong>Done</strong> ou un clic à l'extérieur termine. <strong>Fit to content</strong> (Object info) ajuste la note à son texte.</li><li><strong>Timeline</strong> (<kbd>H</kbd>) : une frise chronologique (encore une démonstration).</li><li><strong>Map</strong> (<kbd>R</kbd>) : des lieux et des dates sur une carte.</li></ul>",
+        "note": "Dans cette version, l'objet Timeline (une démonstration) ne peut pas être ajouté ; un projet qui en a déjà un le montre toujours."
+       }
+      },
+      {
+       "q": "Selecting",
+       "a": "<p>In edit mode, click an object to select it. <kbd>Shift</kbd> (or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>) + click adds it to the selection, or takes it out.</p><p>Drag a box on the background to select everything it touches; with <kbd>Shift</kbd> held, the box adds to the selection. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd> selects all objects; a click on the background deselects. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd> duplicates the selection; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd> and <kbd>V</kbd> copy and paste it, also into another workspace or project.</p>",
+       "fr": {
+        "q": "Sélectionner",
+        "a": "<p>En mode édition, cliquez sur un objet pour le sélectionner. <kbd>Maj</kbd> (ou <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>) + clic l'ajoute à la sélection, ou l'en retire.</p><p>Tracez un cadre sur le fond pour sélectionner tout ce qu'il touche ; avec <kbd>Maj</kbd> maintenu, le cadre ajoute à la sélection. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd> sélectionne tous les objets ; un clic sur le fond désélectionne. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd> duplique la sélection ; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd> et <kbd>V</kbd> la copient et la collent, aussi dans un autre espace de travail ou projet.</p>"
+       }
+      },
+      {
+       "q": "Object info",
+       "a": "<p>The <strong>Object info</strong> tab (right side) shows the selected object under its image, with <strong>Go to</strong> and <strong>Delete</strong>, and tabs:</p><ul><li><strong>Document</strong> (or <strong>Object</strong>): its own settings. For a document: the page, its page controls (shown or hidden: also from the small arrow at the right of the controls, and back from the <em>Controls</em> tab on the document's bottom edge) and what a resize does; for a note: its text, size, colour and opacity; for a map: its time slider.</li><li><strong>Layout</strong>: position, size, rotation, and its layer (bring to front, send to back).</li><li><strong>Source</strong> (documents): the IIIF manifest address, to copy or open, and its metadata.</li><li><strong>Place</strong> (documents): where it belongs on a map.</li></ul><p>With several objects selected, it lists them, and offers to group or delete them.</p>",
+       "fr": {
+        "q": "Les informations d'un objet",
+        "a": "<p>L'onglet <strong>Object info</strong> (à droite) montre l'objet sélectionné sous son image, avec <strong>Go to</strong> et <strong>Delete</strong>, et des onglets :</p><ul><li><strong>Document</strong> (ou <strong>Object</strong>) : ses propres réglages. Pour un document : la page, ses commandes de page (affichées ou masquées : aussi avec la petite flèche à droite des commandes, et de retour avec l'onglet <em>Controls</em> sur le bord inférieur du document) et l'effet d'un redimensionnement ; pour une note : son texte, sa taille, sa couleur et son opacité ; pour une carte : son curseur temporel.</li><li><strong>Layout</strong> : position, taille, rotation, et son plan (premier plan, arrière-plan).</li><li><strong>Source</strong> (documents) : l'adresse du manifeste IIIF, à copier ou ouvrir, et ses métadonnées.</li><li><strong>Place</strong> (documents) : sa place sur une carte.</li></ul><p>Avec plusieurs objets sélectionnés, il les liste, et propose de les grouper ou de les supprimer.</p>"
+       }
+      },
+      {
+       "q": "Inside a document",
+       "a": "<p>A document is moved like any object. <strong>Double-click</strong> it to go inside: the view frames it, and the gestures (two fingers, pinch, wheel, drag) and the zoom control move and zoom <strong>its image</strong>. In edit mode, inside is also where you annotate it (see Annotations). <kbd>Esc</kbd> or <strong>Done</strong> takes you back to the workspace.</p>",
+       "fr": {
+        "q": "À l'intérieur d'un document",
+        "a": "<p>Un document se déplace comme tout objet. <strong>Double-cliquez</strong> dessus pour y entrer : la vue le cadre, et les gestes (deux doigts, pincement, molette, glisser) et la commande de zoom déplacent et zooment <strong>son image</strong>. En mode édition, c'est aussi à l'intérieur que vous l'annotez (voir Annotations). <kbd>Échap</kbd> ou <strong>Done</strong> vous ramène à l'espace de travail.</p>"
+       }
+      },
+      {
+       "q": "One thing at a time",
+       "a": "<p>While you work inside a document, annotate it, or edit an annotation, what would take you elsewhere waits: the view stays on the document, and the panels and modes that are not about it are dimmed (their tooltip says how to finish). Try one, and the annotation's card shakes or the hint pulses.</p><ul><li>Inside a document: Object info, Manage Annotations and Data abstraction stay open.</li><li>Annotating or editing an annotation: Manage Annotations (only its Edit tab while one is being edited).</li></ul><p>Finish with <strong>Done</strong>, or step back with <kbd>Esc</kbd>, one step at a time.</p>",
+       "fr": {
+        "q": "Une chose à la fois",
+        "a": "<p>Pendant que vous travaillez à l'intérieur d'un document, l'annotez, ou modifiez une annotation, ce qui vous emmènerait ailleurs attend : la vue reste sur le document, et les panneaux et modes qui ne le concernent pas sont estompés (leur infobulle dit comment terminer). Essayez-en un, et la carte de l'annotation tremble ou l'indication pulse.</p><ul><li>À l'intérieur d'un document : Object info, Manage Annotations et Data abstraction restent ouverts.</li><li>Pendant l'annotation ou la modification d'une annotation : Manage Annotations (seulement son onglet Edit pendant qu'on en modifie une).</li></ul><p>Terminez avec <strong>Done</strong>, ou revenez en arrière avec <kbd>Échap</kbd>, une étape à la fois.</p>"
+       }
+      },
+      {
+       "q": "The map object",
+       "a": "<p>A <strong>Map</strong> object shows the documents linked to it, as a <strong>Map</strong> (their places) or a <strong>Timeline</strong> (their dates: a bar from start to end, a dot for a single date). Switch at its bottom. Give a document its place and dates in Object info › Place; with dates, the map's slider picks a period, shaded on the timeline. Click a document on the timeline to go to it.</p>",
+       "fr": {
+        "q": "L'objet carte",
+        "a": "<p>Un objet <strong>Map</strong> montre les documents qui lui sont reliés, en <strong>carte</strong> (leurs lieux) ou en <strong>frise</strong> (leurs dates : une barre du début à la fin, un point pour une date unique). Basculez en bas de l'objet. Donnez à un document son lieu et ses dates dans Object info › Place ; avec des dates, le curseur de la carte choisit une période, ombrée sur la frise. Cliquez sur un document de la frise pour y aller.</p>"
+       }
+      },
+      {
+       "q": "Moving, resizing, rotating",
+       "a": "<ul><li><strong>Move</strong>: drag the object itself. The whole selection moves. Its controls (buttons, fields, the map) keep working: a drag that starts on them does not move it.</li><li><strong>Resize</strong>: drag one of the handles of a selected object. An object never gets smaller than its content needs (a controller grows to show all its controls).</li><li><strong>Spread or gather</strong>: with several objects selected, a dashed frame surrounds them. Drag one of its handles to give them more or less room between them; they keep their sizes. Shift: stretch freely; Alt: from the centre (on Linux, Alt + drag may move the browser's window instead); Cmd/Ctrl: their sizes change too.</li><li><strong>Rotate</strong>: hold <kbd>R</kbd> (or <kbd>Alt</kbd>) and drag a selected object; <kbd>Shift</kbd> turns by steps of 15°. On Linux, <kbd>Alt</kbd> + drag may move the browser's window instead: use <kbd>R</kbd>. Exact values: Object info › Layout.</li></ul><p>All of these work on every selected object at once.</p><p><strong>The grid</strong>: the grid button of the zoom control (or <kbd>G</kbd>) makes moving and resizing snap to the grid; the button next to it (or <kbd>Shift</kbd> + <kbd>G</kbd>) puts the selected objects (all of them when none is selected) on the grid, corners and sizes.</p>",
+       "fr": {
+        "q": "Déplacer, redimensionner, faire pivoter",
+        "a": "<ul><li><strong>Déplacer</strong> : faites glisser l'objet lui-même. Toute la sélection se déplace. Ses commandes (boutons, champs, la carte) continuent de fonctionner : un glisser qui commence sur elles ne le déplace pas.</li><li><strong>Redimensionner</strong> : faites glisser l'une des poignées d'un objet sélectionné. Un objet ne devient jamais plus petit que ce que demande son contenu (un contrôleur grandit pour montrer toutes ses commandes).</li><li><strong>Écarter ou rapprocher</strong> : avec plusieurs objets sélectionnés, un cadre en pointillés les entoure. Faites glisser l'une de ses poignées pour leur donner plus ou moins d'espace entre eux ; ils gardent leur taille. Maj : étirer librement ; Alt : depuis le centre (sous Linux, Alt + glisser peut déplacer la fenêtre du navigateur) ; Cmd/Ctrl : leurs tailles changent aussi.</li><li><strong>Faire pivoter</strong> : maintenez <kbd>R</kbd> (ou <kbd>Alt</kbd>) et faites glisser un objet sélectionné ; <kbd>Maj</kbd> tourne par pas de 15°. Sous Linux, <kbd>Alt</kbd> + glisser peut déplacer la fenêtre du navigateur : utilisez <kbd>R</kbd>. Valeurs exactes : Object info › Layout.</li></ul><p>Tout cela agit sur tous les objets sélectionnés à la fois.</p><p><strong>La grille</strong> : le bouton grille de la commande de zoom (ou <kbd>G</kbd>) aligne déplacements et redimensionnements sur la grille ; le bouton d'à côté (ou <kbd>Maj</kbd> + <kbd>G</kbd>) place les objets sélectionnés (tous quand aucun n'est sélectionné) sur la grille, coins et tailles.</p>"
+       }
+      },
+      {
+       "q": "Deleting",
+       "a": "<p><kbd>Backspace</kbd> or <kbd>Delete</kbd> removes the selected objects, with their links, the annotations made on them in this workspace, and their place in groups. Their documents are not deleted: they stay in the Documents page, with their own annotations.</p>",
+       "fr": {
+        "q": "Supprimer",
+        "a": "<p><kbd>Retour arrière</kbd> ou <kbd>Suppr</kbd> retire les objets sélectionnés, avec leurs liens, les annotations faites sur eux dans cet espace de travail et leur place dans les groupes. Leurs documents ne sont pas supprimés : ils restent dans la page Documents, avec leurs propres annotations.</p>"
+       }
+      },
+      {
+       "q": "Links between objects",
+       "a": "<p>Select one or more objects, press <kbd>E</kbd> (or <strong>Add a link from selected objects</strong> in the bottom bar), then click the object to link them to. <kbd>Esc</kbd> cancels.</p><p>Links connect metadata, annotation, controller and map objects to the documents they show; they also draw the relations you want to see.</p>",
+       "fr": {
+        "q": "Les liens entre objets",
+        "a": "<p>Sélectionnez un ou plusieurs objets, appuyez sur <kbd>E</kbd> (ou <strong>Add a link from selected objects</strong> dans la barre du bas), puis cliquez sur l'objet auquel les relier. <kbd>Échap</kbd> annule.</p><p>Les liens rattachent les objets métadonnées, annotations, contrôleur et carte aux documents qu'ils montrent ; ils dessinent aussi les relations que vous voulez voir.</p>"
+       }
+      },
+      {
+       "q": "What a link says",
+       "a": "<p>Click a link to select it (Shift: several); the <strong>i</strong> tab, when open, shows it, in three tabs (Meaning, Look, Origin). Give it a <strong>role</strong> (related, same place, same person, same time, looks alike, close in meaning, detail of, version of, source of, answers, contradicts) or your own words, a <strong>label</strong> written on it, a <strong>direction</strong> (an arrow, both, none; <em>Swap ends</em>) and a <strong>look</strong> (colour, solid, dashed or dotted, thickness; <em>Back to its role's look</em>). Each role has its colour and line: change them, or add your own, in <strong>Settings › Vocabularies › Link roles</strong>.</p><p>A link with a role or a label is <strong>shown in presentation mode</strong> (it says something); <em>Show in presentation</em> hides it or shows a plain one. <em>Legend in presentation</em> adds a card naming the roles used. <em>Where it came from</em> says whether you drew it or an annotation made it (<em>detail of</em>).</p>",
+       "fr": {
+        "q": "Ce que dit un lien",
+        "a": "<p>Cliquez sur un lien pour le sélectionner (Maj : plusieurs) ; l'onglet <strong>i</strong>, s'il est ouvert, le montre, en trois onglets (Meaning, Look, Origin). Donnez-lui un <strong>rôle</strong> (lié, même lieu, même personne, même moment, se ressemblent, proches par le sens, détail de, version de, source de, répond à, contredit) ou vos propres mots, un <strong>libellé</strong> écrit dessus, un <strong>sens</strong> (une flèche, les deux, aucun ; <em>Swap ends</em>) et un <strong>aspect</strong> (couleur, plein, tirets ou pointillés, épaisseur ; <em>Back to its role's look</em>). Chaque rôle a sa couleur et son trait : modifiez-les, ou ajoutez les vôtres, dans <strong>Settings › Vocabularies › Link roles</strong>.</p><p>Un lien qui a un rôle ou un libellé est <strong>montré en mode présentation</strong> (il dit quelque chose) ; <em>Show in presentation</em> le masque ou en montre un simple. <em>Legend in presentation</em> ajoute une carte qui nomme les rôles utilisés. <em>Where it came from</em> dit si vous l'avez tracé ou si une annotation l'a créé (<em>detail of</em>).</p>"
+       }
+      },
+      {
+       "q": "Groups",
+       "a": "<p>The <strong>Groups</strong> tab (left side) gathers objects under a name and a colour. Select objects, then <strong>+ New group</strong>: the group holds them, in a colour not used yet. On the canvas, its objects are ringed in its colour, with its name above them, over every other object; hovering the group in the tab makes the ring stronger. <strong>Show group names on the canvas</strong>, at the top of the tab, hides or shows the names (kept in this browser).</p><ul><li>The dot: choose its colour (a palette, or any colour). The name can be changed in place.</li><li>The eye: show or hide its colour on the canvas.</li><li>Its objects are listed: click one to select it and go to it; × takes it out of the group.</li><li><strong>Add selected</strong>, <strong>Select</strong> (its objects), <strong>Show</strong> (fits the view to them), <strong>Delete</strong> (the group; its objects are kept).</li></ul>",
+       "fr": {
+        "q": "Groupes",
+        "a": "<p>L'onglet <strong>Groups</strong> (à gauche) rassemble des objets sous un nom et une couleur. Sélectionnez des objets, puis <strong>+ New group</strong> : le groupe les contient, dans une couleur pas encore utilisée. Sur la toile, ses objets sont entourés de sa couleur, avec son nom au-dessus, par-dessus tous les autres objets ; survoler le groupe dans l'onglet renforce l'anneau. <strong>Show group names on the canvas</strong>, en haut de l'onglet, masque ou montre les noms (gardé dans ce navigateur).</p><ul><li>Le point : choisissez sa couleur (une palette, ou n'importe quelle couleur). Le nom se modifie sur place.</li><li>L'œil : montrer ou masquer sa couleur sur la toile.</li><li>Ses objets sont listés : cliquez sur l'un pour le sélectionner et y aller ; × le sort du groupe.</li><li><strong>Add selected</strong>, <strong>Select</strong> (ses objets), <strong>Show</strong> (ajuste la vue sur eux), <strong>Delete</strong> (le groupe ; ses objets sont gardés).</li></ul>"
+       }
+      },
+      {
+       "q": "Undo",
+       "a": "<p><kbd>Cmd</kbd> + <kbd>Z</kbd> (Mac) undoes the last change.</p>",
+       "fr": {
+        "q": "Annuler",
+        "a": "<p><kbd>Cmd</kbd> + <kbd>Z</kbd> (Mac) annule la dernière modification.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Drawing",
+     "about": "Drawing over the workspace: pens, lines, arrows, shapes.",
+     "fr": {
+      "title": "Dessiner",
+      "about": "Dessiner sur l'espace de travail : stylos, lignes, flèches, formes."
+     },
+     "items": [
+      {
+       "q": "Draw mode",
+       "a": "<p>Choose <strong>Draw mode</strong> in the bottom bar: the tools appear at the top of the canvas. Drawings are kept with the workspace and seen in every mode, over the objects. Moving around works as usual (two fingers, wheel, <kbd>Space</kbd> + drag).</p>",
+       "fr": {
+        "q": "Mode dessin",
+        "a": "<p>Choisissez <strong>Draw mode</strong> dans la barre du bas : les outils apparaissent en haut de la toile. Les dessins sont gardés avec l'espace de travail et visibles dans tous les modes, par-dessus les objets. Le déplacement fonctionne comme d'habitude (deux doigts, molette, <kbd>Espace</kbd> + glisser).</p>"
+       }
+      },
+      {
+       "q": "Tools",
+       "a": "<ul><li><strong>Pen</strong> (<kbd>P</kbd>) and <strong>Highlighter</strong> (<kbd>H</kbd>, wide and see-through): freehand.</li><li><strong>Straight line</strong> (<kbd>L</kbd>) and <strong>Arrow</strong> (<kbd>A</kbd>): <kbd>Shift</kbd> keeps them to steps of 45°.</li><li><strong>Rectangle</strong> (<kbd>R</kbd>) and <strong>Ellipse</strong> (<kbd>O</kbd>): <kbd>Shift</kbd> makes a square or a circle.</li><li><strong>Text</strong> (<kbd>T</kbd>): click (or tap) where it goes and write; <kbd>Enter</kbd>, or a click elsewhere, keeps it; <kbd>Esc</kbd> leaves it. Click your text with this tool to change it (emptied, it goes). Its colour and size come from the colour and width chosen.</li><li><strong>Eraser</strong> (<kbd>E</kbd>): drag over strokes and texts to delete them.</li></ul><p>Then a colour (or any other, with the rainbow dot) and a width. Widths are as seen on screen: zoom in for finer lines.</p>",
+       "fr": {
+        "q": "Outils",
+        "a": "<ul><li><strong>Stylo</strong> (<kbd>P</kbd>) et <strong>surligneur</strong> (<kbd>H</kbd>, large et transparent) : à main levée.</li><li><strong>Ligne droite</strong> (<kbd>L</kbd>) et <strong>flèche</strong> (<kbd>A</kbd>) : <kbd>Maj</kbd> les contraint par pas de 45°.</li><li><strong>Rectangle</strong> (<kbd>R</kbd>) et <strong>ellipse</strong> (<kbd>O</kbd>) : <kbd>Maj</kbd> fait un carré ou un cercle.</li><li><strong>Texte</strong> (<kbd>T</kbd>) : cliquez (ou touchez) là où il va et écrivez ; <kbd>Entrée</kbd>, ou un clic ailleurs, le garde ; <kbd>Échap</kbd> l'abandonne. Cliquez sur votre texte avec cet outil pour le modifier (vidé, il disparaît). Sa couleur et sa taille viennent de la couleur et de l'épaisseur choisies.</li><li><strong>Gomme</strong> (<kbd>E</kbd>) : passez sur les traits et les textes pour les effacer.</li></ul><p>Puis une couleur (ou n'importe quelle autre, avec le point arc-en-ciel) et une épaisseur. Les épaisseurs sont telles qu'à l'écran : zoomez pour des traits plus fins.</p>"
+       }
+      },
+      {
+       "q": "Undo and clear",
+       "a": "<p><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>, or the undo button, takes back the last stroke or erasing. The bin deletes all the drawings (after asking; undo brings them back).</p>",
+       "fr": {
+        "q": "Annuler et effacer",
+        "a": "<p><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>, ou le bouton annuler, reprend le dernier trait ou le dernier effacement. La corbeille supprime tous les dessins (après confirmation ; annuler les fait revenir).</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Annotations",
+     "about": "Notes, tags, transcriptions and identifications on documents: regions, moments, words.",
+     "fr": {
+      "title": "Annotations",
+      "about": "Notes, étiquettes, transcriptions et identifications sur les documents : régions, moments, mots."
+     },
+     "items": [
+      {
+       "q": "Where an annotation shows",
+       "a": "<p>Four buttons, in its card and on its row in Manage Annotations, show how far an annotation goes; click one to change it:</p><ul><li><strong>This object</strong>: only on this document as placed here.</li><li><strong>This workspace</strong>: on every copy of the document in this workspace.</li><li><strong>This project</strong>: on every copy in every workspace of the project.</li><li><strong>The document</strong>: part of the document itself, wherever it is used (asked first; only your own Arvest documents). A document's annotation is never moved out: another button, or <em>Edit it here</em> on its card, makes a version for this workspace only; the document keeps its own, hidden here while the version shows on every copy of the document (its eye shows it).</li></ul><p>On the canvas, a document's annotation has a solid outline, the others a dashed one. Visitors of a shared link see them all, except those you hide.</p>",
+       "fr": {
+        "q": "Où une annotation apparaît",
+        "a": "<p>Quatre boutons, dans sa carte et sur sa ligne dans Manage Annotations, montrent jusqu'où va une annotation ; cliquez sur l'un pour changer :</p><ul><li><strong>This object</strong> : seulement sur ce document tel qu'il est placé ici.</li><li><strong>This workspace</strong> : sur chaque copie du document dans cet espace de travail.</li><li><strong>This project</strong> : sur chaque copie dans chaque espace de travail du projet.</li><li><strong>The document</strong> : fait partie du document lui-même, partout où il est utilisé (avec confirmation ; seulement vos propres documents Arvest). Une annotation de document n'en est jamais retirée : un autre bouton, ou <em>Edit it here</em> sur sa carte, crée une version pour cet espace de travail seulement ; le document garde la sienne, masquée ici tandis que la version apparaît sur chaque copie du document (son œil la montre).</li></ul><p>Sur la toile, une annotation de document a un contour plein, les autres un contour en tirets. Les visiteurs d'un lien partagé les voient toutes, sauf celles que vous masquez.</p>"
+       }
+      },
+      {
+       "q": "Annotating",
+       "a": "<p>Double-click a document: you are inside it, ready to annotate. The tools at the top: <strong>move the image</strong> <kbd>H</kbd> (the first: a drag moves the image, a click opens an annotation), select <kbd>V</kbd>, box <kbd>R</kbd>, ellipse <kbd>O</kbd>, polygon <kbd>P</kbd> (click the corners, then the first one, double-click or <kbd>Enter</kbd>), freehand <kbd>F</kbd>, point <kbd>I</kbd>, and the <strong>kind</strong> of the next annotations. With any tool, <kbd>Space</kbd> + drag moves the image. <strong>Done</strong> takes you back to the workspace. Holding <kbd>I</kbd> only moves a document's image, without entering it.</p><p>While you annotate a document, the other objects, the links, the group names and the workspace's own annotations fade, and clicks pass through them to the document: you see what an object over it covers. Nothing fades while you annotate the workspace itself.</p><p>Draw: a card opens beside the shape, ready for your text (drag the card by its top to move it). <strong>Done</strong>, <kbd>Enter</kbd> or <kbd>Esc</kbd> closes it. A press on an annotation selects it and moves it; its corners reshape it.</p><p><strong>Draw on it</strong>, in the card, gives the drawing tools (pen, highlighter, line, arrow, box, ellipse, <strong>text</strong>, eraser) to draw on the document as part of the annotation. <kbd>Esc</kbd> stops drawing.</p><p><kbd>Esc</kbd> goes back one step: the card, the selection, the document. <kbd>Delete</kbd> removes the selected annotation.</p><p>Hover an annotation: its text shows beside it, and the rest is dimmed (on the workspace itself, the whole view).</p>",
+       "fr": {
+        "q": "Annoter",
+        "a": "<p>Double-cliquez sur un document : vous êtes à l'intérieur, prêt à annoter. Les outils en haut : <strong>déplacer l'image</strong> <kbd>H</kbd> (le premier : un glisser déplace l'image, un clic ouvre une annotation), sélectionner <kbd>V</kbd>, rectangle <kbd>R</kbd>, ellipse <kbd>O</kbd>, polygone <kbd>P</kbd> (cliquez les sommets, puis le premier, double-cliquez ou <kbd>Entrée</kbd>), main levée <kbd>F</kbd>, point <kbd>I</kbd>, et le <strong>type</strong> des prochaines annotations. Avec n'importe quel outil, <kbd>Espace</kbd> + glisser déplace l'image. <strong>Done</strong> vous ramène à l'espace de travail. Maintenir <kbd>I</kbd> déplace seulement l'image d'un document, sans y entrer.</p><p>Pendant que vous annotez un document, les autres objets, les liens, les noms de groupes et les annotations propres à l'espace de travail s'estompent, et les clics les traversent jusqu'au document : vous voyez ce que couvre un objet posé dessus. Rien ne s'estompe quand vous annotez l'espace de travail lui-même.</p><p>Dessinez : une carte s'ouvre à côté de la forme, prête pour votre texte (faites glisser la carte par le haut pour la déplacer). <strong>Done</strong>, <kbd>Entrée</kbd> ou <kbd>Échap</kbd> la ferme. Un appui sur une annotation la sélectionne et la déplace ; ses coins la remodèlent.</p><p><strong>Draw on it</strong>, dans la carte, donne les outils de dessin (stylo, surligneur, ligne, flèche, rectangle, ellipse, <strong>texte</strong>, gomme) pour dessiner sur le document comme partie de l'annotation. <kbd>Échap</kbd> arrête le dessin.</p><p><kbd>Échap</kbd> revient d'une étape : la carte, la sélection, le document. <kbd>Suppr</kbd> retire l'annotation sélectionnée.</p><p>Survolez une annotation : son texte s'affiche à côté, et le reste est estompé (sur l'espace de travail lui-même, toute la vue).</p>"
+       }
+      },
+      {
+       "q": "A document from an annotation",
+       "a": "<p>An annotation's region (and its moment, on a video or a sound) can become a document of its own: <strong>Make a document</strong> in its card, or drag the round grip at the corner of the selected annotation out into the workspace (a click on it: beside), both linked to the document; or drag its row from Manage Annotations onto the canvas. Where you drop it, the view slides to put it in the middle, without zooming.</p><p>It is first <strong>temporary</strong>: kept in this workspace only, with a dashed edge and a small mark. Object info › Document › <strong>Save as document…</strong> makes it one of your documents. For a picture with a IIIF image service, choose: a picture of the region (the same in every viewer), or the whole image with the region marked (exact, but some viewers show the whole image).</p>",
+       "fr": {
+        "q": "Un document à partir d'une annotation",
+        "a": "<p>La région d'une annotation (et son moment, sur une vidéo ou un son) peut devenir un document à part entière : <strong>Make a document</strong> dans sa carte, ou faites glisser la poignée ronde au coin de l'annotation sélectionnée vers l'espace de travail (un clic dessus : à côté), les deux reliés au document ; ou faites glisser sa ligne depuis Manage Annotations sur la toile. Là où vous le déposez, la vue glisse pour le mettre au milieu, sans zoomer.</p><p>Il est d'abord <strong>temporaire</strong> : gardé dans cet espace de travail seulement, avec un bord en tirets et une petite marque. Object info › Document › <strong>Save as document…</strong> en fait l'un de vos documents. Pour une image avec un service d'image IIIF, choisissez : une image de la région (la même dans toutes les visionneuses), ou l'image entière avec la région marquée (exacte, mais certaines visionneuses montrent toute l'image).</p>"
+       }
+      },
+      {
+       "q": "On text and on video",
+       "a": "<p>Document annotations are changed in the <strong>document editor</strong> (Documents › Edit).</p><p>On an image with text (a PDF page, an OCR'd page), select its words, inside the document: <strong>Annotate</strong> appears next to them; the <strong>Select text</strong> tool (<kbd>T</kbd>) annotates them at once.</p><p>Inside a <strong>text</strong> document: <strong>Read</strong> (<kbd>H</kbd>: scroll, select, copy) or <strong>Annotate words</strong> (<kbd>T</kbd>: a selection becomes an annotation, highlighted in its kind's colour). <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>F</kbd> finds words.</p><p>On a <strong>video</strong> or a sound, an annotation has a time (from, to): its card has <em>now</em> buttons. It shows only at that moment.</p><p><strong>↻</strong> on its player bar plays it in a loop (saved with the project); linked to a controller, it loops with the controller's other documents.</p>",
+       "fr": {
+        "q": "Sur du texte et sur de la vidéo",
+        "a": "<p>Les annotations de document se modifient dans l'<strong>éditeur de documents</strong> (Documents › Edit).</p><p>Sur une image avec du texte (une page de PDF, une page passée à l'OCR), sélectionnez ses mots, à l'intérieur du document : <strong>Annotate</strong> apparaît à côté ; l'outil <strong>Select text</strong> (<kbd>T</kbd>) les annote directement.</p><p>À l'intérieur d'un document <strong>texte</strong> : <strong>Read</strong> (<kbd>H</kbd> : faire défiler, sélectionner, copier) ou <strong>Annotate words</strong> (<kbd>T</kbd> : une sélection devient une annotation, surlignée dans la couleur de son type). <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>F</kbd> cherche des mots.</p><p>Sur une <strong>vidéo</strong> ou un son, une annotation a un temps (de, à) : sa carte a des boutons <em>now</em>. Elle n'apparaît qu'à ce moment-là.</p><p><strong>↻</strong> sur sa barre de lecture la joue en boucle (enregistré avec le projet) ; reliée à un contrôleur, elle boucle avec les autres documents du contrôleur.</p>"
+       }
+      },
+      {
+       "q": "Kinds",
+       "a": "<p>Each annotation has a kind: Comment, Tag, Transcription, Identification (with an optional authority link, e.g. Wikidata), Detail, Link, Question, Machine. A kind gives its colour and the fields it asks for.</p><p>An annotation with a <strong>link</strong> (a IIIF manifest, an image, a video, a sound or a web page) opens it: click it on the canvas (double-click when you are inside its document). A document already in the workspace is shown; otherwise it is added next to the annotated one. A web page opens in a new tab.</p><p>In <strong>Settings › Vocabularies › Annotation kinds</strong>, change them (name, colour, fields) or add your own: they are your account's, in every workspace. A workspace keeps the kinds it uses, so shared links show them.</p>",
+       "fr": {
+        "q": "Types",
+        "a": "<p>Chaque annotation a un type : Comment, Tag, Transcription, Identification (avec un lien d'autorité facultatif, par exemple Wikidata), Detail, Link, Question, Machine. Un type donne sa couleur et les champs qu'il demande.</p><p>Une annotation avec un <strong>lien</strong> (un manifeste IIIF, une image, une vidéo, un son ou une page web) l'ouvre : cliquez dessus sur la toile (double-cliquez quand vous êtes à l'intérieur de son document). Un document déjà dans l'espace de travail est montré ; sinon il est ajouté à côté du document annoté. Une page web s'ouvre dans un nouvel onglet.</p><p>Dans <strong>Settings › Vocabularies › Annotation kinds</strong>, modifiez-les (nom, couleur, champs) ou ajoutez les vôtres : ils sont ceux de votre compte, dans chaque espace de travail. Un espace de travail garde les types qu'il utilise, pour que les liens partagés les montrent.</p>"
+       }
+      },
+      {
+       "q": "Manage Annotations",
+       "a": "<p>One list per document (the workspace itself first). At the top, the search and <strong>Filters</strong> (kinds, where they show, to check, hidden), folded when not needed. Each row: a preview, its kind, text and tags, its four scope buttons, then <strong>the eye</strong> (hide or show it in this workspace, for visitors too), <strong>the pencil</strong> (edit) and <strong>the bin</strong> (delete; never a document's own annotations: hide them instead).</p><p>A click on a row shows the annotation; a double-click edits it. On a video's timeline, drag the selected annotation's ends to change its time.</p>",
+       "fr": {
+        "q": "Gérer les annotations",
+        "a": "<p>Une liste par document (l'espace de travail lui-même d'abord). En haut, la recherche et les <strong>filtres</strong> (types, où elles apparaissent, à vérifier, masquées), repliés quand ils ne servent pas. Chaque ligne : un aperçu, son type, son texte et ses étiquettes, ses quatre boutons de portée, puis <strong>l'œil</strong> (la masquer ou la montrer dans cet espace de travail, pour les visiteurs aussi), <strong>le crayon</strong> (modifier) et <strong>la corbeille</strong> (supprimer ; jamais les annotations propres d'un document : masquez-les plutôt).</p><p>Un clic sur une ligne montre l'annotation ; un double-clic la modifie. Sur la frise d'une vidéo, faites glisser les extrémités de l'annotation sélectionnée pour changer son temps.</p>"
+       }
+      },
+      {
+       "q": "Machine results",
+       "a": "<p>Data abstraction adds <strong>Machine</strong> annotations <em>to check</em>: dotted and faint, with how sure it was. Keep or reject them one by one (their card) or all at once (the list).</p>",
+       "note": "In this version, data abstraction is off; machine annotations made before can still be kept or rejected.",
+       "fr": {
+        "q": "Résultats de la machine",
+        "a": "<p>Data abstraction ajoute des annotations <strong>Machine</strong> <em>à vérifier</em> : pointillées et pâles, avec leur degré de certitude. Gardez-les ou rejetez-les une par une (leur carte) ou toutes à la fois (la liste).</p>",
+        "note": "Dans cette version, l'abstraction de données est désactivée ; les annotations machine faites auparavant peuvent toujours être gardées ou rejetées."
+       }
+      },
+      {
+       "q": "Showing annotations",
+       "a": "<p>Add an <strong>Annotations</strong> object (<kbd>A</kbd>, outside a document) and link it to documents: it lists their annotations (as a <strong>List</strong> or a <strong>Graph</strong>), each marked document or workspace. Click one to go to it.</p>",
+       "fr": {
+        "q": "Montrer les annotations",
+        "a": "<p>Ajoutez un objet <strong>Annotations</strong> (<kbd>A</kbd>, hors d'un document) et reliez-le à des documents : il liste leurs annotations (en <strong>liste</strong> ou en <strong>graphe</strong>), chacune marquée document ou espace de travail. Cliquez sur l'une pour y aller.</p>"
+       }
+      }
+     ],
+     "id": null
+    },
+    {
+     "title": "Hotkeys",
+     "about": "Every key of the workspace, in one place.",
+     "fr": {
+      "title": "Raccourcis",
+      "about": "Toutes les touches de l'espace de travail, en un seul endroit."
+     },
+     "items": [
+      {
+       "q": "All hotkeys",
+       "a": "<p>In edit mode, with the pointer over the workspace (the key places new objects where the pointer is):</p><ul><li><kbd>C</kbd>: add a comment.</li><li><kbd>M</kbd>: add a metadata object.</li><li><kbd>A</kbd>: add an annotations object.</li><li><kbd>K</kbd>: add a controller.</li><li><kbd>B</kbd>: add a button.</li><li><kbd>H</kbd>: add a history (timeline).</li><li><kbd>R</kbd>: add a map.</li><li><kbd>E</kbd>: link the selected objects to the next one clicked; <kbd>Esc</kbd> cancels.</li><li><kbd>G</kbd>: snap to the grid, on or off; <kbd>Shift</kbd> + <kbd>G</kbd>: put the selected objects on the grid.</li><li><kbd>Backspace</kbd> or <kbd>Delete</kbd>: remove the selected objects.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd>: select every object.</li><li>Hold <kbd>I</kbd> over a document: use it as if you had entered it (drag and zoom its image, play it) without moving the view; let go to come back. In edit and presentation mode.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd>: duplicate the selected objects (beside them, with their links).</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd>, then <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>V</kbd>: copy the selected objects, paste them under the pointer (also in another workspace or project).</li><li><kbd>Shift</kbd> + click, <kbd>Shift</kbd> + drag: add to the selection.</li><li><kbd>Space</kbd> + drag, middle-button drag: move across. Pinch, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + wheel: zoom.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd>: zoom in, out, 100%. <kbd>Shift</kbd> + <kbd>1</kbd>: show everything.</li><li>Double-click a document: go inside it; <kbd>Esc</kbd>: leave it.</li><li>Inside a document (edit mode): <kbd>H</kbd> move the image, <kbd>V</kbd> select, <kbd>R</kbd> box, <kbd>O</kbd> ellipse, <kbd>P</kbd> polygon, <kbd>F</kbd> freehand, <kbd>I</kbd> point, <kbd>T</kbd> annotate words (text); <kbd>Space</kbd> + drag moves the image; <kbd>Delete</kbd> removes the selected annotation.</li><li><kbd>Shift</kbd> + <kbd>A</kbd>: annotate the workspace itself.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: undo; <kbd>Shift</kbd> + <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: redo.</li><li><kbd>Cmd</kbd> + <kbd>E</kbd> (Mac): switch between edit and presentation mode.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>: save the project.</li><li>In draw mode: <kbd>P</kbd> pen, <kbd>H</kbd> highlighter, <kbd>L</kbd> line, <kbd>A</kbd> arrow, <kbd>R</kbd> rectangle, <kbd>O</kbd> ellipse, <kbd>E</kbd> eraser; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes a stroke.</li><li>Hold <kbd>R</kbd> or <kbd>Alt</kbd> and drag: rotate the selected objects (<kbd>Shift</kbd>: steps of 15°; on Linux, <kbd>R</kbd>, since <kbd>Alt</kbd> + drag may move the window).</li><li>Two fingers: move across; scroll wheel: zoom (or move: Settings › Interface).</li></ul>",
+       "fr": {
+        "q": "Tous les raccourcis",
+        "a": "<p>En mode édition, le pointeur sur l'espace de travail (la touche place les nouveaux objets sous le pointeur) :</p><ul><li><kbd>C</kbd> : ajouter un commentaire.</li><li><kbd>M</kbd> : ajouter un objet métadonnées.</li><li><kbd>A</kbd> : ajouter un objet annotations.</li><li><kbd>K</kbd> : ajouter un contrôleur.</li><li><kbd>B</kbd> : ajouter un bouton.</li><li><kbd>H</kbd> : ajouter une frise (timeline).</li><li><kbd>R</kbd> : ajouter une carte.</li><li><kbd>E</kbd> : relier les objets sélectionnés au prochain cliqué ; <kbd>Échap</kbd> annule.</li><li><kbd>G</kbd> : aligner sur la grille, ou non ; <kbd>Maj</kbd> + <kbd>G</kbd> : placer les objets sélectionnés sur la grille.</li><li><kbd>Retour arrière</kbd> ou <kbd>Suppr</kbd> : retirer les objets sélectionnés.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd> : sélectionner tous les objets.</li><li>Maintenir <kbd>I</kbd> au-dessus d'un document : s'en servir comme si vous y étiez entré (glisser et zoomer son image, le lire) sans bouger la vue ; relâchez pour revenir. En mode édition et présentation.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd> : dupliquer les objets sélectionnés (à côté, avec leurs liens).</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd>, puis <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>V</kbd> : copier les objets sélectionnés, les coller sous le pointeur (aussi dans un autre espace de travail ou projet).</li><li><kbd>Maj</kbd> + clic, <kbd>Maj</kbd> + glisser : ajouter à la sélection.</li><li><kbd>Espace</kbd> + glisser, glisser avec le bouton du milieu : se déplacer. Pincement, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + molette : zoomer.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd> : zoomer, dézoomer, 100 %. <kbd>Maj</kbd> + <kbd>1</kbd> : tout montrer.</li><li>Double-clic sur un document : y entrer ; <kbd>Échap</kbd> : en sortir.</li><li>À l'intérieur d'un document (mode édition) : <kbd>H</kbd> déplacer l'image, <kbd>V</kbd> sélectionner, <kbd>R</kbd> rectangle, <kbd>O</kbd> ellipse, <kbd>P</kbd> polygone, <kbd>F</kbd> main levée, <kbd>I</kbd> point, <kbd>T</kbd> annoter des mots (texte) ; <kbd>Espace</kbd> + glisser déplace l'image ; <kbd>Suppr</kbd> retire l'annotation sélectionnée.</li><li><kbd>Maj</kbd> + <kbd>A</kbd> : annoter l'espace de travail lui-même.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> : annuler ; <kbd>Maj</kbd> + <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> : rétablir.</li><li><kbd>Cmd</kbd> + <kbd>E</kbd> (Mac) : passer du mode édition au mode présentation.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> : enregistrer le projet.</li><li>En mode dessin : <kbd>P</kbd> stylo, <kbd>H</kbd> surligneur, <kbd>L</kbd> ligne, <kbd>A</kbd> flèche, <kbd>R</kbd> rectangle, <kbd>O</kbd> ellipse, <kbd>E</kbd> gomme ; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> annule un trait.</li><li>Maintenir <kbd>R</kbd> ou <kbd>Alt</kbd> et glisser : faire pivoter les objets sélectionnés (<kbd>Maj</kbd> : par pas de 15° ; sous Linux, <kbd>R</kbd>, car <kbd>Alt</kbd> + glisser peut déplacer la fenêtre).</li><li>Deux doigts : se déplacer ; molette : zoomer (ou se déplacer : Settings › Interface).</li></ul>"
+       }
+      }
+     ],
+     "id": null
+    }
+   ]
+  }
+ ]
+}

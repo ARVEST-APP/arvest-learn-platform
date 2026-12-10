@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Arvest ecosystem · Arvest Learn</title>
+<meta name="description" content="How Arvest works: the app, its API, where files live, and how Arvest Learn, notebooks and other IIIF tools connect to it.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var l="en";try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("arvest-learn-lang")||((navigator.languages||[navigator.language]).some(function(x){return /^fr\b/i.test(x)})?"fr":"en")}catch(e){}document.documentElement.lang=l==="fr"?"fr":"en"})();</script>
+<script src="js/dialog.js"></script>
+<script type="module" src="js/article.js"></script>
+</head>
+<body class="landing" data-page="guides">
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="">
+    <h1>Arvest Learn</h1>
+  </a>
+  <span class="crumb"><a href="guides.html">/ Guides</a></span>
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+    <a href="guides.html">Guides</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main class="landing-main article">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <marker id="m-fg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--fg2)"/></marker>
+      <marker id="m-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--accent)"/></marker>
+      <marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--accent2)"/></marker>
+    </defs>
+  </svg>
+
+  <header class="art-head">
+    <div data-lang="en">
+      <span class="kicker">Guide · about 8 minutes</span>
+      <h2 class="page-title">The Arvest ecosystem</h2>
+      <p class="lead">Arvest is a web app, but what you see in it lives in several places: an API that keeps your account, documents and projects, a server for files, one for videos. Around it, Arvest Learn, the notebooks and any IIIF tool use the same doors. Scroll: the diagram follows the text.</p>
+    </div>
+    <div data-lang="fr">
+      <span class="kicker">Guide · environ 8 minutes</span>
+      <h2 class="page-title">L'écosystème Arvest</h2>
+      <p class="lead">Arvest est une application web, mais ce que vous y voyez vit à plusieurs endroits : une API qui garde votre compte, vos documents et vos projets, un serveur de fichiers, un autre pour les vidéos. Autour, Arvest Learn, les notebooks et tout outil IIIF passent par les mêmes portes. Faites défiler : le schéma suit le texte.</p>
+    </div>
+  </header>
+
+  <section class="scrolly">
+    <div class="steps">
+      <div class="step" data-step="1">
+        <div data-lang="en"><h3>Arvest, in your browser</h3>
+          <p>What you open is Arvest's web app: <b>Documents</b> (your images, videos, sounds, PDFs and texts) and <b>Projects</b> (workspaces where documents are laid out, linked, annotated and presented). Nothing is installed: the app runs in the browser.</p></div>
+        <div data-lang="fr"><h3>Arvest, dans votre navigateur</h3>
+          <p>Ce que vous ouvrez, c'est l'application web d'Arvest : les <b>Documents</b> (vos images, vidéos, sons, PDF et textes) et les <b>Projets</b> (des espaces de travail où les documents sont disposés, reliés, annotés et présentés). Rien n'est installé : l'application tourne dans le navigateur.</p></div>
+      </div>
+      <div class="step" data-step="2">
+        <div data-lang="en"><h3>Behind it: an API and two servers</h3>
+          <p>The app asks Arvest's <b>API</b> for everything it shows and sends it everything you change: your account, the list of your documents and their folders, your projects. Files live beside it: images and manifests on Arvest's <b>file server</b>; the videos and sounds you upload on Arvest's <b>PeerTube</b>, a video server made for sharing.</p></div>
+        <div data-lang="fr"><h3>Derrière : une API et deux serveurs</h3>
+          <p>L'application demande à l'<b>API</b> d'Arvest tout ce qu'elle affiche et lui envoie tout ce que vous modifiez : votre compte, la liste de vos documents et leurs dossiers, vos projets. Les fichiers vivent à côté : images et manifestes sur le <b>serveur de fichiers</b> d'Arvest ; les vidéos et les sons que vous téléversez sur le <b>PeerTube</b> d'Arvest, un serveur vidéo fait pour le partage.</p></div>
+      </div>
+      <div class="step" data-step="3">
+        <div data-lang="en"><h3>A document is a IIIF manifest</h3>
+          <p>Each document is a IIIF manifest at its own address (see the <a href="guide-iiif.html">IIIF guide</a>). The app reads it to show the document, its pages, its description and its annotations. A project only points to the manifests it shows: the same document can be in many projects.</p></div>
+        <div data-lang="fr"><h3>Un document est un manifeste IIIF</h3>
+          <p>Chaque document est un manifeste IIIF à sa propre adresse (voir le <a href="guide-iiif.html">guide IIIF</a>). L'application le lit pour montrer le document, ses pages, sa description et ses annotations. Un projet ne fait que pointer vers les manifestes qu'il montre : un même document peut être dans plusieurs projets.</p></div>
+      </div>
+      <div class="step" data-step="4">
+        <div data-lang="en"><h3>Linked, not copied</h3>
+          <p>A document from a library, an archive or a museum is <b>linked</b>: Arvest keeps its manifest's address, and its images keep coming from the institution, at full quality, credited. The same goes for a YouTube or PeerTube video, or an image on the web.</p></div>
+        <div data-lang="fr"><h3>Lié, pas copié</h3>
+          <p>Un document venu d'une bibliothèque, d'un service d'archives ou d'un musée est <b>lié</b> : Arvest garde l'adresse de son manifeste, et ses images continuent de venir de l'institution, en pleine qualité, créditées. Il en va de même pour une vidéo YouTube ou PeerTube, ou une image du web.</p></div>
+      </div>
+      <div class="step" data-step="5">
+        <div data-lang="en"><h3>Arvest Learn: corpora, straight into your account</h3>
+          <p>This site's collections talk to the same API, from your browser: <b>Add to Arvest</b> makes documents in your account, in a folder per corpus, with the archival description in their manifest. Your password goes only to Arvest; this site keeps nothing.</p></div>
+        <div data-lang="fr"><h3>Arvest Learn : des corpus, directement dans votre compte</h3>
+          <p>Les collections de ce site parlent à la même API, depuis votre navigateur : <b>Ajouter à Arvest</b> crée des documents dans votre compte, dans un dossier par corpus, avec la description archivistique dans leur manifeste. Votre mot de passe ne va qu'à Arvest ; ce site ne garde rien.</p></div>
+      </div>
+      <div class="step" data-step="6">
+        <div data-lang="en"><h3>Notebooks: work in Python, results back in Arvest</h3>
+          <p>The <a href="notebooks.html">notebooks</a> use <code>arvestapi</code>, a Python package for the same API: they read your documents, run a method (shots, clusters, transcription…), and send back what they make, as new manifests or annotations. You open the result in Arvest like any document.</p></div>
+        <div data-lang="fr"><h3>Les notebooks : travailler en Python, résultats dans Arvest</h3>
+          <p>Les <a href="notebooks.html">notebooks</a> utilisent <code>arvestapi</code>, un paquet Python pour la même API : ils lisent vos documents, appliquent une méthode (plans, regroupements, transcription…), et renvoient ce qu'ils produisent, sous forme de nouveaux manifestes ou d'annotations. Vous ouvrez le résultat dans Arvest comme n'importe quel document.</p></div>
+      </div>
+      <div class="step" data-step="7">
+        <div data-lang="en"><h3>And out again</h3>
+          <p>Because every document is a IIIF manifest, its address opens in other IIIF tools too: Mirador, Universal Viewer, a library's own viewer. The Documents page also downloads the manifests, to keep a copy or give it to an institution. Arvest holds your work; it does not lock it in.</p></div>
+        <div data-lang="fr"><h3>Et ressortir</h3>
+          <p>Comme chaque document est un manifeste IIIF, son adresse s'ouvre aussi dans d'autres outils IIIF : Mirador, Universal Viewer, la visionneuse d'une bibliothèque. La page Documents télécharge aussi les manifestes, pour en garder une copie ou les confier à une institution. Arvest garde votre travail ; il ne l'enferme pas.</p></div>
+      </div>
+    </div>
+    <figure class="sfig">
+      <svg class="dia" viewBox="0 0 560 380" role="img" aria-label="Arvest's app, its API, its file and video servers, and what connects to them">
+        <!-- edges, under the boxes -->
+        <g data-from="2"><path class="line" d="M350 94l12 68" marker-end="url(#m-fg)" marker-start="url(#m-fg)"/>
+          <path class="line" d="M300 226l-74 72" marker-end="url(#m-fg)"/><path class="line" d="M400 226l20 72" marker-end="url(#m-fg)"/></g>
+        <g data-from="3"><path class="blue flow" d="M196 298C202 220 238 150 250 96" marker-end="url(#m-blue)"/>
+          <rect x="160" y="232" width="96" height="20" rx="10" style="fill:var(--bg2);stroke:var(--accent2)"/><text x="208" y="246" text-anchor="middle" class="code">manifest.json</text></g>
+        <g data-from="4"><path class="blue flow" d="M150 166L204 96" marker-end="url(#m-blue)" style="stroke-dasharray:3 5"/>
+          <text x="160" y="124" class="small" text-anchor="end"><tspan data-lang="en">linked</tspan><tspan data-lang="fr">lié</tspan></text></g>
+        <g data-from="5"><path class="acc flow" d="M120 80L266 178" marker-end="url(#m-acc)"/>
+          <text x="256" y="136" class="small"><tspan data-lang="en">Add to Arvest</tspan><tspan data-lang="fr">Ajouter à Arvest</tspan></text></g>
+        <g data-from="6"><path class="acc flow" d="M456 80L402 160" marker-end="url(#m-acc)"/><path class="acc flow" d="M420 162L474 82" marker-end="url(#m-acc)" style="opacity:.55"/>
+          <text x="452" y="128" class="small">arvestapi</text></g>
+        <g data-from="7"><path class="blue flow" d="M232 300C300 262 420 262 482 238" marker-end="url(#m-blue)"/>
+          <text x="340" y="262" class="small">IIIF</text></g>
+
+        <!-- the app -->
+        <g data-hl="1 3">
+          <rect class="box" x="196" y="14" width="168" height="78" rx="6"/><rect class="soft" x="196" y="14" width="168" height="16" rx="6"/>
+          <circle cx="206" cy="22" r="2.5" class="ink"/><circle cx="214" cy="22" r="2.5" class="ink"/>
+          <text x="210" y="48" class="big t">Arvest</text>
+          <text x="210" y="62" class="small" data-i18n-skip>workspace.arvest.app</text>
+          <rect class="pic" x="290" y="38" width="22" height="16"/><rect class="pic" x="316" y="38" width="22" height="16" style="opacity:.7"/>
+          <rect class="soft" x="210" y="70" width="140" height="14" rx="3"/><rect x="214" y="73" width="30" height="8" style="fill:var(--accent)"/><rect x="250" y="73" width="20" height="8" style="fill:var(--accent2)"/>
+        </g>
+        <!-- the API and servers -->
+        <g data-from="2" data-hl="2 5 6">
+          <rect class="box" x="270" y="164" width="160" height="62" rx="6"/>
+          <text x="282" y="184" class="t" style="font-weight:600">API</text><text x="312" y="184" class="small" data-i18n-skip>api.arvest.app</text>
+          <text x="282" y="200" class="small"><tspan data-lang="en">accounts · documents</tspan><tspan data-lang="fr">comptes · documents</tspan></text>
+          <text x="282" y="214" class="small"><tspan data-lang="en">projects</tspan><tspan data-lang="fr">projets</tspan></text>
+        </g>
+        <g data-from="2" data-hl="2 3 7">
+          <rect class="box" x="40" y="300" width="200" height="60" rx="6"/>
+          <text x="52" y="320" class="t" style="font-weight:600"><tspan data-lang="en">Files</tspan><tspan data-lang="fr">Fichiers</tspan></text><text x="112" y="320" class="small" data-i18n-skip>resource.arvest.app</text>
+          <text x="52" y="338" class="small"><tspan data-lang="en">manifests · images · files</tspan><tspan data-lang="fr">manifestes · images · fichiers</tspan></text>
+        </g>
+        <g data-from="2" data-hl="2">
+          <rect class="box" x="330" y="300" width="200" height="60" rx="6"/>
+          <text x="342" y="320" class="t" style="font-weight:600">PeerTube</text>
+          <text x="342" y="338" class="small"><tspan data-lang="en">videos and sounds you upload</tspan><tspan data-lang="fr">vidéos et sons téléversés</tspan></text>
+        </g>
+        <!-- around -->
+        <g data-from="4" data-hl="4">
+          <rect class="box" x="12" y="168" width="150" height="56" rx="6"/>
+          <text x="22" y="186" class="t" style="font-weight:600"><tspan data-lang="en">Libraries, archives,</tspan><tspan data-lang="fr">Bibliothèques,</tspan></text>
+          <text x="22" y="200" class="t" style="font-weight:600"><tspan data-lang="en">museums</tspan><tspan data-lang="fr">archives, musées</tspan></text>
+          <text x="22" y="216" class="small"><tspan data-lang="en">their own IIIF</tspan><tspan data-lang="fr">leur propre IIIF</tspan></text>
+        </g>
+        <g data-from="5" data-hl="5">
+          <rect class="box" x="12" y="14" width="150" height="64" rx="6"/>
+          <text x="22" y="34" class="t" style="font-weight:600">Arvest Learn</text>
+          <text x="22" y="50" class="small"><tspan data-lang="en">collections · this site</tspan><tspan data-lang="fr">collections · ce site</tspan></text>
+          <rect class="pic" x="22" y="58" width="16" height="12"/><rect class="pic" x="42" y="58" width="16" height="12" style="opacity:.7"/><rect class="pic" x="62" y="58" width="16" height="12" style="opacity:.5"/>
+        </g>
+        <g data-from="6" data-hl="6">
+          <rect class="box" x="398" y="14" width="150" height="64" rx="6"/>
+          <text x="410" y="34" class="t" style="font-weight:600">Notebooks</text>
+          <text x="410" y="50" class="small">Python · Colab</text>
+          <text x="410" y="66" class="code">import arvestapi</text>
+        </g>
+        <g data-from="7" data-hl="7">
+          <rect class="box" x="444" y="176" width="106" height="60" rx="6"/>
+          <text x="454" y="194" class="t" style="font-weight:600"><tspan data-lang="en">Other IIIF</tspan><tspan data-lang="fr">Autres</tspan></text>
+          <text x="454" y="208" class="t" style="font-weight:600"><tspan data-lang="en">viewers</tspan><tspan data-lang="fr">visionneuses</tspan></text>
+          <text x="454" y="226" class="small">Mirador, UV…</text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="prose">
+    <div data-lang="en">
+      <h3>What this means for a workshop</h3>
+      <ul>
+        <li><b>One account per person</b> (or per group): documents and projects belong to an account. Workshop accounts can be prepared in advance with the same documents.</li>
+        <li><b>Files you upload are reachable by their address</b>, long and hard to guess but not password-protected: never upload confidential material.</li>
+        <li><b>A linked document depends on its source</b>: if the institution moves it, Arvest shows what is left. Uploading keeps your own copy.</li>
+        <li><b>Results come back as documents</b>: a notebook's map of images, a video cut into shots, a transcription are opened, placed and annotated in Arvest like the rest.</li>
+      </ul>
+      <p>Next: <a href="guides.html#challenges">the challenges</a>, projects to build with all this, or <a href="reference.html">the quick reference</a>.</p>
+    </div>
+    <div data-lang="fr">
+      <h3>Ce que cela veut dire pour un atelier</h3>
+      <ul>
+        <li><b>Un compte par personne</b> (ou par groupe) : les documents et les projets appartiennent à un compte. Les comptes d'un atelier peuvent être préparés à l'avance avec les mêmes documents.</li>
+        <li><b>Les fichiers téléversés sont accessibles par leur adresse</b>, longue et difficile à deviner mais sans mot de passe : ne téléversez jamais de documents confidentiels.</li>
+        <li><b>Un document lié dépend de sa source</b> : si l'institution le déplace, Arvest montre ce qui reste. Téléverser garde votre propre copie.</li>
+        <li><b>Les résultats reviennent sous forme de documents</b> : la carte d'images d'un notebook, une vidéo découpée en plans, une transcription s'ouvrent, se placent et s'annotent dans Arvest comme le reste.</li>
+      </ul>
+      <p>Ensuite : <a href="guides.html#challenges">les défis</a>, des projets à construire avec tout cela, ou <a href="reference.html">l'aide-mémoire</a>.</p>
+    </div>
+  </section>
+  <nav class="art-next">
+    <a class="btn create" href="guides.html#challenges"><span data-lang="en">The challenges →</span><span data-lang="fr">Les défis →</span></a>
+    <a class="btn ghost" href="guide-iiif.html"><span data-lang="en">← IIIF and the manifest</span><span data-lang="fr">← IIIF et le manifeste</span></a>
+  </nav>
+  <footer class="landing-foot" data-i18n-html>Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
+</main>
+</body>
+</html>

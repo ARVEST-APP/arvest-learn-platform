@@ -432,3 +432,136 @@ body[data-page="notebooks"] .topnav a[href="notebooks.html"]{background:var(--fg
 [hidden]{display:none !important}
 @media (max-width:760px){ .overview{grid-template-columns:1fr} .topnav{display:none} }
 .landing-foot{margin-top:40px; font-size:12px; color:var(--fg3)}
+
+/* ---------------------------------------------------------------- two languages in one page */
+/* Long texts (the guides) are written twice, data-lang="en" and data-lang="fr": the page's
+   language (<html lang>, set before the page draws) shows one. */
+html[lang="fr"] [data-lang="en"], html:not([lang="fr"]) [data-lang="fr"]{display:none!important}
+
+/* ---------------------------------------------------------------- guides */
+body[data-page="guides"] .topnav a[href="guides.html"]{background:var(--fg); color:var(--bg)}
+.guide-h{font:italic 400 24px/1.2 var(--title); margin:34px 0 4px}
+.guide-sub{color:var(--fg2); font-size:13px; line-height:1.5; margin:0 0 16px; max-width:52em}
+.art-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:18px}
+.art-card{display:flex; flex-direction:column; gap:8px; padding:0 0 16px; border:1px solid var(--fg); border-radius:8px; background:var(--bg2);
+  box-shadow:4px 4px 0 var(--fg); color:inherit; text-decoration:none; overflow:hidden; transition:transform .12s, box-shadow .12s}
+.art-card:hover{transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--accent)}
+.art-card svg{display:block; width:100%; height:auto; background:var(--bg3); border-bottom:1px solid var(--line)}
+.art-card h3{margin:6px 16px 0; font:italic 400 21px/1.2 var(--title)}
+.art-card p{margin:0 16px; font-size:13px; line-height:1.5; color:var(--fg2); flex:1}
+.art-card .meta{margin:0 16px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); font-weight:600}
+
+.guides-band{margin-top:28px; box-shadow:6px 6px 0 var(--accent2)!important}
+.guides-band .panel-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); column-gap:24px}
+
+/* challenges */
+.ch-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; align-items:start}
+.ch{border:1px solid var(--fg); border-radius:8px; background:var(--bg2); box-shadow:4px 4px 0 var(--fg)}
+.ch[open]{box-shadow:5px 5px 0 var(--accent)}
+.ch summary{list-style:none; cursor:pointer; padding:14px 16px 12px; display:flex; flex-direction:column; gap:6px}
+.ch summary::-webkit-details-marker{display:none}
+.ch summary h3{margin:0; font:italic 400 20px/1.2 var(--title)}
+.ch summary p{margin:0; font-size:13px; line-height:1.5; color:var(--fg2)}
+.ch .ch-tags{display:flex; flex-wrap:wrap; gap:5px}
+.ch .more{font-size:12px; color:var(--accent2)}
+.ch[open] .more{display:none}
+.ch-body{padding:0 16px 16px; font-size:13px; line-height:1.55; border-top:1px solid var(--line)}
+.ch-body h4{margin:14px 0 4px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--fg3)}
+.ch-body ol, .ch-body ul{margin:0; padding-left:20px}
+.ch-body li{margin:3px 0}
+.ch-body .uses{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.ch-body .uses a{font-size:12px}
+
+/* an article: text steps beside a diagram that follows them */
+.article{max-width:1120px}
+.art-head{max-width:46em; margin:0 0 10px}
+.art-head .kicker, .prose .kicker{font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); font-weight:600}
+.art-head .lead{font-size:16px; line-height:1.6; color:var(--fg2); margin:8px 0 0}
+.part-title{font:italic 400 26px/1.2 var(--title); margin:46px 0 0}
+.scrolly{display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:36px; align-items:start; margin:10px 0 20px}
+.scrolly .steps{padding:18vh 0 30vh}
+.step{margin:0 0 42vh; padding:16px 18px; border-left:3px solid var(--line); background:transparent; transition:border-color .3s, background .3s, opacity .3s; opacity:.45}
+.step:last-child{margin-bottom:0}
+.step.on{border-left-color:var(--accent); background:var(--bg2); opacity:1}
+.step h3{margin:0 0 6px; font-size:15px}
+.step p{margin:0 0 8px; font-size:14px; line-height:1.6}
+.step p:last-child{margin-bottom:0}
+.step code, .prose code{font-size:12.5px; background:var(--bg3); border:1px solid var(--line); border-radius:3px; padding:0 4px; overflow-wrap:anywhere}
+.sfig{position:sticky; top:72px; margin:0; padding:10px; background:var(--bg2); border:1px solid var(--fg); border-radius:10px; box-shadow:6px 6px 0 var(--fg)}
+.sfig svg{display:block; width:100%; height:auto; max-height:calc(100vh - 140px)}
+.sfig figcaption{display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--fg3); padding:6px 4px 0}
+.sfig .dots{display:flex; gap:5px}
+.sfig .dots button{width:9px; height:9px; padding:0; border-radius:50%; border:1px solid var(--fg3); background:transparent; cursor:pointer}
+.sfig .dots button[aria-current="step"]{background:var(--accent); border-color:var(--accent)}
+.prose{max-width:46em; font-size:14.5px; line-height:1.65}
+.prose h3{font-size:16px; margin:26px 0 6px}
+.prose pre{background:var(--bg2); border:1px solid var(--line2); border-radius:6px; padding:12px 14px; font-size:12px; line-height:1.5; overflow:auto}
+.prose pre b{color:var(--accent); font-weight:600}
+.art-next{display:flex; flex-wrap:wrap; gap:10px; margin:30px 0 0}
+@media (max-width:860px){
+  .scrolly{grid-template-columns:1fr; gap:0}
+  .sfig{top:52px; z-index:2}
+  .sfig svg{max-height:40vh}
+  .scrolly .steps{padding:4vh 0 20vh}
+  .step{margin-bottom:30vh; background:var(--bg2)}
+}
+
+/* the diagrams' drawing: inline SVG, so they follow the page's colours (dark mode too) */
+.dia text{font:11px var(--mono); fill:var(--fg)}
+.dia .small{font-size:9.5px; fill:var(--fg2)}
+.dia .big{font:italic 15px var(--title)}
+.dia .code{font-size:10px; fill:var(--accent2)}
+.dia .box{fill:var(--bg2); stroke:var(--fg); stroke-width:1.2}
+.dia .soft{fill:var(--bg3); stroke:var(--line2); stroke-width:1}
+.dia .pic{fill:var(--sel-strong); stroke:none}
+.dia .ink{fill:var(--fg)}
+.dia .line{fill:none; stroke:var(--fg2); stroke-width:1.2}
+.dia .acc{fill:none; stroke:var(--accent); stroke-width:1.6}
+.dia .accf{fill:var(--accent)}
+.dia .blue{fill:none; stroke:var(--accent2); stroke-width:1.6}
+.dia .bluef{fill:var(--accent2)}
+.dia .region{fill:var(--accent); fill-opacity:.12; stroke:var(--accent); stroke-width:1.6; stroke-dasharray:5 3}
+.dia .flow{stroke-dasharray:5 6; animation:dia-flow 1.1s linear infinite}
+@keyframes dia-flow{to{stroke-dashoffset:-22}}
+.dia [data-from], .dia [data-to]{transition:opacity .45s ease}
+.dia .off{opacity:0; pointer-events:none}
+.dia .off .flow{animation:none}
+.dia .hl .box, .dia .box.hl{stroke:var(--accent); stroke-width:2.4}
+.dia .hl text.t, .dia text.t.hl{fill:var(--accent)}
+.dia .pulse{animation:dia-pulse 1.6s ease-in-out infinite}
+@keyframes dia-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){
+  .dia .flow, .dia .pulse{animation:none}
+  .dia [data-from], .dia [data-to], .step{transition:none}
+}
+
+/* quick reference */
+.ref-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px; align-items:start}
+.ref{border:1px solid var(--fg); border-radius:8px; background:var(--bg2); padding:12px 16px 14px; box-shadow:4px 4px 0 var(--fg); font-size:13px; line-height:1.5}
+.ref h3{margin:0 0 8px; font:italic 400 19px/1.2 var(--title)}
+.ref dl{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0}
+.ref dt{white-space:nowrap; color:var(--fg2)}
+.ref dd{margin:0}
+.ref p{margin:6px 0 0}
+.ref ul{margin:0; padding-left:18px}
+kbd{font:600 11px var(--mono); border:1px solid var(--line2); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:var(--bg3); white-space:nowrap}
+@media print{ .topbar, .landing-foot, .art-next{display:none} .ref{box-shadow:none; break-inside:avoid} }
+
+/* encyclopedia */
+.enc-tools{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:0 0 14px}
+.enc-tools input{flex:1; min-width:240px; max-width:520px; font:inherit; font-size:14px; padding:6px 14px; border:1px solid var(--fg); border-radius:999px; background:var(--bg2); color:var(--fg)}
+.enc-tools .muted{font-size:12px}
+.enc-part{margin:26px 0 0}
+.enc-part > h3{font:italic 400 24px/1.2 var(--title); margin:0 0 10px}
+.enc-sec{border-top:1px solid var(--line2); padding:10px 0}
+.enc-sec > h4{margin:0; font-size:14px}
+.enc-sec > p{margin:2px 0 6px; font-size:12.5px; color:var(--fg2)}
+.enc-item{border:1px solid var(--line); border-radius:6px; background:var(--bg2); margin:6px 0}
+.enc-item summary{cursor:pointer; padding:7px 12px; font-size:13.5px}
+.enc-item[open] summary{border-bottom:1px solid var(--line); font-weight:600}
+.enc-item .a{padding:4px 14px 10px; font-size:13.5px; line-height:1.6}
+.enc-item .a p{margin:8px 0}
+.enc-item .a ul{margin:6px 0; padding-left:20px}
+.enc-item .a .note, .enc-item .coming{border-left:3px solid var(--accent2); background:var(--bg3); padding:6px 10px; margin:8px 0; font-size:12.5px; color:var(--fg2)}
+.enc-item mark{background:var(--sel-strong); color:inherit}
+.enc-empty{color:var(--fg2); font-size:13px}

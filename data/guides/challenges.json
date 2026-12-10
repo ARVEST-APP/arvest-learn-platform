@@ -1,0 +1,391 @@
+{
+ "challenges": [
+  {
+   "id": "two-performances",
+   "kind": "project",
+   "minutes": 45,
+   "level": "Beginner",
+   "uses": [
+    {
+     "href": "collection.html?c=avignon&corpus=excerpts",
+     "en": "Café Müller · two scenes across productions",
+     "fr": "Café Müller · deux scènes d'une production à l'autre"
+    },
+    {
+     "href": "notebooks.html#video-shot-decomposition",
+     "en": "Notebook: cut a video into shots",
+     "fr": "Notebook : découper une vidéo en plans"
+    }
+   ],
+   "title": "Two performances, one gesture",
+   "who": "Anyone: a first project in Arvest.",
+   "goal": "Play the same scene of Café Müller from two productions side by side, in step, and mark where the gestures meet and part.",
+   "steps": [
+    "In the Café Müller collection, add two excerpts of the same scene (A or B) from two productions far apart, say 1985 and 2024. They go to the folder Café Müller.",
+    "In Arvest, Documents: select both, then <b>Project from selection</b>. Place them side by side, the same size.",
+    "Add a <b>Controller</b> (<kbd>K</kbd>) and link it to both (<kbd>E</kbd>, then click each): one play button now plays both, in step. Drag a track to line up their first gesture.",
+    "Go inside one video (double-click) and annotate moments: a time annotation for each gesture you see in both, with <em>now</em> buttons for its start and end. Do the same on the other.",
+    "Link the matching annotations or documents with the role <em>looks alike</em> or <em>version of</em>; add a <b>Note</b> (<kbd>C</kbd>) saying what changed.",
+    "Switch to presentation mode (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>E</kbd>) and play it through. Save."
+   ],
+   "result": "A workspace that plays two decades of the same scene together, with the moments that matter marked.",
+   "further": "Cut each excerpt into shots with the notebook, and compare how each production is filmed as well as danced.",
+   "fr": {
+    "title": "Deux représentations, un même geste",
+    "who": "Tout le monde : un premier projet dans Arvest.",
+    "goal": "Jouer côte à côte et en même temps la même scène de Café Müller dans deux productions, et marquer où les gestes se rejoignent et se séparent.",
+    "steps": [
+     "Dans la collection Café Müller, ajoutez deux extraits de la même scène (A ou B) de deux productions éloignées, par exemple 1985 et 2024. Ils vont dans le dossier Café Müller.",
+     "Dans Arvest, Documents : sélectionnez-les tous les deux, puis <b>Project from selection</b>. Placez-les côte à côte, à la même taille.",
+     "Ajoutez un <b>Controller</b> (<kbd>K</kbd>) et reliez-le aux deux (<kbd>E</kbd>, puis cliquez sur chacun) : un seul bouton lecture les joue maintenant ensemble. Faites glisser une piste pour aligner leur premier geste.",
+     "Entrez dans une vidéo (double-clic) et annotez des moments : une annotation minutée pour chaque geste présent dans les deux, avec les boutons <em>now</em> pour son début et sa fin. Faites de même sur l'autre.",
+     "Reliez les annotations ou les documents qui se répondent avec le rôle <em>looks alike</em> ou <em>version of</em> ; ajoutez une <b>Note</b> (<kbd>C</kbd>) qui dit ce qui a changé.",
+     "Passez en mode présentation (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>E</kbd>) et jouez l'ensemble. Enregistrez."
+    ],
+    "result": "Un espace de travail qui joue ensemble deux décennies de la même scène, avec les moments importants marqués.",
+    "further": "Découpez chaque extrait en plans avec le notebook, et comparez la façon dont chaque production est filmée autant que dansée.",
+    "level": "Débutant"
+   }
+  },
+  {
+   "id": "programmes",
+   "kind": "project",
+   "minutes": 40,
+   "level": "Beginner",
+   "uses": [
+    {
+     "href": "collection.html?c=avignon&corpus=programmes",
+     "en": "Café Müller · programmes, 1980–2023",
+     "fr": "Café Müller · programmes, 1980–2023"
+    }
+   ],
+   "title": "One piece, forty years of programmes",
+   "who": "Students of theatre, design or history; a group of three works well.",
+   "goal": "Compare how programmes from Buenos Aires (1980) to Paris (2023) present the same piece: what they show, name and leave out.",
+   "steps": [
+    "Add four or five programmes from different decades and places to your Arvest account.",
+    "Make a project from them and lay them out in a row, oldest first. Go inside each to turn its pages: choose the page that best presents the piece, and in Object info, <b>Document</b>, show that page.",
+    "Give each its place and date (Object info › <b>Place</b>), then add a <b>Map</b> (<kbd>R</kbd>) linked to them all: switch it between map and timeline.",
+    "Annotate what each programme puts forward: the photograph chosen, the names given, the texts quoted. Use the kinds <em>Comment</em> and <em>Tag</em>, the same tags across programmes.",
+    "Add an <b>Annotations</b> object (<kbd>A</kbd>) linked to all of them: it lists every tag, to read across programmes.",
+    "Write your reading in a Note, and present."
+   ],
+   "result": "A tour of the piece through its printed traces, on a map and a timeline, with the choices of each programme marked.",
+   "further": "Turn a striking detail into a document of its own (<b>Make a document</b> in its annotation's card) and gather these details in a second workspace.",
+   "fr": {
+    "title": "Une pièce, quarante ans de programmes",
+    "who": "Étudiants en théâtre, en design ou en histoire ; un groupe de trois fonctionne bien.",
+    "goal": "Comparer la façon dont des programmes, de Buenos Aires (1980) à Paris (2023), présentent la même pièce : ce qu'ils montrent, nomment et laissent de côté.",
+    "steps": [
+     "Ajoutez quatre ou cinq programmes de décennies et de lieux différents à votre compte Arvest.",
+     "Faites-en un projet et disposez-les en ligne, du plus ancien au plus récent. Entrez dans chacun pour tourner ses pages : choisissez la page qui présente le mieux la pièce, et dans Object info, <b>Document</b>, affichez cette page.",
+     "Donnez à chacun son lieu et sa date (Object info › <b>Place</b>), puis ajoutez une <b>Map</b> (<kbd>R</kbd>) reliée à tous : basculez-la entre carte et frise.",
+     "Annotez ce que chaque programme met en avant : la photographie choisie, les noms cités, les textes repris. Utilisez les types <em>Comment</em> et <em>Tag</em>, avec les mêmes étiquettes d'un programme à l'autre.",
+     "Ajoutez un objet <b>Annotations</b> (<kbd>A</kbd>) relié à tous : il liste toutes les étiquettes, pour lire d'un programme à l'autre.",
+     "Écrivez votre lecture dans une Note, et présentez."
+    ],
+    "result": "Un parcours de la pièce à travers ses traces imprimées, sur une carte et une frise, avec les choix de chaque programme marqués.",
+    "further": "Faites d'un détail frappant un document à part entière (<b>Make a document</b> dans la carte de son annotation) et rassemblez ces détails dans un second espace de travail.",
+    "level": "Débutant"
+   }
+  },
+  {
+   "id": "cadastre",
+   "kind": "project",
+   "minutes": 60,
+   "level": "Intermediate",
+   "uses": [
+    {
+     "href": "notebooks.html#pictoria-cadastre-mentions",
+     "en": "Notebook: cadastre, mentions of a closed list",
+     "fr": "Notebook : cadastre, mentions d'une liste fermée"
+    },
+    {
+     "href": "collection.html?c=pictoria&corpus=cadastre",
+     "en": "PictorIA · plans cadastraux de Paris",
+     "fr": "PictorIA · plans cadastraux de Paris"
+    }
+   ],
+   "title": "Reading the cadastre: shops, workshops, carriage gates",
+   "who": "Historians of the city; the PictorIA hackathon's first challenge.",
+   "goal": "Find on Vasserot's plans of Paris (1809-1854) what their inventory leaves out: the written mentions of shops, workshops and carriage gates.",
+   "steps": [
+    "Run the cadastre notebook up to the list of plans to read: it searches the closed list in the descriptions and shows where the mentions are.",
+    "Search those plans in the collection (by call number) and add a dozen to Arvest.",
+    "Make a project, and go inside each plan: annotate each mention you read with a box, of kind <em>Tag</em>, with the word as its tag (<em>boutique</em>, <em>atelier</em>…).",
+    "Group the plans by street or district (the <b>Groups</b> tab), each in its colour.",
+    "Add an <b>Annotations</b> object linked to every plan, as a list: it counts what you found. Compare with what the notebook found in the descriptions.",
+    "Run the notebook's last step: it writes the mentions it found into your Arvest documents' information."
+   ],
+   "result": "A map of trades in a district, read from the plans themselves, and a list of what the descriptions missed.",
+   "further": "Make each annotated mention a document (<b>Make a document</b>): a set of cut-outs to train or test a model that reads the plans.",
+   "fr": {
+    "title": "Lire le cadastre : boutiques, ateliers, portes cochères",
+    "who": "Historiens de la ville ; le premier défi du hackathon PictorIA.",
+    "goal": "Trouver sur les plans de Paris de Vasserot (1809-1854) ce que leur inventaire laisse de côté : les mentions écrites de boutiques, d'ateliers et de portes cochères.",
+    "steps": [
+     "Lancez le notebook du cadastre jusqu'à la liste des plans à lire : il cherche la liste fermée dans les descriptions et montre où sont les mentions.",
+     "Cherchez ces plans dans la collection (par cote) et ajoutez-en une douzaine à Arvest.",
+     "Faites un projet, et entrez dans chaque plan : annotez chaque mention lue avec un rectangle, de type <em>Tag</em>, avec le mot pour étiquette (<em>boutique</em>, <em>atelier</em>…).",
+     "Regroupez les plans par rue ou par quartier (l'onglet <b>Groups</b>), chacun dans sa couleur.",
+     "Ajoutez un objet <b>Annotations</b> relié à chaque plan, en liste : il compte ce que vous avez trouvé. Comparez avec ce que le notebook a trouvé dans les descriptions.",
+     "Lancez la dernière étape du notebook : elle écrit les mentions trouvées dans les informations de vos documents Arvest."
+    ],
+    "result": "Une carte des métiers d'un quartier, lue sur les plans eux-mêmes, et la liste de ce que les descriptions ont manqué.",
+    "further": "Faites de chaque mention annotée un document (<b>Make a document</b>) : un jeu de découpes pour entraîner ou tester un modèle qui lit les plans.",
+    "level": "Intermédiaire"
+   }
+  },
+  {
+   "id": "fsa-essay",
+   "kind": "project",
+   "minutes": 45,
+   "level": "Beginner",
+   "uses": [
+    {
+     "href": "collection.html?c=fsa&corpus=lange",
+     "en": "FSA / OWI · Dorothea Lange",
+     "fr": "FSA / OWI · Dorothea Lange"
+    },
+    {
+     "href": "collection.html?c=fsa&corpus=lee",
+     "en": "FSA / OWI · Russell Lee",
+     "fr": "FSA / OWI · Russell Lee"
+    },
+    {
+     "href": "notebooks.html#fsa-colour-palettes",
+     "en": "Notebook: FSA colour palettes",
+     "fr": "Notebook : palettes de la FSA"
+    }
+   ],
+   "title": "A photo-essay from the FSA",
+   "who": "Classes in photography, visual culture or American history.",
+   "goal": "Tell one story with twelve photographs from the Farm Security Administration, as a magazine page would, and say where each comes from.",
+   "steps": [
+    "Browse Dorothea Lange's or Russell Lee's photographs with the filters (a state, a city, a year). Choose about twelve that tell one story, and add them.",
+    "Make a project. Lay them out as a sequence: sizes say what matters, the order says what comes first.",
+    "Link photographs that answer each other with roles: <em>same place</em>, <em>same person</em>, <em>detail of</em>. Roles show in presentation mode, with a legend if you ask for it.",
+    "Add a <b>Metadata</b> object (<kbd>M</kbd>) linked to the key photograph: it shows its Library of Congress description and credit.",
+    "Write captions in Notes, then present the essay."
+   ],
+   "result": "A photo-essay that can be read like a page and opened like an archive: every picture links back to its record.",
+   "further": "Run the palettes notebook on the colour photographs and compare the colours of two states, or two years.",
+   "fr": {
+    "title": "Un essai photographique avec la FSA",
+    "who": "Cours de photographie, de culture visuelle ou d'histoire américaine.",
+    "goal": "Raconter une histoire avec douze photographies de la Farm Security Administration, comme le ferait une page de magazine, en disant d'où vient chacune.",
+    "steps": [
+     "Parcourez les photographies de Dorothea Lange ou de Russell Lee avec les filtres (un État, une ville, une année). Choisissez-en une douzaine qui racontent une même histoire, et ajoutez-les.",
+     "Faites un projet. Disposez-les en séquence : les tailles disent ce qui compte, l'ordre ce qui vient d'abord.",
+     "Reliez les photographies qui se répondent avec des rôles : <em>same place</em>, <em>same person</em>, <em>detail of</em>. Les rôles apparaissent en mode présentation, avec une légende si vous la demandez.",
+     "Ajoutez un objet <b>Metadata</b> (<kbd>M</kbd>) relié à la photographie principale : il montre sa description et son crédit de la Bibliothèque du Congrès.",
+     "Écrivez des légendes dans des Notes, puis présentez l'essai."
+    ],
+    "result": "Un essai photographique qui se lit comme une page et s'ouvre comme une archive : chaque image renvoie à sa notice.",
+    "further": "Lancez le notebook des palettes sur les photographies couleur et comparez les couleurs de deux États, ou de deux années.",
+    "level": "Débutant"
+   }
+  },
+  {
+   "id": "emigres",
+   "kind": "project",
+   "minutes": 90,
+   "level": "Advanced",
+   "uses": [
+    {
+     "href": "collection.html?c=pictoria&corpus=emigres",
+     "en": "PictorIA · présumés émigrés",
+     "fr": "PictorIA · présumés émigrés"
+    },
+    {
+     "href": "notebooks.html#pictoria-emigres-similar",
+     "en": "Notebook: group documents that look alike",
+     "fr": "Notebook : regrouper les documents qui se ressemblent"
+    }
+   ],
+   "title": "The émigrés' ephemera",
+   "who": "The PictorIA hackathon; researchers in revolutionary history or visual studies.",
+   "goal": "Find the printed and drawn pieces hidden in handwritten dossiers (letterheads, safety cards, military certificates, playing cards) and show what kinds recur.",
+   "steps": [
+    "Open a few émigrés' dossiers in the collection and turn their pages: add four or five dossiers rich in printed pieces (each becomes a document with its pages).",
+    "Save the pages' images and run the notebook: it embeds each image and groups those that look alike.",
+    "In a project, place one document per group the notebook found, and use the <b>Groups</b> tab to name the kinds you recognise.",
+    "Go inside the dossiers and box each ephemeral piece, kind <em>Identification</em>, with what it is. Make the best ones documents of their own.",
+    "Link pieces of the same kind with <em>looks alike</em>, and present the typology."
+   ],
+   "result": "A first typology of the ephemera, with examples cut out and linked to their dossiers.",
+   "further": "Compare the groups found by the model with yours: which kinds does it miss, which does it split?",
+   "fr": {
+    "title": "Les éphémères des émigrés",
+    "who": "Le hackathon PictorIA ; chercheurs en histoire de la Révolution ou en études visuelles.",
+    "goal": "Trouver les pièces imprimées et dessinées cachées dans des dossiers manuscrits (en-têtes, cartes de sûreté, certificats militaires, cartes à jouer) et montrer quels types reviennent.",
+    "steps": [
+     "Ouvrez quelques dossiers d'émigrés dans la collection et tournez leurs pages : ajoutez quatre ou cinq dossiers riches en pièces imprimées (chacun devient un document avec ses pages).",
+     "Enregistrez les images des pages et lancez le notebook : il calcule le plongement de chaque image et regroupe celles qui se ressemblent.",
+     "Dans un projet, placez un document par groupe trouvé par le notebook, et nommez avec l'onglet <b>Groups</b> les types que vous reconnaissez.",
+     "Entrez dans les dossiers et encadrez chaque pièce éphémère, de type <em>Identification</em>, en disant ce que c'est. Faites des meilleures des documents à part entière.",
+     "Reliez les pièces du même type avec <em>looks alike</em>, et présentez la typologie."
+    ],
+    "result": "Une première typologie des éphémères, avec des exemples découpés et reliés à leurs dossiers.",
+    "further": "Comparez les groupes trouvés par le modèle et les vôtres : quels types manque-t-il, lesquels divise-t-il ?",
+    "level": "Avancé"
+   }
+  },
+  {
+   "id": "own-corpus",
+   "kind": "workflow",
+   "minutes": 60,
+   "level": "Intermediate",
+   "uses": [
+    {
+     "href": "notebooks.html#link-online-manifests",
+     "en": "Notebook: add IIIF manifests",
+     "fr": "Notebook : ajouter des manifestes IIIF"
+    },
+    {
+     "href": "notebooks.html#network-from-metadata",
+     "en": "Notebook: a network from your documents",
+     "fr": "Notebook : un réseau à partir de vos documents"
+    },
+    {
+     "href": "guide-iiif.html",
+     "en": "Guide: IIIF and the manifest",
+     "fr": "Guide : IIIF et le manifeste"
+    }
+   ],
+   "title": "Build your own corpus from libraries",
+   "who": "A research project starting from documents held in several institutions.",
+   "goal": "Gather documents from several IIIF collections, describe them with your own values, and look at them as a whole before choosing what to study.",
+   "steps": [
+    "Find your documents: Arvest's <b>IIIF Search</b> tab (Gallica, Fracs), or any library's IIIF manifests, linked with <b>Link documents</b> or, for many at once, the notebook.",
+    "Put them in a folder, and give each the values you need in its <b>Data</b> tab: a year, a place, a type, tags.",
+    "In the Documents page, switch to the <b>graph view</b>: dates against types, say. Turn on <b>Clusters</b> to see what sits together.",
+    "Select a cluster and choose <b>Project from selection</b>: a workspace to look closely at that group.",
+    "Run the network notebook to see your documents linked by their shared values, as a document of its own."
+   ],
+   "result": "A corpus you can search, plot and cut into projects, while each document stays served by its institution.",
+   "further": "Describe the corpus in library metadata (Dublin Core) to hand it on, and download the manifests as a copy.",
+   "fr": {
+    "title": "Constituer votre corpus à partir des bibliothèques",
+    "who": "Un projet de recherche qui part de documents conservés dans plusieurs institutions.",
+    "goal": "Rassembler des documents de plusieurs collections IIIF, les décrire avec vos propres valeurs, et les regarder comme un tout avant de choisir quoi étudier.",
+    "steps": [
+     "Trouvez vos documents : l'onglet <b>IIIF Search</b> d'Arvest (Gallica, Frac), ou les manifestes IIIF de n'importe quelle bibliothèque, liés avec <b>Link documents</b> ou, pour beaucoup d'un coup, avec le notebook.",
+     "Rangez-les dans un dossier, et donnez à chacun les valeurs dont vous avez besoin dans son onglet <b>Data</b> : une année, un lieu, un type, des étiquettes.",
+     "Dans la page Documents, passez en <b>vue graphique</b> : les dates contre les types, par exemple. Activez <b>Clusters</b> pour voir ce qui se regroupe.",
+     "Sélectionnez un groupe et choisissez <b>Project from selection</b> : un espace de travail pour regarder ce groupe de près.",
+     "Lancez le notebook du réseau pour voir vos documents reliés par leurs valeurs communes, sous forme de document."
+    ],
+    "result": "Un corpus que vous pouvez chercher, représenter et découper en projets, chaque document restant servi par son institution.",
+    "further": "Décrivez le corpus en métadonnées de bibliothèque (Dublin Core) pour le transmettre, et téléchargez les manifestes comme copie.",
+    "level": "Intermédiaire"
+   }
+  },
+  {
+   "id": "video-pipeline",
+   "kind": "workflow",
+   "minutes": 90,
+   "level": "Advanced",
+   "uses": [
+    {
+     "href": "notebooks.html#video-shot-decomposition",
+     "en": "Notebook: cut a video into shots",
+     "fr": "Notebook : découper une vidéo en plans"
+    },
+    {
+     "href": "notebooks.html#video-frames-clustering",
+     "en": "Notebook: group the frames of videos",
+     "fr": "Notebook : regrouper les images de vidéos"
+    },
+    {
+     "href": "notebooks.html#speech-recognition",
+     "en": "Notebook: transcribe what is said",
+     "fr": "Notebook : transcrire ce qui est dit"
+    }
+   ],
+   "title": "A video, cut, grouped and transcribed",
+   "who": "Research on recordings: performances, interviews, fieldwork, archive films.",
+   "goal": "Go from a recording to an annotated, searchable document: its shots, its recurring images and its words, back in Arvest.",
+   "steps": [
+    "Upload the recording to Arvest as a file (not a YouTube link: YouTube's terms forbid downloading, and the notebooks need the file). It goes to Arvest's PeerTube.",
+    "Run the shots notebook: it adds a timed annotation per shot, a table of contents of the video.",
+    "Run the frames notebook on it (or on several recordings): it makes a map of frames grouped by likeness, as a document, each frame linked to its moment.",
+    "Run the transcription notebook: each word on the video's timeline.",
+    "In a project, place the video, the map of frames and an <b>Annotations</b> object linked to the video: shots and words, listed and clickable.",
+    "Check what the machines found: correct a cut, retag a group, note what they could not see."
+   ],
+   "result": "One project that holds the recording and three readings of it, made by models and checked by you.",
+   "further": "Do the same with a second recording and add a <b>Controller</b> to play both together.",
+   "fr": {
+    "title": "Une vidéo, découpée, regroupée et transcrite",
+    "who": "La recherche sur des enregistrements : spectacles, entretiens, terrains, films d'archives.",
+    "goal": "Passer d'un enregistrement à un document annoté et consultable : ses plans, ses images récurrentes et ses mots, de retour dans Arvest.",
+    "steps": [
+     "Téléversez l'enregistrement dans Arvest comme fichier (pas un lien YouTube : les conditions de YouTube interdisent le téléchargement, et les notebooks ont besoin du fichier). Il va sur le PeerTube d'Arvest.",
+     "Lancez le notebook des plans : il ajoute une annotation minutée par plan, une table des matières de la vidéo.",
+     "Lancez le notebook des images sur elle (ou sur plusieurs enregistrements) : il produit une carte des images regroupées par ressemblance, sous forme de document, chaque image reliée à son moment.",
+     "Lancez le notebook de transcription : chaque mot sur la ligne de temps de la vidéo.",
+     "Dans un projet, placez la vidéo, la carte des images et un objet <b>Annotations</b> relié à la vidéo : plans et mots, listés et cliquables.",
+     "Vérifiez ce que les machines ont trouvé : corrigez une coupe, renommez un groupe, notez ce qu'elles n'ont pas pu voir."
+    ],
+    "result": "Un projet qui contient l'enregistrement et trois lectures de celui-ci, faites par des modèles et vérifiées par vous.",
+    "further": "Faites de même avec un second enregistrement et ajoutez un <b>Controller</b> pour les jouer ensemble.",
+    "level": "Avancé"
+   }
+  },
+  {
+   "id": "class",
+   "kind": "workflow",
+   "minutes": 120,
+   "level": "For teachers",
+   "uses": [
+    {
+     "href": "collections.html",
+     "en": "The collections",
+     "fr": "Les collections"
+    },
+    {
+     "href": "guide-iiif.html",
+     "en": "Guide: IIIF and the manifest",
+     "fr": "Guide : IIIF et le manifeste"
+    },
+    {
+     "href": "reference.html",
+     "en": "The quick reference",
+     "fr": "L'aide-mémoire"
+    }
+   ],
+   "title": "Running a two-hour workshop",
+   "who": "Teachers and workshop leaders.",
+   "goal": "Take a group from no account to presented projects in two hours, with one collection.",
+   "steps": [
+    "Before: choose a collection and two or three of the challenges above. Make sure everyone has an Arvest account (made a few days ahead: the confirmation email can take time), or prepare accounts for groups.",
+    "Try the challenges yourself in one of the accounts, and print the <a href=\"reference.html\">quick reference</a>.",
+    "0:00 · Fifteen minutes on what IIIF and Arvest are, with the two guides' diagrams.",
+    "0:15 · Groups of two or three: each logs in on this site, adds its documents from the collection (they land in one folder), and makes a project.",
+    "0:30 · An hour of work on a challenge. Walk round: most questions are about going inside a document (double-click), linking (<kbd>E</kbd>) and saving (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>).",
+    "1:30 · Each group presents its workspace in presentation mode, five minutes each.",
+    "After: projects stay in the accounts. Download a project as JSON (Share tab) to keep or hand it on."
+   ],
+   "result": "Every group leaves with a project it made, and knows where its documents come from.",
+   "further": "For a longer course, add one notebook per session: the results come back into the same projects.",
+   "fr": {
+    "title": "Animer un atelier de deux heures",
+    "who": "Enseignants et animateurs d'ateliers.",
+    "goal": "Mener un groupe de l'absence de compte à des projets présentés en deux heures, avec une collection.",
+    "steps": [
+     "Avant : choisissez une collection et deux ou trois des défis ci-dessus. Vérifiez que chacun a un compte Arvest (créé quelques jours avant : l'e-mail de confirmation peut tarder), ou préparez des comptes par groupe.",
+     "Faites les défis vous-même dans l'un des comptes, et imprimez l'<a href=\"reference.html\">aide-mémoire</a>.",
+     "0:00 · Quinze minutes sur ce que sont IIIF et Arvest, avec les schémas des deux guides.",
+     "0:15 · Par groupes de deux ou trois : chacun se connecte sur ce site, ajoute ses documents depuis la collection (ils arrivent dans un même dossier), et crée un projet.",
+     "0:30 · Une heure de travail sur un défi. Faites le tour : la plupart des questions portent sur l'entrée dans un document (double-clic), les liens (<kbd>E</kbd>) et l'enregistrement (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>).",
+     "1:30 · Chaque groupe présente son espace de travail en mode présentation, cinq minutes chacun.",
+     "Après : les projets restent dans les comptes. Téléchargez un projet en JSON (onglet Share) pour le garder ou le transmettre."
+    ],
+    "result": "Chaque groupe repart avec un projet qu'il a fait, et sait d'où viennent ses documents.",
+    "further": "Pour un cours plus long, ajoutez un notebook par séance : les résultats reviennent dans les mêmes projets.",
+    "level": "Pour les enseignants"
+   }
+  }
+ ]
+}
