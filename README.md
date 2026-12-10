@@ -20,6 +20,11 @@ says where its documents come from and on which terms they may be used (its ⓘ 
   basics of the Arvest API, machine-learning workflows on your own documents, and exercises
   on the collections. They also run on your own computer (`tools/setup_notebooks_env.sh`).
   See [docs/notebooks.md](docs/notebooks.md).
+- **Guides** (`guides.html`): two articles with diagrams that follow the text as you scroll
+  (`guide-iiif.html`: IIIF and the manifest; `guide-ecosystem.html`: how Arvest's app, API and
+  servers fit together), challenges and workflows to build projects from the collections
+  (`data/guides/challenges.json`), a printable quick reference (`reference.html`) and the
+  encyclopedia (`encyclopedia.html`), Arvest's own help with a search.
 - **Your Arvest account**: *Connect to Arvest*, in every page's top bar, logs in from your
   browser straight to the Arvest API. The password goes only to Arvest; the session stays in
   the tab until it is closed or you disconnect. Documents are made one at a time.
@@ -34,6 +39,8 @@ A static site: plain HTML, CSS and JavaScript modules, no build step for the pag
 | `collection.html`, `js/app.js`, `js/catalogue.js` | a collection: search, filters, grid and list, adding to Arvest |
 | `js/account.js`, `js/arvest.js` | the login card and the calls to the Arvest API |
 | `js/dialog.js` | Arvest's own dialogs (the page never uses the browser's) |
+| `guides.html`, `encyclopedia.html`, `js/guides.js` | the Guides hub (challenges from `data/guides/challenges.json`) and the encyclopedia (`data/guides/encyclopedia.json`) |
+| `guide-*.html`, `reference.html`, `js/article.js` | the articles and the quick reference; `article.js` moves each diagram (`.scrolly`: steps with `data-step`, SVG parts with `data-from`, `data-to`, `data-hl`) |
 | `js/i18n.js` | English and French: the EN \| FR switch, `t()` and its French dictionary, `loc()` for the data files |
 | `data/collections/<id>/` | a collection: `corpora.json` (descriptions, rights, Arvest folder) and `corpus/*.json` |
 | `sources/<id>/` | what each collection is built from (saved by hand: the build scripts never use the network) |
@@ -90,6 +97,22 @@ data files has a `fr` block; the notebook catalogue's French is in `tools/notebo
 (`make_notebooks.py` stops if a notebook has none). The notebooks themselves, and the records'
 descriptions, stay in their own language. The browser check opens every page in French and
 fails on anything left untranslated.
+
+## The encyclopedia
+
+`data/guides/encyclopedia.json` is built from the help of the Arvest playground
+(`src/lib/assets/*_encyclopedia.json`, made there by `tools/encyclopedia`), kept to what a
+public Arvest has: entries about features that are off in public builds, or served by the
+playground server, are left out (or keep only their note). Its French is in
+`sources/guides/encyclopedia.fr.json`.
+
+```bash
+python3 tools/build_encyclopedia.py --refresh ../arvest-playground   # copy the help, note its commit
+python3 tools/build_encyclopedia.py --missing /tmp/missing.json      # rebuild; list texts with no French
+```
+
+Translate what `--missing` lists into `encyclopedia.fr.json` and build again. Interface labels
+(Save, Document info…) stay in English in the French, as on Arvest's screens.
 
 ## Adding a collection
 

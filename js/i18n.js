@@ -5,7 +5,9 @@
 // - t("English text", { n: 3 }) gives the text in the page's language: FR below is keyed by the
 //   English, and {name}s are filled in. The HTML pages' own text and attributes (placeholder,
 //   aria-label, data-tip, title, alt, the meta description) are translated the same way when the
-//   page loads; an element with data-i18n-html is translated whole, its links included.
+//   page loads; an element with data-i18n-html is translated whole, its links included. Long
+//   texts (the guides) are written in both languages, data-lang="en" and "fr" (the CSS shows
+//   one); data-i18n-skip marks text that is the same in both (names, code).
 // - loc(obj, "field") reads a data file's field: obj.fr.field in French when there is one.
 //   Collections, corpora and the notebook catalogue carry their French in a `fr` block.
 // - Anything with no French stays English and is listed in window.__i18n_missing (the browser
@@ -81,7 +83,7 @@ function translate_page() {
         if (fr != null) el.innerHTML = fr;   // our own dictionary, never data
     }
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-        acceptNode: (n) => (n.parentElement.closest("script, style, svg, [data-i18n-html]") || !word(n.data) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+        acceptNode: (n) => (n.parentElement.closest("script, style, svg, [data-i18n-html], [data-lang], [data-i18n-skip]") || !word(n.data) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
     const nodes = [];
     while (walk.nextNode()) nodes.push(walk.currentNode);
@@ -90,7 +92,7 @@ function translate_page() {
         if (fr != null) n.data = n.data.replace(norm(n.data), fr);
     }
     for (const el of document.querySelectorAll(ATTRS.map((a) => `[${a}]`).join(","))) {
-        if (el.closest("svg")) continue;
+        if (el.closest("svg, [data-lang], [data-i18n-skip]")) continue;
         for (const a of ATTRS) {
             const v = el.getAttribute(a);
             if (v && word(v)) { const fr = one(v); if (fr != null) el.setAttribute(a, fr); }
@@ -127,6 +129,41 @@ const FR = {
     "Collections · Arvest Learn": "Collections · Arvest Learn",
     "Notebooks · Arvest Learn": "Notebooks · Arvest Learn",
     "Guides · Arvest Learn": "Guides · Arvest Learn",
+    "IIIF and the manifest · Arvest Learn": "IIIF et le manifeste · Arvest Learn",
+    "The Arvest ecosystem · Arvest Learn": "L'écosystème Arvest · Arvest Learn",
+    "Encyclopedia · Arvest Learn": "Encyclopédie · Arvest Learn",
+    "Quick reference · Arvest Learn": "Aide-mémoire · Arvest Learn",
+    "Guides": "Guides",
+    "Guide · 10 min": "Guide · 10 min",
+    "Guide · 8 min": "Guide · 8 min",
+    "10 min": "10 min",
+    "8 min": "8 min",
+    "/ Guides": "/ Guides",
+    "What IIIF is, how its image addresses work, and what a IIIF manifest holds, step by step.": "Ce qu'est IIIF, comment fonctionnent ses adresses d'images, et ce que contient un manifeste IIIF, pas à pas.",
+    "How Arvest works: the app, its API, where files live, and how Arvest Learn, notebooks and other IIIF tools connect to it.": "Comment fonctionne Arvest : l'application, son API, où vivent les fichiers, et comment Arvest Learn, les notebooks et d'autres outils IIIF s'y connectent.",
+    "Articles on IIIF and Arvest, challenges to build projects and workflows, a quick reference and the encyclopedia.": "Des articles sur IIIF et Arvest, des défis pour construire des projets et des méthodes, un aide-mémoire et l'encyclopédie.",
+    "Arvest's help in one searchable page: documents, the document editor, projects and workspaces.": "L'aide d'Arvest sur une page, avec recherche : documents, éditeur de documents, projets et espaces de travail.",
+    "Arvest on one page: where things are, the objects of a workspace, annotating, the keys and the IIIF addresses.": "Arvest sur une page : où sont les choses, les objets d'un espace de travail, l'annotation, les raccourcis et les adresses IIIF.",
+    "Search the encyclopedia: annotate, folder, controller…": "Chercher dans l'encyclopédie : annotate, folder, controller…",
+    "Search the encyclopedia": "Chercher dans l'encyclopédie",
+    "Nothing matches: try another word.": "Aucun résultat : essayez un autre mot.",
+    "{n} entries": "{n} entrées",
+    "{a} of {b} entries": "{a} entrées sur {b}",
+    "about {n} min": "environ {n} min",
+    "The steps ›": "Les étapes ›",
+    "For": "Pour qui",
+    "Steps": "Étapes",
+    "What you end with": "Ce que vous obtenez",
+    "Going further": "Pour aller plus loin",
+    "Uses": "Avec",
+    "Understand and practise": "Comprendre et s'exercer",
+    "How IIIF and Arvest work, challenges to build real projects, a quick reference and the encyclopedia.": "Comment fonctionnent IIIF et Arvest, des défis pour construire de vrais projets, un aide-mémoire et l'encyclopédie.",
+    "IIIF and the manifest": "IIIF et le manifeste",
+    "The Arvest ecosystem": "L'écosystème Arvest",
+    "Challenges": "Défis",
+    "Quick reference": "Aide-mémoire",
+    "Encyclopedia": "Encyclopédie",
+    "See the guides →": "Voir les guides →",
     "Open corpora and notebooks for workshops with Arvest: browse a collection, add documents to your Arvest account, work on them with a notebook.":
         "Corpus ouverts et notebooks pour les ateliers avec Arvest : parcourez une collection, ajoutez des documents à votre compte Arvest, travaillez dessus avec un notebook.",
     "The open corpora of Arvest Learn.": "Les corpus ouverts d'Arvest Learn.",
@@ -136,8 +173,8 @@ const FR = {
     "Notebooks": "Notebooks",
     "/ Collections": "/ Collections",
     "/ Notebooks": "/ Notebooks",
-    "1 · Find documents": "1 · Trouver des documents",
-    "2 · Work on them": "2 · Travailler dessus",
+    "Find documents": "Trouver des documents",
+    "Work on them": "Travailler dessus",
     "Open corpora from archives and libraries, ready for a workshop: browse them, choose documents, add them to your Arvest account.":
         "Des corpus ouverts de services d'archives et de bibliothèques, prêts pour un atelier : parcourez-les, choisissez des documents, ajoutez-les à votre compte Arvest.",
     "See the collections →": "Voir les collections →",

@@ -36,7 +36,7 @@ jobs:
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cd ../main
           # The pages and what they load; not the sources, tools, tests or notes.
-          cp index.html collections.html collection.html notebooks.html favicon.svg ../site/
+          cp *.html favicon.svg ../site/
           cp -r css js data notebooks ../site/
           touch ../site/.nojekyll
           if [ -d fonts ]; then cp -r fonts ../site/; fi

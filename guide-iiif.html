@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIIF and the manifest · Arvest Learn</title>
+<meta name="description" content="What IIIF is, how its image addresses work, and what a IIIF manifest holds, step by step.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var l="en";try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("arvest-learn-lang")||((navigator.languages||[navigator.language]).some(function(x){return /^fr\b/i.test(x)})?"fr":"en")}catch(e){}document.documentElement.lang=l==="fr"?"fr":"en"})();</script>
+<script src="js/dialog.js"></script>
+<script type="module" src="js/article.js"></script>
+</head>
+<body class="landing" data-page="guides">
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="">
+    <h1>Arvest Learn</h1>
+  </a>
+  <span class="crumb"><a href="guides.html">/ Guides</a></span>
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+    <a href="guides.html">Guides</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main class="landing-main article">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <marker id="m-fg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--fg2)"/></marker>
+      <marker id="m-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--accent)"/></marker>
+      <marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--accent2)"/></marker>
+      <!-- a building plan, drawn in a 320 × 240 box: the image the Image API serves -->
+      <g id="plan" style="color:var(--fg2)">
+        <rect x="0" y="0" width="320" height="240" style="fill:#f4ecd8"/>
+        <rect x="24" y="22" width="272" height="196" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="110" y="80" width="90" height="70" style="fill:#d9ead3" stroke="currentColor"/>
+        <path d="M24 80h86M200 80h96M24 150h86M200 150h96M110 22v58M200 22v58M155 150v68M240 150v68" fill="none" stroke="currentColor"/>
+        <path d="M60 218v-14h20v14M250 22v12h22v-12" fill="none" stroke="currentColor"/>
+        <path d="M262 160h22M262 166h22M262 172h22M262 178h22M262 184h22" stroke="currentColor"/>
+        <text x="132" y="120" style="font:italic 11px Georgia,serif;fill:#6b5b3e">cour</text>
+        <text x="40" y="56" style="font:italic 10px Georgia,serif;fill:#6b5b3e">boutique</text>
+        <text x="214" y="196" style="font:italic 10px Georgia,serif;fill:#6b5b3e">atelier</text>
+        <text x="120" y="236" style="font:italic 10px Georgia,serif;fill:#6b5b3e">rue Saint-Denis</text>
+      </g>
+      <filter id="grey"><feColorMatrix type="saturate" values="0"/></filter>
+      <clipPath id="crop-clip"><rect x="370" y="80" width="170" height="119"/></clipPath>
+    </defs>
+  </svg>
+
+  <header class="art-head">
+    <div data-lang="en">
+      <span class="kicker">Guide · about 10 minutes</span>
+      <h2 class="page-title">IIIF, and what a manifest holds</h2>
+      <p class="lead">Libraries, archives and museums publish millions of images with IIIF, the International Image Interoperability Framework. It is why a plan from the Archives nationales, a photograph from the Library of Congress and a programme scanned for a workshop can sit side by side in Arvest. Scroll: the diagram follows the text.</p>
+    </div>
+    <div data-lang="fr">
+      <span class="kicker">Guide · environ 10 minutes</span>
+      <h2 class="page-title">IIIF, et ce que contient un manifeste</h2>
+      <p class="lead">Bibliothèques, services d'archives et musées publient des millions d'images avec IIIF, l'International Image Interoperability Framework. C'est grâce à lui qu'un plan des Archives nationales, une photographie de la Bibliothèque du Congrès et un programme numérisé pour un atelier peuvent se côtoyer dans Arvest. Faites défiler : le schéma suit le texte.</p>
+    </div>
+  </header>
+
+  <!-- ============================================================ 1. shared doors -->
+  <h3 class="part-title"><span data-lang="en">1 · Why a shared standard</span><span data-lang="fr">1 · Pourquoi un standard commun</span></h3>
+  <section class="scrolly">
+    <div class="steps">
+      <div class="step" data-step="1">
+        <div data-lang="en"><h3>Each site, its own viewer</h3>
+          <p>Without a standard, an image published by an institution lives in that institution's viewer: its zoom, its page turner, its way of citing. To compare two documents from two places, you open two sites, and download what you can.</p></div>
+        <div data-lang="fr"><h3>Chaque site, sa visionneuse</h3>
+          <p>Sans standard, une image publiée par une institution vit dans la visionneuse de cette institution : son zoom, sa façon de tourner les pages, sa façon de citer. Pour comparer deux documents de deux endroits, on ouvre deux sites, et on télécharge ce qu'on peut.</p></div>
+      </div>
+      <div class="step" data-step="2">
+        <div data-lang="en"><h3>The same doors everywhere</h3>
+          <p>IIIF (say “triple-eye-eff”) is a set of shared web addresses and formats. An institution that publishes with IIIF opens the same doors as every other: any IIIF viewer (Mirador, Universal Viewer, Arvest…) can show any IIIF image, zoom into it, turn its pages and read its description, without copying it.</p></div>
+        <div data-lang="fr"><h3>Les mêmes portes partout</h3>
+          <p>IIIF (prononcez « triple-i-f ») est un ensemble d'adresses web et de formats communs. Une institution qui publie avec IIIF ouvre les mêmes portes que toutes les autres : n'importe quelle visionneuse IIIF (Mirador, Universal Viewer, Arvest…) peut montrer n'importe quelle image IIIF, zoomer dedans, tourner ses pages et lire sa description, sans la copier.</p></div>
+      </div>
+      <div class="step" data-step="3">
+        <div data-lang="en"><h3>Side by side, from anywhere</h3>
+          <p>So documents from different places can be laid out together, compared and annotated, each still served by its institution. That is what Arvest does with your documents: a cadastre plan, an FSA photograph and a theatre programme on one workspace.</p></div>
+        <div data-lang="fr"><h3>Côte à côte, d'où qu'ils viennent</h3>
+          <p>Des documents de lieux différents peuvent ainsi être disposés ensemble, comparés et annotés, chacun toujours servi par son institution. C'est ce que fait Arvest avec vos documents : un plan cadastral, une photographie de la FSA et un programme de théâtre sur un même espace de travail.</p></div>
+      </div>
+    </div>
+    <figure class="sfig">
+      <svg class="dia" viewBox="0 0 560 360" role="img" aria-label="IIIF: images from three institutions, shown by any viewer">
+        <!-- three institutions -->
+        <g>
+          <rect class="box" x="20" y="16" width="160" height="124" rx="6"/><rect class="soft" x="20" y="16" width="160" height="16" rx="6"/>
+          <text x="30" y="28" class="small"><tspan data-lang="en">a library</tspan><tspan data-lang="fr">une bibliothèque</tspan></text>
+          <rect class="pic" x="34" y="42" width="132" height="70"/><path d="M40 106l30-30 22 18 20-26 48 38z" style="fill:var(--bg2);opacity:.7"/>
+          <rect class="soft" x="34" y="118" width="132" height="12" rx="6"/>
+        </g>
+        <g>
+          <rect class="box" x="200" y="16" width="160" height="124" rx="6"/><rect class="soft" x="200" y="16" width="160" height="16" rx="6"/>
+          <text x="210" y="28" class="small"><tspan data-lang="en">an archive</tspan><tspan data-lang="fr">des archives</tspan></text>
+          <use href="#plan" transform="translate(214 42) scale(.41 .29)"/>
+          <rect class="soft" x="214" y="118" width="40" height="12"/><rect class="soft" x="258" y="118" width="40" height="12"/><rect class="soft" x="302" y="118" width="44" height="12"/>
+        </g>
+        <g>
+          <rect class="box" x="380" y="16" width="160" height="124" rx="6"/><rect class="soft" x="380" y="16" width="160" height="16" rx="6"/>
+          <text x="390" y="28" class="small"><tspan data-lang="en">a museum</tspan><tspan data-lang="fr">un musée</tspan></text>
+          <rect class="pic" x="404" y="42" width="56" height="88" style="opacity:.8"/><rect class="pic" x="466" y="42" width="56" height="88"/>
+          <circle cx="432" cy="70" r="12" style="fill:var(--bg2);opacity:.7"/>
+        </g>
+        <!-- step 1: locks -->
+        <g data-to="1">
+          <text x="50" y="176" class="small"><tspan data-lang="en">its own zoom, its own page turner, its own citation…</tspan><tspan data-lang="fr">son zoom, ses pages, sa façon de citer…</tspan></text>
+          <g class="pulse"><rect class="box" x="90" y="104" width="20" height="16" rx="3"/><path class="line" d="M94 104v-6a6 6 0 0 1 12 0v6"/>
+          <rect class="box" x="270" y="104" width="20" height="16" rx="3"/><path class="line" d="M274 104v-6a6 6 0 0 1 12 0v6"/>
+          <rect class="box" x="450" y="104" width="20" height="16" rx="3"/><path class="line" d="M454 104v-6a6 6 0 0 1 12 0v6"/></g>
+        </g>
+        <!-- step 2: IIIF -->
+        <g data-from="2">
+          <path class="acc flow" d="M100 140v46M280 140v46M460 140v46"/>
+          <rect x="20" y="190" width="520" height="34" rx="17" style="fill:var(--accent)"/>
+          <text x="280" y="211" text-anchor="middle" style="fill:var(--on-accent);font-weight:600">IIIF · Image API · Presentation API</text>
+          <path class="blue flow" d="M100 224v40M280 224v40M460 224v40"/>
+          <g><rect class="box" x="20" y="266" width="160" height="80" rx="6"/><text x="30" y="282" class="small">Mirador</text><rect class="pic" x="34" y="292" width="62" height="44"/><rect class="pic" x="102" y="292" width="62" height="44" style="opacity:.6"/></g>
+          <g><rect class="box" x="200" y="266" width="160" height="80" rx="6"/><text x="210" y="282" class="small">Universal Viewer</text><use href="#plan" transform="translate(214 292) scale(.41 .18)"/></g>
+          <g data-hl="3"><rect class="box" x="380" y="266" width="160" height="80" rx="6"/><text x="390" y="282" class="t" style="font-weight:600">Arvest</text></g>
+        </g>
+        <g data-from="3">
+          <rect class="pic" x="392" y="292" width="40" height="44"/>
+          <use href="#plan" transform="translate(438 292) scale(.16 .18)"/>
+          <rect class="pic" x="494" y="292" width="34" height="44" style="opacity:.75"/>
+          <path class="acc" d="M412 300l26 10M466 300l28 8" marker-end="url(#m-acc)"/>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 2. the Image API -->
+  <h3 class="part-title"><span data-lang="en">2 · An image is an address</span><span data-lang="fr">2 · Une image est une adresse</span></h3>
+  <section class="scrolly">
+    <div class="steps">
+      <div class="step" data-step="1">
+        <div data-lang="en"><h3>The Image API</h3>
+          <p>A IIIF image has a base address, its <em>service</em>. Four more parts ask for what you want of it: the <b>region</b>, the <b>size</b>, the <b>rotation</b> and the <b>quality</b>, then a format.</p>
+          <p><code>…/plan-42/full/max/0/default.jpg</code>: the whole image, as large as the server gives it, upright, in colour.</p></div>
+        <div data-lang="fr"><h3>L'Image API</h3>
+          <p>Une image IIIF a une adresse de base, son <em>service</em>. Quatre parties de plus demandent ce que vous en voulez : la <b>région</b>, la <b>taille</b>, la <b>rotation</b> et la <b>qualité</b>, puis un format.</p>
+          <p><code>…/plan-42/full/max/0/default.jpg</code> : l'image entière, aussi grande que le serveur la donne, droite, en couleur.</p></div>
+      </div>
+      <div class="step" data-step="2">
+        <div data-lang="en"><h3>A region</h3>
+          <p>Give a rectangle in pixels of the full image, <code>x,y,w,h</code>, and the server cuts it out: <code>…/plan-42/2600,1300,1800,1300/max/0/default.jpg</code> is the courtyard, nothing else. A detail can be cited by its address.</p></div>
+        <div data-lang="fr"><h3>Une région</h3>
+          <p>Donnez un rectangle en pixels de l'image entière, <code>x,y,l,h</code>, et le serveur le découpe : <code>…/plan-42/2600,1300,1800,1300/max/0/default.jpg</code>, c'est la cour, rien d'autre. Un détail peut se citer par son adresse.</p></div>
+      </div>
+      <div class="step" data-step="3">
+        <div data-lang="en"><h3>Size, rotation, quality</h3>
+          <p><code>!200,200</code> fits it in 200 × 200 pixels, <code>90</code> turns it a quarter, <code>gray</code> drops the colour: <code>…/2600,1300,1800,1300/!200,200/90/gray.jpg</code>. Nothing is stored for it: the server makes the picture when asked.</p></div>
+        <div data-lang="fr"><h3>Taille, rotation, qualité</h3>
+          <p><code>!200,200</code> la fait tenir dans 200 × 200 pixels, <code>90</code> la tourne d'un quart, <code>gray</code> retire la couleur : <code>…/2600,1300,1800,1300/!200,200/90/gray.jpg</code>. Rien n'est stocké pour cela : le serveur fabrique l'image à la demande.</p></div>
+      </div>
+      <div class="step" data-step="4">
+        <div data-lang="en"><h3>Deep zoom: tiles</h3>
+          <p>An image's <code>info.json</code> gives its full size and the tiles the server prepares. A viewer then asks only for the tiles in view, at the scale shown: a plan of 6,000 × 4,500 pixels opens at once and zooms smoothly, whatever its size.</p></div>
+        <div data-lang="fr"><h3>Le zoom profond : les tuiles</h3>
+          <p>Le <code>info.json</code> d'une image donne sa taille réelle et les tuiles que le serveur prépare. Une visionneuse ne demande alors que les tuiles visibles, à l'échelle affichée : un plan de 6 000 × 4 500 pixels s'ouvre aussitôt et se zoome sans à-coups, quelle que soit sa taille.</p></div>
+      </div>
+    </div>
+    <figure class="sfig">
+      <svg class="dia" viewBox="0 0 560 380" role="img" aria-label="An Image API address, and what each of its parts asks for">
+        <rect class="box" x="10" y="12" width="540" height="40" rx="20"/>
+        <text x="26" y="37" data-to="1" data-i18n-skip><tspan class="small">https://iiif.example.org/plan-42</tspan><tspan class="code">/full</tspan><tspan class="code">/max</tspan><tspan class="code">/0</tspan><tspan class="code">/default.jpg</tspan></text>
+        <text x="26" y="37" data-from="2" data-to="2"><tspan class="small">…/plan-42</tspan><tspan style="fill:var(--accent);font-weight:600">/2600,1300,1800,1300</tspan><tspan class="code">/max/0/default.jpg</tspan></text>
+        <text x="26" y="37" data-from="3" data-to="3"><tspan class="small">…/plan-42</tspan><tspan class="code">/2600,1300,1800,1300</tspan><tspan style="fill:var(--accent);font-weight:600">/!200,200/90/gray</tspan><tspan class="code">.jpg</tspan></text>
+        <text x="26" y="37" data-from="4"><tspan class="small">…/plan-42</tspan><tspan class="code">/3072,1024,1024,1024/256,/0/default.jpg</tspan><tspan class="small">  · info.json</tspan></text>
+        <!-- labels under the address -->
+        <g data-to="1"><text x="250" y="66" class="small"><tspan data-lang="en">region · size · rotation · quality.format</tspan><tspan data-lang="fr">région · taille · rotation · qualité.format</tspan></text></g>
+        <!-- the image -->
+        <use href="#plan" x="20" y="76"/>
+        <rect x="20" y="76" width="320" height="240" fill="none" style="stroke:var(--fg)"/>
+        <text x="20" y="336" class="small"><tspan data-lang="en">the full image: 6000 × 4500 pixels</tspan><tspan data-lang="fr">l'image entière : 6000 × 4500 pixels</tspan></text>
+        <!-- step 1: the whole image, as served -->
+        <g data-to="1">
+          <path class="acc" d="M344 196h20" marker-end="url(#m-acc)"/>
+          <use href="#plan" transform="translate(370 136) scale(.53)"/>
+          <rect x="370" y="136" width="170" height="127" fill="none" style="stroke:var(--accent)"/>
+        </g>
+        <!-- step 2: a region -->
+        <g data-from="2" data-to="3"><rect class="region" x="124" y="168" width="96" height="70"/></g>
+        <g data-from="2" data-to="2">
+          <path class="acc" d="M222 202h142" marker-end="url(#m-acc)"/>
+          <g clip-path="url(#crop-clip)"><use href="#plan" transform="translate(370 80) scale(1.77) translate(-104 -92)"/></g>
+          <rect x="370" y="80" width="170" height="119" fill="none" style="stroke:var(--accent)"/>
+          <text x="370" y="216" class="small"><tspan data-lang="en">only the courtyard</tspan><tspan data-lang="fr">seulement la cour</tspan></text>
+        </g>
+        <!-- step 3: size, rotation, quality -->
+        <g data-from="3" data-to="3">
+          <path class="acc" d="M222 202h176" marker-end="url(#m-acc)"/>
+          <g transform="rotate(90 460 200)" filter="url(#grey)">
+            <svg x="418" y="170" width="84" height="60" viewBox="104 92 96 70"><use href="#plan"/></svg>
+            <rect x="418" y="170" width="84" height="60" fill="none" style="stroke:var(--accent)"/>
+          </g>
+          <text x="420" y="270" class="small">!200,200 · 90 · gray</text>
+        </g>
+        <!-- step 4: tiles -->
+        <g data-from="4">
+          <path class="line" d="M100 76v240M180 76v240M260 76v240M20 156h320M20 236h320" style="stroke:var(--accent2);stroke-dasharray:3 3"/>
+          <rect x="100" y="156" width="80" height="80" class="pulse" style="fill:var(--accent2);fill-opacity:.25;stroke:var(--accent2)"/>
+          <rect x="180" y="156" width="80" height="80" class="pulse" style="fill:var(--accent2);fill-opacity:.25;stroke:var(--accent2);animation-delay:.4s"/>
+          <rect x="180" y="76" width="80" height="80" class="pulse" style="fill:var(--accent2);fill-opacity:.25;stroke:var(--accent2);animation-delay:.8s"/>
+          <rect class="box" x="360" y="80" width="186" height="150" rx="6"/>
+          <text x="372" y="100" class="code">info.json</text>
+          <text x="372" y="122" class="small">"width": 6000,</text>
+          <text x="372" y="138" class="small">"height": 4500,</text>
+          <text x="372" y="154" class="small">"tiles": [{</text>
+          <text x="384" y="170" class="small">"width": 1024,</text>
+          <text x="384" y="186" class="small">"scaleFactors": [1,2,4,8]</text>
+          <text x="372" y="202" class="small">}]</text>
+          <text x="360" y="252" class="small"><tspan data-lang="en">only the tiles in view are asked for</tspan><tspan data-lang="fr">seules les tuiles visibles sont demandées</tspan></text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 3. the manifest -->
+  <h3 class="part-title"><span data-lang="en">3 · The anatomy of a manifest</span><span data-lang="fr">3 · L'anatomie d'un manifeste</span></h3>
+  <section class="scrolly">
+    <div class="steps">
+      <div class="step" data-step="1">
+        <div data-lang="en"><h3>A manifest describes an object</h3>
+          <p>The Presentation API describes whole objects: a book, a dossier, a programme, a recording. Its document is the <b>manifest</b>, a JSON file at its own address (its <code>id</code>), with a <code>label</code>: the title, in one or more languages.</p></div>
+        <div data-lang="fr"><h3>Un manifeste décrit un objet</h3>
+          <p>La Presentation API décrit des objets entiers : un livre, un dossier, un programme, un enregistrement. Son document est le <b>manifeste</b>, un fichier JSON à sa propre adresse (son <code>id</code>), avec un <code>label</code> : le titre, en une ou plusieurs langues.</p></div>
+      </div>
+      <div class="step" data-step="2">
+        <div data-lang="en"><h3>What a reader needs to know</h3>
+          <p><code>metadata</code>: label and value pairs, shown as they are (date, place, call number…). <code>summary</code>: a short description. <code>rights</code>: the licence, as an address. <code>requiredStatement</code>: what must be shown with it, often the credit. <code>thumbnail</code> and <code>homepage</code>: a small picture, and the object's page on its institution's site.</p></div>
+        <div data-lang="fr"><h3>Ce qu'un lecteur doit savoir</h3>
+          <p><code>metadata</code> : des paires libellé et valeur, affichées telles quelles (date, lieu, cote…). <code>summary</code> : une courte description. <code>rights</code> : la licence, sous forme d'adresse. <code>requiredStatement</code> : ce qui doit être affiché avec, souvent le crédit. <code>thumbnail</code> et <code>homepage</code> : une petite image, et la page de l'objet sur le site de son institution.</p></div>
+      </div>
+      <div class="step" data-step="3">
+        <div data-lang="en"><h3>Canvases: the views</h3>
+          <p><code>items</code> lists the object's <b>canvases</b>, in order: one per page, side or view. A canvas is an empty surface with a size (<code>width</code>, <code>height</code>), and a <code>duration</code> when it is time-based, like a recording.</p></div>
+        <div data-lang="fr"><h3>Les canevas : les vues</h3>
+          <p><code>items</code> liste les <b>canevas</b> de l'objet, dans l'ordre : un par page, face ou vue. Un canevas est une surface vide avec une taille (<code>width</code>, <code>height</code>), et une <code>duration</code> quand il se déroule dans le temps, comme un enregistrement.</p></div>
+      </div>
+      <div class="step" data-step="4">
+        <div data-lang="en"><h3>Painting an image on a canvas</h3>
+          <p>The image is not the canvas: it is <b>painted</b> on it. Each canvas holds an annotation page, holding an annotation whose <code>motivation</code> is <code>painting</code>; its <code>body</code> is the image (with its Image API service, for zooming), its <code>target</code> the canvas.</p></div>
+        <div data-lang="fr"><h3>Peindre une image sur un canevas</h3>
+          <p>L'image n'est pas le canevas : elle est <b>peinte</b> dessus. Chaque canevas contient une page d'annotations, qui contient une annotation dont la <code>motivation</code> est <code>painting</code> ; son <code>body</code> est l'image (avec son service Image API, pour zoomer), sa <code>target</code> le canevas.</p></div>
+      </div>
+      <div class="step" data-step="5">
+        <div data-lang="en"><h3>Video and sound too</h3>
+          <p>The same goes for time: a canvas with a <code>duration</code> is painted with a video or a sound. This is how a manifest holds the programme of a performance and an excerpt of it together.</p></div>
+        <div data-lang="fr"><h3>La vidéo et le son aussi</h3>
+          <p>Il en va de même pour le temps : un canevas avec une <code>duration</code> est peint d'une vidéo ou d'un son. C'est ainsi qu'un manifeste réunit le programme d'un spectacle et un extrait de celui-ci.</p></div>
+      </div>
+      <div class="step" data-step="6">
+        <div data-lang="en"><h3>Annotations on a region</h3>
+          <p>Other annotations say something about the canvas: a comment, a transcription, a tag. Their <code>motivation</code> is <code>commenting</code> (or <code>tagging</code>…), and their target can be a region: <code>canvas-1#xywh=200,620,560,400</code>, the rectangle of the photograph.</p></div>
+        <div data-lang="fr"><h3>Des annotations sur une région</h3>
+          <p>D'autres annotations disent quelque chose du canevas : un commentaire, une transcription, une étiquette. Leur <code>motivation</code> est <code>commenting</code> (ou <code>tagging</code>…), et leur cible peut être une région : <code>canvas-1#xywh=200,620,560,400</code>, le rectangle de la photographie.</p></div>
+      </div>
+      <div class="step" data-step="7">
+        <div data-lang="en"><h3>…or on a moment</h3>
+          <p>On a canvas with a duration, the target is a moment: <code>canvas-3#t=12,18</code>, from the twelfth to the eighteenth second. A viewer shows the note while that moment plays.</p></div>
+        <div data-lang="fr"><h3>…ou sur un moment</h3>
+          <p>Sur un canevas qui a une durée, la cible est un moment : <code>canvas-3#t=12,18</code>, de la douzième à la dix-huitième seconde. Une visionneuse affiche la note pendant que ce moment se joue.</p></div>
+      </div>
+      <div class="step" data-step="8">
+        <div data-lang="en"><h3>In Arvest: one document, one manifest</h3>
+          <p>Every Arvest document is a IIIF manifest. What you upload, Arvest wraps in one; what you link from a library stays the library's own. A document's address is in its info (in a project: Object info › Source), to open it in any other IIIF viewer. Annotations made in the document editor become part of its manifest; those made in a workspace stay with the project.</p></div>
+        <div data-lang="fr"><h3>Dans Arvest : un document, un manifeste</h3>
+          <p>Chaque document Arvest est un manifeste IIIF. Ce que vous téléversez, Arvest l'enveloppe dans un manifeste ; ce que vous liez depuis une bibliothèque reste celui de la bibliothèque. L'adresse d'un document est dans ses informations (dans un projet : Object info › Source), pour l'ouvrir dans n'importe quelle autre visionneuse IIIF. Les annotations faites dans l'éditeur de documents entrent dans son manifeste ; celles faites dans un espace de travail restent avec le projet.</p></div>
+      </div>
+    </div>
+    <figure class="sfig">
+      <svg class="dia" viewBox="0 0 560 430" role="img" aria-label="A IIIF manifest: its description, its canvases, what is painted on them and the annotations on them">
+        <rect class="box" x="8" y="8" width="544" height="414" rx="8" data-hl="1 8"/>
+        <text x="20" y="32" class="big">Manifest</text>
+        <text x="100" y="31" class="code" data-i18n-skip>id: https://…/cafe-muller-1995/manifest.json</text>
+        <text x="20" y="52" class="small" data-i18n-skip>label: { "fr": ["Café Müller, Avignon 1995"] }</text>
+        <g data-from="8"><rect x="388" y="16" width="156" height="22" rx="11" style="fill:var(--accent)"/><text x="466" y="31" text-anchor="middle" style="fill:var(--on-accent);font-size:10.5px"><tspan data-lang="en">= one Arvest document</tspan><tspan data-lang="fr">= un document Arvest</tspan></text></g>
+        <!-- step 2: description -->
+        <g data-from="2" data-hl="2">
+          <rect class="soft" x="16" y="62" width="528" height="86" rx="5"/>
+          <text x="26" y="80" class="code">metadata</text><text x="150" y="80" class="small">Date: 1995 · <tspan data-lang="en">Place</tspan><tspan data-lang="fr">Lieu</tspan>: Avignon</text>
+          <text x="26" y="96" class="code">summary</text><text x="150" y="96" class="small"><tspan data-lang="en">The programme, and an excerpt of the performance</tspan><tspan data-lang="fr">Le programme, et un extrait du spectacle</tspan></text>
+          <text x="26" y="112" class="code">rights</text><text x="150" y="112" class="small">http://creativecommons.org/licenses/by-nc-nd/4.0/</text>
+          <text x="26" y="128" class="code">requiredStatement</text><text x="150" y="128" class="small"><tspan data-lang="en">Credit: Rennes 2 University</tspan><tspan data-lang="fr">Crédit : Université Rennes 2</tspan></text>
+          <text x="26" y="144" class="code">thumbnail · homepage</text>
+        </g>
+        <!-- step 3: canvases -->
+        <g data-from="3">
+          <text x="20" y="168" class="code">items</text>
+          <rect class="soft" x="20" y="176" width="170" height="232" rx="3" style="stroke-dasharray:4 3" data-hl="3"/>
+          <text x="26" y="190" class="small">Canvas 1 · 1600 × 2200</text>
+          <rect class="soft" x="202" y="176" width="120" height="166" rx="3" style="stroke-dasharray:4 3"/>
+          <text x="208" y="190" class="small">Canvas 2</text>
+          <rect class="soft" x="334" y="176" width="210" height="128" rx="3" style="stroke-dasharray:4 3"/>
+          <text x="340" y="190" class="small">Canvas 3 · duration 92</text>
+        </g>
+        <!-- step 4: painting -->
+        <g data-from="4">
+          <rect x="30" y="198" width="150" height="176" style="fill:#efe6d2"/>
+          <rect x="44" y="212" width="122" height="10" class="ink"/><rect x="44" y="228" width="84" height="6" style="fill:var(--fg2)"/>
+          <rect x="44" y="244" width="122" height="84" style="fill:#3d3d3d"/><circle cx="80" cy="276" r="10" style="fill:#bbb"/><path d="M72 328l8-40 10 40z" style="fill:#bbb"/><path d="M118 328l14-30 14 30z" style="fill:#999"/>
+          <rect x="44" y="338" width="110" height="4" style="fill:var(--fg3)"/><rect x="44" y="348" width="90" height="4" style="fill:var(--fg3)"/>
+          <rect x="212" y="198" width="100" height="134" style="fill:#efe6d2"/>
+          <rect x="222" y="210" width="80" height="4" style="fill:var(--fg3)"/><rect x="222" y="220" width="70" height="4" style="fill:var(--fg3)"/><rect x="222" y="230" width="76" height="4" style="fill:var(--fg3)"/><rect x="222" y="246" width="80" height="50" style="fill:#5a5a5a"/>
+          <text x="26" y="398" class="code" data-hl="4">page › painting › Image</text>
+        </g>
+        <!-- step 5: a video canvas -->
+        <g data-from="5">
+          <rect x="342" y="196" width="194" height="100" style="fill:#222"/><path d="M428 230v32l26-16z" style="fill:#fff"/>
+          <path class="line" d="M342 318h194"/><path class="line" d="M342 313v10M536 313v10"/>
+          <text x="338" y="334" class="small">0 s</text><text x="520" y="334" class="small">92 s</text>
+          <text x="400" y="314" class="code" data-hl="5">painting › Video</text>
+        </g>
+        <!-- step 6: a region -->
+        <g data-from="6">
+          <rect class="region" x="42" y="242" width="126" height="88"/>
+          <path class="acc" d="M168 300C200 330 210 352 216 358" marker-end="url(#m-acc)"/>
+          <rect class="box" x="210" y="352" width="190" height="56" rx="5" data-hl="6"/>
+          <text x="220" y="369" class="code">commenting</text>
+          <text x="220" y="384" class="small"><tspan data-lang="en">“The 1995 cast”</tspan><tspan data-lang="fr">« La distribution de 1995 »</tspan></text>
+          <text x="220" y="400" class="small">canvas-1#xywh=200,620,560,400</text>
+        </g>
+        <!-- step 7: a moment -->
+        <g data-from="7">
+          <path d="M368 318h14" style="stroke:var(--accent);stroke-width:7"/>
+          <path class="acc" d="M376 324C380 336 400 344 412 348" marker-end="url(#m-acc)"/>
+          <rect class="box" x="412" y="338" width="132" height="58" rx="5" data-hl="7"/>
+          <text x="422" y="355" class="code">canvas-3#t=12,18</text>
+          <text x="422" y="371" class="small"><tspan data-lang="en">“She crosses the</tspan><tspan data-lang="fr">« Elle traverse la</tspan></text>
+          <text x="422" y="386" class="small"><tspan data-lang="en">stage, eyes shut”</tspan><tspan data-lang="fr">scène, yeux fermés »</tspan></text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="prose">
+    <div data-lang="en">
+      <h3>The same manifest, as JSON</h3>
+      <p>Shortened: one canvas, its painted image and a comment on a region. The parts named above are in purple.</p>
+    </div>
+    <div data-lang="fr">
+      <h3>Le même manifeste, en JSON</h3>
+      <p>Abrégé : un canevas, son image peinte et un commentaire sur une région. Les parties nommées plus haut sont en violet.</p>
+    </div>
+<pre data-i18n-skip>{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "<b>id</b>": "https://example.org/cafe-muller-1995/manifest.json",
+  "type": "Manifest",
+  "<b>label</b>": { "fr": ["Café Müller, Avignon 1995"] },
+  "<b>metadata</b>": [{ "label": { "en": ["Place"] }, "value": { "none": ["Avignon"] } }],
+  "<b>rights</b>": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "<b>requiredStatement</b>": { "label": { "en": ["Credit"] }, "value": { "en": ["Rennes 2 University"] } },
+  "<b>items</b>": [{
+    "id": "https://example.org/cafe-muller-1995/canvas-1",
+    "type": "<b>Canvas</b>", "width": 1600, "height": 2200,
+    "items": [{
+      "type": "AnnotationPage",
+      "items": [{
+        "type": "Annotation", "<b>motivation</b>": "painting",
+        "<b>body</b>": { "id": "https://iiif.example.org/programme-1995-p1/full/max/0/default.jpg", "type": "Image",
+                  "service": [{ "id": "https://iiif.example.org/programme-1995-p1", "type": "ImageService3" }] },
+        "<b>target</b>": "https://example.org/cafe-muller-1995/canvas-1"
+      }]
+    }],
+    "<b>annotations</b>": [{
+      "type": "AnnotationPage",
+      "items": [{
+        "type": "Annotation", "<b>motivation</b>": "commenting",
+        "body": { "type": "TextualBody", "value": "The 1995 cast", "language": "en" },
+        "<b>target</b>": "https://example.org/cafe-muller-1995/canvas-1#xywh=200,620,560,400"
+      }]
+    }]
+  }]
+}</pre>
+    <div data-lang="en">
+      <h3>Try it</h3>
+      <ul>
+        <li>Open a document's manifest from Arvest (its address, in its info) in your browser: it is this JSON.</li>
+        <li>The notebook <a href="notebooks.html#create-image-manifest">Create a IIIF manifest from an image</a> builds one step by step, and <a href="notebooks.html#link-online-manifests">Add IIIF manifests from libraries and museums</a> brings others' into your account.</li>
+        <li>More: <a href="https://iiif.io/get-started/" target="_blank" rel="noopener">iiif.io, Get started ↗</a>, and the specifications of the <a href="https://iiif.io/api/image/3.0/" target="_blank" rel="noopener">Image API ↗</a> and the <a href="https://iiif.io/api/presentation/3.0/" target="_blank" rel="noopener">Presentation API ↗</a>.</li>
+      </ul>
+    </div>
+    <div data-lang="fr">
+      <h3>À vous</h3>
+      <ul>
+        <li>Ouvrez dans votre navigateur le manifeste d'un document Arvest (son adresse, dans ses informations) : c'est ce JSON.</li>
+        <li>Le notebook <a href="notebooks.html#create-image-manifest">Créer un manifeste IIIF à partir d'une image</a> en construit un pas à pas, et <a href="notebooks.html#link-online-manifests">Ajouter des manifestes IIIF de bibliothèques et de musées</a> fait entrer ceux des autres dans votre compte.</li>
+        <li>Pour aller plus loin : <a href="https://iiif.io/get-started/" target="_blank" rel="noopener">iiif.io, Get started ↗</a>, et les spécifications de l'<a href="https://iiif.io/api/image/3.0/" target="_blank" rel="noopener">Image API ↗</a> et de la <a href="https://iiif.io/api/presentation/3.0/" target="_blank" rel="noopener">Presentation API ↗</a>.</li>
+      </ul>
+    </div>
+  </section>
+  <nav class="art-next">
+    <a class="btn create" href="guide-ecosystem.html"><span data-lang="en">Next: the Arvest ecosystem →</span><span data-lang="fr">Suite : l'écosystème Arvest →</span></a>
+    <a class="btn ghost" href="guides.html"><span data-lang="en">All the guides</span><span data-lang="fr">Tous les guides</span></a>
+  </nav>
+  <footer class="landing-foot" data-i18n-html>Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
+</main>
+</body>
+</html>

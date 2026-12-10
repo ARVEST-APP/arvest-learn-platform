@@ -498,6 +498,36 @@ try {
         `with its two pages, given in full (${pages[0]?.value})`);
     await shot("16_cafe_muller_programme");
 
+    // The guides: the hub's challenges, an article's diagram following the text, the reference,
+    // the encyclopedia and its search.
+    await send("Page.navigate", { url: PAGE + "guides.html#ch-cadastre" });
+    check(await until(`document.querySelectorAll("#ch-projects .ch").length === 5 && document.querySelectorAll("#ch-workflows .ch").length === 3`), "the guides list five projects and three workflows");
+    check(await until(`document.getElementById("ch-cadastre")?.open === true && document.querySelectorAll("#ch-cadastre .ch-body li").length === 6`), "a challenge's link opens it, with its steps");
+    check(await js(`[...document.querySelectorAll(".ch-body .uses a")].every((a) => ["collection.html?c=", "notebooks.html#", "guide-", "reference.html", "collections.html"].some((p) => a.getAttribute("href").startsWith(p)))`), "challenges link to this site's collections, notebooks and guides");
+    await shot("20_guides");
+    await send("Page.navigate", { url: PAGE + "guide-iiif.html" });
+    check(await until(`document.querySelectorAll(".scrolly").length === 3 && document.querySelectorAll(".sfig .dots button").length === 15`), "the IIIF guide: three diagrams, fifteen steps");
+    await js(`document.querySelectorAll(".scrolly")[2].querySelector('.step[data-step="6"]').scrollIntoView({ block: "center" })`);
+    check(await until(`(() => { const f = document.querySelectorAll(".scrolly")[2]; return f.querySelector('.step[data-step="6"]').classList.contains("on") && !f.querySelector('svg [data-from="6"]').classList.contains("off") && f.querySelector('svg [data-from="7"]').classList.contains("off"); })()`),
+        "scrolling to a step shows its part of the diagram, not the next one's");
+    check(await js(`getComputedStyle(document.querySelector('.art-head [data-lang="fr"]')).display === "none"`), "the English page hides the French text");
+    await shot("21_guide_iiif");
+    await send("Page.navigate", { url: PAGE + "guide-ecosystem.html" });
+    check(await until(`document.querySelectorAll(".scrolly .step").length === 7 && document.querySelector(".step.on")?.dataset.step === "1"`), "the ecosystem guide starts at its first step");
+    await js(`document.querySelector('.step[data-step="5"]').scrollIntoView({ block: "center" })`);
+    await until(`document.querySelector(".step.on")?.dataset.step === "5"`);
+    await shot("22_guide_ecosystem");
+    await js(`document.querySelector('.step[data-step="7"]').scrollIntoView({ block: "center" })`);
+    await until(`document.querySelector(".step.on")?.dataset.step === "7"`);
+    await shot("22b_guide_ecosystem_end");
+    await send("Page.navigate", { url: PAGE + "reference.html" });
+    check(await until(`document.querySelectorAll(".ref").length === 8`), "the quick reference: eight cards");
+    await send("Page.navigate", { url: PAGE + "encyclopedia.html" });
+    check(await until(`document.querySelectorAll(".enc-item").length === 103 && /103 entries/.test(document.getElementById("enc-count").textContent)`), "the encyclopedia: 103 entries");
+    await js(`(() => { const q = document.getElementById("enc-q"); q.value = "controller"; q.dispatchEvent(new Event("input")); })()`);
+    check(await until(`(() => { const shown = [...document.querySelectorAll(".enc-item")].filter((x) => !x.hidden); return shown.length > 0 && shown.length < 15 && shown.every((x) => x.open); })()`), "its search keeps and opens the entries that match");
+    await shot("23_encyclopedia");
+
     // In French: every page, nothing left in English (window.__i18n_missing), the switch back.
     const no_missing = async (what) => {
         const left = await js(`[...(window.__i18n_missing ?? [])]`);
@@ -537,6 +567,26 @@ try {
     await until(`document.querySelectorAll("#filters .facet").length > 2`);
     await no_missing("a collection");
     await shot("19_fr_collection");
+    await send("Page.navigate", { url: PAGE + "guides.html" });
+    check(await until(`/Deux représentations, un même geste/.test(document.getElementById("ch-projects").textContent) && /Guides/.test(document.querySelector(".topnav").textContent)`), "the guides in French");
+    await no_missing("the guides");
+    await send("Page.navigate", { url: PAGE + "guide-iiif.html" });
+    check(await until(`/L'anatomie d'un manifeste/.test(document.body.innerText) && !/The anatomy of a manifest/.test(document.body.innerText)`), "an article in French only");
+    await no_missing("an article");
+    await shot("24_fr_guide");
+    await send("Page.navigate", { url: PAGE + "guide-ecosystem.html" });
+    await until(`document.querySelectorAll(".scrolly .step").length === 7`);
+    await js(`document.querySelector('.step[data-step="7"]').scrollIntoView({ block: "center" })`);
+    await until(`document.querySelector(".step.on")?.dataset.step === "7"`);
+    await shot("25_fr_ecosystem");
+    await send("Page.navigate", { url: PAGE + "encyclopedia.html" });
+    check(await until(`document.querySelectorAll(".enc-item").length === 103 && /Qu'est-ce qu'un document/.test(document.getElementById("enc").textContent)`), "the encyclopedia in French");
+    await no_missing("the encyclopedia");
+    await send("Page.navigate", { url: PAGE + "reference.html" });
+    check(await until(`/Aide-mémoire/.test(document.body.innerText)`), "the quick reference in French");
+    await no_missing("the quick reference");
+    await send("Page.navigate", { url: PAGE + "collection.html?c=fsa" });
+    await until(`document.querySelectorAll(".card").length > 10`);
     await click('.lang button[lang="en"]');
     check(await until(`document.documentElement.lang === "en" && /Corpora/.test(document.querySelector(".rail").textContent) && localStorage.getItem("arvest-learn-lang") === "en"`, 8000), "EN switches back, and is kept");
 

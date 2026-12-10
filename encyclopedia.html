@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encyclopedia · Arvest Learn</title>
+<meta name="description" content="Arvest's help in one searchable page: documents, the document editor, projects and workspaces.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>(function(){var l="en";try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("arvest-learn-lang")||((navigator.languages||[navigator.language]).some(function(x){return /^fr\b/i.test(x)})?"fr":"en")}catch(e){}document.documentElement.lang=l==="fr"?"fr":"en"})();</script>
+<script src="js/dialog.js"></script>
+<script type="module" src="js/guides.js"></script>
+</head>
+<body class="landing" data-page="guides" data-sub="encyclopedia">
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="">
+    <h1>Arvest Learn</h1>
+  </a>
+  <span class="crumb"><a href="guides.html">/ Guides</a></span>
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+    <a href="guides.html">Guides</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main class="landing-main">
+  <div class="nb-head">
+    <h2 class="page-title"><span data-lang="en">Encyclopedia</span><span data-lang="fr">Encyclopédie</span></h2>
+    <p data-lang="en">Arvest's own help, as the Arvest playground shows it, kept to what a public Arvest has. Buttons and tabs are named as on screen.</p>
+    <p data-lang="fr">L'aide d'Arvest elle-même, telle que la montre le playground d'Arvest, limitée à ce qu'a un Arvest public. Les boutons et les onglets sont nommés comme à l'écran (en anglais).</p>
+  </div>
+  <div class="enc-tools">
+    <input type="search" id="enc-q" placeholder="Search the encyclopedia: annotate, folder, controller…" aria-label="Search the encyclopedia" autocomplete="off">
+    <span class="muted" id="enc-count"></span>
+  </div>
+  <p class="enc-empty" id="enc-empty" hidden>Nothing matches: try another word.</p>
+  <div id="enc"></div>
+  <footer class="landing-foot" data-i18n-html>Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms; the notebooks are in <a href="https://github.com/ARVEST-APP/arvest-learn-platform" target="_blank" rel="noopener">the repository</a>.</footer>
+</main>
+</body>
+</html>
