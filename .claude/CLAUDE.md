@@ -8,8 +8,10 @@ collection is browsed in `collection.html?c=<id>` (`js/app.js`), from
 `sources/<id>/` (gitignored downloads; `LINKS.md` says what to save).
 
 Started 2026-12-10 as `pictoria-browser` for the PictorIA hackathon (Archives nationales,
-16-18 Dec 2026), renamed arvest-learn-platform the same day. No GitHub remote yet: the target
-is `ARVEST-APP/arvest-learn-platform` (the Colab links and the diagrams (GitHub Pages) assume it).
+16-18 Dec 2026), renamed arvest-learn-platform the same day. Remote: https://github.com/ARVEST-APP/arvest-learn-platform
+(first pushed 2026-12-10, after stripping the AN downloads from history; the pre-rewrite repo is
+`../arvest-learn-platform-before-history-rewrite.bundle`). Pushes to main publish the site to the
+gh-pages branch (`.github/workflows/pages.yml`) → https://arvest-app.github.io/arvest-learn-platform/.
 
 ## Rules
 
@@ -25,6 +27,7 @@ is `ARVEST-APP/arvest-learn-platform` (the Colab links and the diagrams (GitHub 
 
 ## State (2026-12-10)
 
+- The account (Connect to Arvest) is in every page's top bar (`js/account.js`).
 - Runner serves it locally: project `arvest-learn`, http://localhost:3030.
 - PictorIA: built, 8 corpora (`tools/build_pictoria.py`). Petit Parisien and Sûreté await the AN.
 - FSA / OWI: built, 5 corpora from Jacob's saved LoC search pages (`tools/build_fsa.py`; only

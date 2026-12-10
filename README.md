@@ -4,9 +4,11 @@ Open corpora and notebooks for workshops with [Arvest](https://arvest.app): brow
 collection, add the documents you need to your own Arvest account, then work on them with a
 notebook in Google Colab. A static site (GitHub Pages); it changes nothing in Arvest.
 
+- **Every page's top bar** connects to Arvest (`js/account.js`): the session stays in the
+  tab, from page to page.
 - **The home page** (`index.html`): two overviews, each opening its page:
   `collections.html` (the collections, `data/platform.json`) and `notebooks.html` (the
-  notebooks, `notebooks/catalogue.json`, filtered by task, media and collection). One script,
+  notebooks, `notebooks/catalogue.json`, one tab per kind, narrowed by task). One script,
   `js/landing.js`, draws all three (`<body data-page>`).
 - **A collection** (`collection.html?c=<id>`, `js/app.js`): its corpora, from
   `data/collections/<id>/corpora.json` (descriptions, rights, address templates, Arvest folder)
@@ -93,7 +95,7 @@ Written in `tools/make_notebooks.py`, never edited in Colab: run it after a chan
 in four sections (`notebooks/arvest/`, `workflows/`, `pictoria/`, `fsa/`), all in one layout:
 an animated diagram (`notebooks/schemas/*.svg`, from `tools/notebook_schemas.py`, shown from
 GitHub Pages since Colab won't show SVGs from raw.githubusercontent), what it does and needs,
-Setup, numbered steps, Back in Arvest, Clean up.
+Setup (folded: Colab shows only its title), numbered steps, Back in Arvest, Clean up.
 
 - They use the **online Arvest**: `connect()` asks for the email and password when it runs
   (`input`, `getpass`; nothing stored). `ARVEST_API`, `ARVEST_EMAIL`… in the environment point
@@ -118,6 +120,12 @@ Without them the page falls back to a system monospace. Copy them from
 
 ## Publishing
 
-GitHub Pages from the repository's root (all paths are relative), as
-`ARVEST-APP/arvest-learn-platform`. Before publishing: the fonts decided, the page read once on
-arvest.app with a test account, each notebook run once in Colab.
+https://arvest-app.github.io/arvest-learn-platform/ (GitHub Pages; all paths are relative).
+Every push to `main` runs `.github/workflows/pages.yml`, which commits the files the site serves
+(the pages, `css/`, `js/`, `data/`, `notebooks/`; not the sources, tools, tests or notes) to the
+`gh-pages` branch; Pages serves that branch (Settings › Pages › Deploy from a branch ›
+`gh-pages`, `/ (root)`). The notebooks' Colab links read `main`; their diagrams come from Pages.
+
+Arvest's fonts are not in git, so the published site uses a system monospace until their licence
+is settled. Before a workshop: the page tried once on arvest.app with a test account, each
+notebook run once in Colab.

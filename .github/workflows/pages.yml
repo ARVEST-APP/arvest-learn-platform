@@ -1,0 +1,52 @@
+# Publishes the site: on every push to main, the files the site serves are committed to the
+# gh-pages branch (one commit per push, only when something changed). GitHub Pages serves
+# that branch: Settings › Pages › Deploy from a branch › gh-pages, / (root).
+name: Publish to gh-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          path: main
+
+      - name: Check out gh-pages (if it exists yet)
+        run: |
+          git clone --quiet --depth 1 --branch gh-pages \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site \
+          || { git init --quiet -b gh-pages site; }
+
+      - name: Copy the site's files
+        run: |
+          cd site
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cd ../main
+          # The pages and what they load; not the sources, tools, tests or notes.
+          cp index.html collections.html collection.html notebooks.html favicon.svg ../site/
+          cp -r css js data notebooks ../site/
+          touch ../site/.nojekyll
+          if [ -d fonts ]; then cp -r fonts ../site/; fi
+
+      - name: Commit and push gh-pages
+        run: |
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit --quiet -m "Site from ${GITHUB_SHA::7}: $(cd ../main && git log -1 --format=%s)"
+          git push --quiet "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gh-pages
