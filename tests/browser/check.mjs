@@ -304,6 +304,11 @@ try {
     check(await js(`document.querySelectorAll(".card.picked").length === 4`), "Shift-click chooses all from the last one");
     await key("Escape", "Escape");
     check(await until(`document.querySelectorAll(".card.picked").length === 0`), "Esc lets go of them");
+    await click(".card:nth-child(1) .card-title", { modifiers: 4 });
+    await click(".card:nth-child(3) .card-title", { modifiers: 8 });
+    check(await js(`document.querySelectorAll(".card.picked").length === 3`), "Shift-click again: three chosen");
+    await click("#count");
+    check(await until(`document.querySelectorAll(".card.picked").length === 0 && document.getElementById("selbar").hidden`), "a click on empty space lets go of them too");
 
     // The list: columns sort by a click on their title, again the other way.
     await click("#view-list");

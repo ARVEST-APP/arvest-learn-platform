@@ -1014,15 +1014,19 @@ async function start() {
     $("all-corpora").addEventListener("click", () => Object.keys(built).forEach((id) => { if (!state.corpora.has(id)) toggle_corpus(id, true); }));
     $("no-corpora").addEventListener("click", () => { state.corpora.clear(); state.filters = {}; save_prefs(); draw_corpora(); refresh(); });
     $("clear-filters").addEventListener("click", () => { state.filters = {}; state.years = [null, null]; state.images_only = true; state.page = 0; refresh(); });
-    // A click anywhere off the record card closes it: on another card it opens that one instead;
-    // in a dialog, a menu, a message or the selection bar it does nothing to the card.
+    // A click off the records closes the record card (on another card it opens that one instead)
+    // and, on empty space (not a button, a field or a link), lets go of the records chosen, as in
+    // a file browser. In a dialog, a menu, a message or the selection bar it does neither.
     document.addEventListener("click", (e) => {
-        if (!state.open || !e.isTrusted) return;
+        if (!e.isTrusted || !document.contains(e.target)) return;   // (a button redrawn by its own click)
         if (e.target.closest(".detail, .card, .lrow, .list thead, .modal-back, .adlg-back, .menu, .toast, #selbar, .splitter")) return;
-        if (!document.contains(e.target)) return;   // a button redrawn by its own click
-        state.open = null;
-        draw_detail();
-        draw_results();
+        if (state.open) { state.open = null; draw_detail(); draw_results(); }
+        if (state.picked.size && !e.target.closest("button, input, a, label, select, textarea, .rail, .chip")) {
+            state.picked.clear();
+            state.anchor = null;
+            draw_results();
+            draw_selbar();
+        }
     });
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && state.open && !document.querySelector(".modal-back,.adlg-back,.menu")) { state.open = null; draw_detail(); draw_results(); }
