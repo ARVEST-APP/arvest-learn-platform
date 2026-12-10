@@ -178,6 +178,11 @@ def need(*packages):
     missing = [p[1] for p in packages if importlib.util.find_spec(p[0]) is None or (len(p) > 2 and old(p[0], p[2]))]
     if missing:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "--disable-pip-version-check", *missing], check=True)
+        # A version loaded earlier in this session would stay in memory: forget it, so the new one is imported.
+        importlib.invalidate_caches()
+        for p in packages:
+            for name in [m for m in sys.modules if m == p[0] or m.startswith(p[0] + ".")]:
+                del sys.modules[name]
 """
 PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
 PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
