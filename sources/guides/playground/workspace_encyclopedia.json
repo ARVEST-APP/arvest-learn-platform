@@ -1,0 +1,286 @@
+{
+    "sections": [
+        {
+            "section_label": "Project overview",
+            "section_description": "What a project and its workspaces are, the modes, and keeping your work.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What is a project?",
+                    "state": "closed",
+                    "item_content": "<p>A project holds one or more <strong>workspaces</strong>: open canvases on which you lay out documents at any size, add comments, metadata boxes, controls, maps and timelines around them, link them, annotate them, and present the result.</p><p>Your documents stay in the Documents page: a project only shows them, so the same document can be in several projects and workspaces.</p>"
+                },
+                {
+                    "item_label": "Edit, draw and presentation modes",
+                    "state": "closed",
+                    "item_content": "<p>The bar at the bottom switches mode:</p><ul><li><strong>Edit mode</strong>: add, move, resize, rotate and link objects.</li><li><strong>Draw mode</strong>: draw on the workspace (see Drawing).</li><li><strong>Presentation mode</strong>: the objects are fixed, to show and explore the workspace without changing it.</li></ul><p><kbd>Cmd</kbd> + <kbd>E</kbd> (Mac) switches between edit and presentation.</p>"
+                },
+                {
+                    "item_label": "Several workspaces in a project",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Project</strong> tab (left side) shows the project's workspaces on a timeline by date and time: open one, go to the one before or after (<em>‹ Earlier</em>, <em>Later ›</em>), add one (with its name, date and, if you like, time), rename it, change its date or time, duplicate or delete it. Its <strong>Documents</strong> part chooses which of your documents the project uses (<strong>Add documents</strong> then offers only those).</p><p>Each keeps its own view; <strong>Save</strong> saves them all. A Button object can open another workspace (Object info › <em>When clicked</em>).</p>"
+                },
+                {
+                    "item_label": "Saving your work",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Project info</strong> tab (left side) shows the project under its thumbnail, what it holds (objects, documents, links, annotations, groups), and its title, description, authors and thumbnail address. Changes to these show at once and are marked <em>changed</em> until you save.</p><ul><li><strong>Save</strong> (or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> anywhere in the project editor): saves the project, all its workspaces. A message says whether it worked.</li><li><strong>Save as a copy</strong>: saves a new project, and you go on editing the copy; the original stays as it was.</li></ul><p class=\"note\">Save before leaving the page. Snapshots and shared links are made from the saved project.</p>"
+                },
+                {
+                    "item_label": "Snapshots",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Project snapshots</strong> tab (left side) is the same timeline as on the Projects page: frozen versions of the project, newest first, with a curve of what each held. <strong>Take</strong> saves the project first, then freezes it. Each snapshot has its link, its iframe, <strong>Restore</strong> and <strong>Delete</strong>.</p><p><strong>Restore</strong> saves the project, keeps its current state as a new snapshot (so it can be undone), then reloads the project editor with the snapshot.</p>",
+                    "needs": "sharing"
+                },
+                {
+                    "item_label": "Sharing a project",
+                    "state": "closed",
+                    "item_content": "<p>Sharing is done from the <strong>Projects</strong> page: select the project, then use the <strong>Share project</strong> tab (a link, or an iframe to embed; and what visitors see: one workspace or the whole project) or <strong>Project snapshots</strong> (named, frozen versions to share or to go back to). Anyone with the link can view it without an account.</p>",
+                    "needs": "sharing"
+                }
+            ]
+        },
+        {
+            "section_label": "Moving around",
+            "section_description": "Zooming, moving across the workspace and finding your objects again, as in other canvas tools.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "With a trackpad",
+                    "state": "closed",
+                    "item_content": "<p><strong>Two fingers</strong> move across the workspace; <strong>pinch</strong>, or Ctrl/Cmd + two fingers, to zoom. If two fingers zoom instead of moving (Firefox on Linux, for one), choose <em>Move</em> in <strong>Settings › Interface › Scroll wheel in projects</strong>.</p>"
+                },
+                {
+                    "item_label": "With a mouse",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>wheel</strong> zooms, around the pointer. To move across, drag with <kbd>Space</kbd> held, or with the middle (or right) button. <kbd>Shift</kbd> + wheel moves sideways. Over a note or a list too long to fit in it, the wheel scrolls it; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + wheel still zooms.</p><p>If your mouse or trackpad is not recognised, choose what the wheel does in <strong>Settings › Interface › Scroll wheel in projects</strong>: <em>Zoom</em> or <em>Move</em>. If zooming goes too fast or too slow, change <strong>Zoom speed in projects</strong> just below.</p>"
+                },
+                {
+                    "item_label": "Zoom keys and the zoom control",
+                    "state": "closed",
+                    "item_content": "<p><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>+</kbd> and <kbd>−</kbd> zoom in and out, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>0</kbd> goes back to 100%, and <kbd>Shift</kbd> + <kbd>1</kbd> shows everything. <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + wheel always zooms.</p><p>The control at the bottom right does the same: −, the zoom (click it for 100%), +, and fit everything.</p>"
+                },
+                {
+                    "item_label": "See everything",
+                    "state": "closed",
+                    "item_content": "<p>The fit button of the zoom control (bottom right), or <kbd>Shift</kbd> + <kbd>1</kbd>, shows every object: handy when you are lost. In the <strong>Groups</strong> tab, <strong>Show</strong> does the same for one group.</p>"
+                },
+                {
+                    "item_label": "In presentation mode",
+                    "state": "closed",
+                    "item_content": "<p>Objects cannot be moved: a drag on the background moves across the workspace.</p>"
+                },
+                {
+                    "item_label": "Wider panels",
+                    "state": "closed",
+                    "item_content": "<p>The side panels can be made wider or narrower: drag the edge facing the workspace. Double-click it for the usual width. Arvest remembers it in this browser.</p><p>Opening, closing or resizing a panel keeps the middle of the view where it is: what you centred stays centred, and what you are working on is kept in view.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Objects",
+            "section_description": "Adding, selecting, moving, linking and grouping the things on the canvas.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Adding documents",
+                    "state": "closed",
+                    "item_content": "<p>Open the <strong>Add documents</strong> tab (right side) and drag documents from it onto the workspace, or double-click one: it goes in the middle of the view.</p><p>Or <strong>drop files</strong> from your computer on the workspace (edit mode): Arvest asks first, uploads them (a document each, named after its file) and places them where you dropped them.</p>"
+                },
+                {
+                    "item_label": "Other objects",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Add other objects</strong> tab lists the rest, by use: drag one onto the workspace, click it to add it in the middle of the view, or use its key:</p><ul><li><strong>Metadata</strong> (<kbd>M</kbd>): shows the metadata of the documents it is linked to.</li><li><strong>Annotations</strong> (<kbd>A</kbd>): shows the annotations of the documents it is linked to.</li><li><strong>Controller</strong> (<kbd>K</kbd>): link it to documents to turn their pages and play their videos and sounds together. Every player bar of those documents then plays them all, kept in step, with their annotations; playing starts when all of them have loaded (<em>Loading…</em> meanwhile). Linked to several, it lasts as long as the longest: its <em>tracks</em> show where each starts and ends (a shorter one waits on its last moment); drag a track to start that medium later. <em>N tracks</em> folds them into marks on the bar. <strong>↻</strong> loops: on the controller's bar, all of its time (every document starts again together); on a linked document's own bar, that document's part only (the others play along).</li><li><strong>Button</strong> (<kbd>B</kbd>): adds interaction to the workspace.</li><li><strong>Note</strong> (<kbd>C</kbd>): a sticky note. Double-click it to write in it: a toolbar appears above it (bold, italic, underline, title, lists, link, text colour, highlight, the note's colour, text size). <kbd>Esc</kbd>, <strong>Done</strong> or a click outside finishes. <strong>Fit to content</strong> (Object info) makes the note just big enough for its text.</li><li><strong>Timeline</strong> (<kbd>H</kbd>): a timeline (still a demo).</li><li><strong>Map</strong> (<kbd>R</kbd>): places and times on a map.</li></ul>",
+                    "needs": "timeline_object",
+                    "note": "In this version, the Timeline object (a demo) cannot be added; a project that already has one still shows it."
+                },
+                {
+                    "item_label": "Selecting",
+                    "state": "closed",
+                    "item_content": "<p>In edit mode, click an object to select it. <kbd>Shift</kbd> (or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>) + click adds it to the selection, or takes it out.</p><p>Drag a box on the background to select everything it touches; with <kbd>Shift</kbd> held, the box adds to the selection. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd> selects all objects; a click on the background deselects. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd> duplicates the selection; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd> and <kbd>V</kbd> copy and paste it, also into another workspace or project.</p>"
+                },
+                {
+                    "item_label": "Object info",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Object info</strong> tab (right side) shows the selected object under its image, with <strong>Go to</strong> and <strong>Delete</strong>, and tabs:</p><ul><li><strong>Document</strong> (or <strong>Object</strong>): its own settings. For a document: the page, its page controls (shown or hidden: also from the small arrow at the right of the controls, and back from the <em>Controls</em> tab on the document's bottom edge) and what a resize does; for a note: its text, size, colour and opacity; for a map: its time slider.</li><li><strong>Layout</strong>: position, size, rotation, and its layer (bring to front, send to back).</li><li><strong>Source</strong> (documents): the IIIF manifest address, to copy or open, and its metadata.</li><li><strong>Place</strong> (documents): where it belongs on a map.</li></ul><p>With several objects selected, it lists them, and offers to group or delete them.</p>"
+                },
+                {
+                    "item_label": "Inside a document",
+                    "state": "closed",
+                    "item_content": "<p>A document is moved like any object. <strong>Double-click</strong> it to go inside: the view frames it, and the gestures (two fingers, pinch, wheel, drag) and the zoom control move and zoom <strong>its image</strong>. In edit mode, inside is also where you annotate it (see Annotations). <kbd>Esc</kbd> or <strong>Done</strong> takes you back to the workspace.</p>"
+                },
+                {
+                    "item_label": "One thing at a time",
+                    "state": "closed",
+                    "item_content": "<p>While you work inside a document, annotate it, or edit an annotation, what would take you elsewhere waits: the view stays on the document, and the panels and modes that are not about it are dimmed (their tooltip says how to finish). Try one, and the annotation's card shakes or the hint pulses.</p><ul><li>Inside a document: Object info, Manage Annotations and Data abstraction stay open.</li><li>Annotating or editing an annotation: Manage Annotations (only its Edit tab while one is being edited).</li></ul><p>Finish with <strong>Done</strong>, or step back with <kbd>Esc</kbd>, one step at a time.</p>"
+                },
+                {
+                    "item_label": "The map object",
+                    "state": "closed",
+                    "item_content": "<p>A <strong>Map</strong> object shows the documents linked to it, as a <strong>Map</strong> (their places) or a <strong>Timeline</strong> (their dates: a bar from start to end, a dot for a single date). Switch at its bottom. Give a document its place and dates in Object info › Place; with dates, the map's slider picks a period, shaded on the timeline. Click a document on the timeline to go to it.</p>"
+                },
+                {
+                    "item_label": "Moving, resizing, rotating",
+                    "state": "closed",
+                    "item_content": "<ul><li><strong>Move</strong>: drag the object itself. The whole selection moves. Its controls (buttons, fields, the map) keep working: a drag that starts on them does not move it.</li><li><strong>Resize</strong>: drag one of the handles of a selected object. An object never gets smaller than its content needs (a controller grows to show all its controls).</li><li><strong>Spread or gather</strong>: with several objects selected, a dashed frame surrounds them. Drag one of its handles to give them more or less room between them; they keep their sizes. Shift: stretch freely; Alt: from the centre (on Linux, Alt + drag may move the browser's window instead); Cmd/Ctrl: their sizes change too.</li><li><strong>Rotate</strong>: hold <kbd>R</kbd> (or <kbd>Alt</kbd>) and drag a selected object; <kbd>Shift</kbd> turns by steps of 15°. On Linux, <kbd>Alt</kbd> + drag may move the browser's window instead: use <kbd>R</kbd>. Exact values: Object info › Layout.</li></ul><p>All of these work on every selected object at once.</p><p><strong>The grid</strong>: the grid button of the zoom control (or <kbd>G</kbd>) makes moving and resizing snap to the grid; the button next to it (or <kbd>Shift</kbd> + <kbd>G</kbd>) puts the selected objects (all of them when none is selected) on the grid, corners and sizes.</p>"
+                },
+                {
+                    "item_label": "Deleting",
+                    "state": "closed",
+                    "item_content": "<p><kbd>Backspace</kbd> or <kbd>Delete</kbd> removes the selected objects, with their links, the annotations made on them in this workspace, and their place in groups. Their documents are not deleted: they stay in the Documents page, with their own annotations.</p>"
+                },
+                {
+                    "item_label": "Links between objects",
+                    "state": "closed",
+                    "item_content": "<p>Select one or more objects, press <kbd>E</kbd> (or <strong>Add a link from selected objects</strong> in the bottom bar), then click the object to link them to. <kbd>Esc</kbd> cancels.</p><p>Links connect metadata, annotation, controller and map objects to the documents they show; they also draw the relations you want to see.</p>"
+                },
+                {
+                    "item_label": "What a link says",
+                    "state": "closed",
+                    "item_content": [
+                        "<p>Click a link to select it (Shift: several); the <strong>i</strong> tab, when open, shows it, in three tabs (Meaning, Look, Origin). Give it a <strong>role</strong> (related, same place, same person, same time, looks alike, close in meaning, detail of, version of, source of, answers, contradicts) or your own words, a <strong>label</strong> written on it, a <strong>direction</strong> (an arrow, both, none; <em>Swap ends</em>) and a <strong>look</strong> (colour, solid, dashed or dotted, thickness; <em>Back to its role's look</em>). Each role has its colour and line: change them, or add your own, in <strong>Settings › Vocabularies › Link roles</strong>.</p><p>A link with a role or a label is <strong>shown in presentation mode</strong> (it says something); <em>Show in presentation</em> hides it or shows a plain one. <em>Legend in presentation</em> adds a card naming the roles used. <em>Where it came from</em> says whether you drew it",
+                        {
+                            "needs": "connectors",
+                            "text": ", an annotation made it (<em>detail of</em>) or mmm suggested it, and why",
+                            "otherwise": " or an annotation made it (<em>detail of</em>)"
+                        },
+                        ".</p>"
+                    ]
+                },
+                {
+                    "item_label": "Suggestions from mmm",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>mmm</strong> tab (left side, last) works with an mmm studio on this computer (Settings › Document sources › Connectors); greyed, it says why none answers. <strong>Connection</strong> tells which studio, what it holds, and how many of the workspace's documents it knows.</p><p>In <strong>Suggestions</strong>, switch on <em>Suggest related documents</em> (yours, in this browser). Then rest the pointer on a document, or on the frame of several selected: a small <em>mmm</em> marker by the pointer fills up, placeholders show while mmm looks, then up to three related documents around it, greyed, each in its picture's shape and never over another object, with a dashed link saying why (from each selected document it is close to). <strong>✓</strong> (or a click on it) adds it where it was shown, at a usual size (the view slides to put it in the middle, without zooming), linked with a role from its reason (from each selected document it is close to); <strong>✕</strong> never suggests it again for that object; Esc or moving away hides them.</p><p>Choose how mmm finds them, each with its weight: <strong>fields</strong> of its syntheses (the same value, or shared words; which fields), the <strong>words</strong> of the syntheses, their <strong>meaning</strong> (needs mmm's meaning index), <strong>images</strong> that look alike (an image embedding pipeline). Also how many, the minimum score, and <em>Suggest them again</em>. These settings are the project's. If none of the workspace's documents are in mmm's corpus, the tab says so: the studio may be on another project.</p><p>A document made from an annotation works too: mmm reads its region on the fly (its source's synthesis, its words, its picture), without adding it to its corpus.</p>",
+                    "shown_with": "connectors"
+                },
+                {
+                    "item_label": "Groups",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Groups</strong> tab (left side) gathers objects under a name and a colour. Select objects, then <strong>+ New group</strong>: the group holds them, in a colour not used yet. On the canvas, its objects are ringed in its colour, with its name above them, over every other object; hovering the group in the tab makes the ring stronger. <strong>Show group names on the canvas</strong>, at the top of the tab, hides or shows the names (kept in this browser).</p><ul><li>The dot: choose its colour (a palette, or any colour). The name can be changed in place.</li><li>The eye: show or hide its colour on the canvas.</li><li>Its objects are listed: click one to select it and go to it; × takes it out of the group.</li><li><strong>Add selected</strong>, <strong>Select</strong> (its objects), <strong>Show</strong> (fits the view to them), <strong>Delete</strong> (the group; its objects are kept).</li></ul>"
+                },
+                {
+                    "item_label": "Undo",
+                    "state": "closed",
+                    "item_content": "<p><kbd>Cmd</kbd> + <kbd>Z</kbd> (Mac) undoes the last change.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Drawing",
+            "section_description": "Drawing over the workspace: pens, lines, arrows, shapes.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Draw mode",
+                    "state": "closed",
+                    "item_content": "<p>Choose <strong>Draw mode</strong> in the bottom bar: the tools appear at the top of the canvas. Drawings are kept with the workspace and seen in every mode, over the objects. Moving around works as usual (two fingers, wheel, <kbd>Space</kbd> + drag).</p>"
+                },
+                {
+                    "item_label": "Tools",
+                    "state": "closed",
+                    "item_content": "<ul><li><strong>Pen</strong> (<kbd>P</kbd>) and <strong>Highlighter</strong> (<kbd>H</kbd>, wide and see-through): freehand.</li><li><strong>Straight line</strong> (<kbd>L</kbd>) and <strong>Arrow</strong> (<kbd>A</kbd>): <kbd>Shift</kbd> keeps them to steps of 45°.</li><li><strong>Rectangle</strong> (<kbd>R</kbd>) and <strong>Ellipse</strong> (<kbd>O</kbd>): <kbd>Shift</kbd> makes a square or a circle.</li><li><strong>Text</strong> (<kbd>T</kbd>): click (or tap) where it goes and write; <kbd>Enter</kbd>, or a click elsewhere, keeps it; <kbd>Esc</kbd> leaves it. Click your text with this tool to change it (emptied, it goes). Its colour and size come from the colour and width chosen.</li><li><strong>Eraser</strong> (<kbd>E</kbd>): drag over strokes and texts to delete them.</li></ul><p>Then a colour (or any other, with the rainbow dot) and a width. Widths are as seen on screen: zoom in for finer lines.</p>"
+                },
+                {
+                    "item_label": "Undo and clear",
+                    "state": "closed",
+                    "item_content": "<p><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>, or the undo button, takes back the last stroke or erasing. The bin deletes all the drawings (after asking; undo brings them back).</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Annotations",
+            "section_description": "Notes, tags, transcriptions and identifications on documents: regions, moments, words.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Where an annotation shows",
+                    "state": "closed",
+                    "item_content": "<p>Four buttons, in its card and on its row in Manage Annotations, show how far an annotation goes; click one to change it:</p><ul><li><strong>This object</strong>: only on this document as placed here.</li><li><strong>This workspace</strong>: on every copy of the document in this workspace.</li><li><strong>This project</strong>: on every copy in every workspace of the project.</li><li><strong>The document</strong>: part of the document itself, wherever it is used (asked first; only your own Arvest documents). A document's annotation is never moved out: another button, or <em>Edit it here</em> on its card, makes a version for this workspace only; the document keeps its own, hidden here while the version shows on every copy of the document (its eye shows it).</li></ul><p>On the canvas, a document's annotation has a solid outline, the others a dashed one. Visitors of a shared link see them all, except those you hide.</p>"
+                },
+                {
+                    "item_label": "Annotating",
+                    "state": "closed",
+                    "item_content": "<p>Double-click a document: you are inside it, ready to annotate. The tools at the top: <strong>move the image</strong> <kbd>H</kbd> (the first: a drag moves the image, a click opens an annotation), select <kbd>V</kbd>, box <kbd>R</kbd>, ellipse <kbd>O</kbd>, polygon <kbd>P</kbd> (click the corners, then the first one, double-click or <kbd>Enter</kbd>), freehand <kbd>F</kbd>, point <kbd>I</kbd>, and the <strong>kind</strong> of the next annotations. With any tool, <kbd>Space</kbd> + drag moves the image. <strong>Done</strong> takes you back to the workspace. Holding <kbd>I</kbd> only moves a document's image, without entering it.</p><p>While you annotate a document, the other objects, the links, the group names and the workspace's own annotations fade, and clicks pass through them to the document: you see what an object over it covers. Nothing fades while you annotate the workspace itself.</p><p>Draw: a card opens beside the shape, ready for your text (drag the card by its top to move it). <strong>Done</strong>, <kbd>Enter</kbd> or <kbd>Esc</kbd> closes it. A press on an annotation selects it and moves it; its corners reshape it.</p><p><strong>Draw on it</strong>, in the card, gives the drawing tools (pen, highlighter, line, arrow, box, ellipse, <strong>text</strong>, eraser) to draw on the document as part of the annotation. <kbd>Esc</kbd> stops drawing.</p><p><kbd>Esc</kbd> goes back one step: the card, the selection, the document. <kbd>Delete</kbd> removes the selected annotation.</p><p>Hover an annotation: its text shows beside it, and the rest is dimmed (on the workspace itself, the whole view).</p>"
+                },
+                {
+                    "item_label": "A document from an annotation",
+                    "state": "closed",
+                    "item_content": "<p>An annotation's region (and its moment, on a video or a sound) can become a document of its own: <strong>Make a document</strong> in its card, or drag the round grip at the corner of the selected annotation out into the workspace (a click on it: beside), both linked to the document; or drag its row from Manage Annotations onto the canvas. Where you drop it, the view slides to put it in the middle, without zooming.</p><p>It is first <strong>temporary</strong>: kept in this workspace only, with a dashed edge and a small mark. Object info › Document › <strong>Save as document…</strong> makes it one of your documents. For a picture with a IIIF image service, choose: a picture of the region (the same in every viewer), or the whole image with the region marked (exact, but some viewers show the whole image).</p>"
+                },
+                {
+                    "item_label": "On text and on video",
+                    "state": "closed",
+                    "item_content": "<p>Document annotations are changed in the <strong>document editor</strong> (Documents › Edit).</p><p>On an image with text (a PDF page, an OCR'd page), select its words, inside the document: <strong>Annotate</strong> appears next to them; the <strong>Select text</strong> tool (<kbd>T</kbd>) annotates them at once.</p><p>Inside a <strong>text</strong> document: <strong>Read</strong> (<kbd>H</kbd>: scroll, select, copy) or <strong>Annotate words</strong> (<kbd>T</kbd>: a selection becomes an annotation, highlighted in its kind's colour). <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>F</kbd> finds words.</p><p>On a <strong>video</strong> or a sound, an annotation has a time (from, to): its card has <em>now</em> buttons. It shows only at that moment.</p><p><strong>↻</strong> on its player bar plays it in a loop (saved with the project); linked to a controller, it loops with the controller's other documents.</p>"
+                },
+                {
+                    "item_label": "Kinds",
+                    "state": "closed",
+                    "item_content": "<p>Each annotation has a kind: Comment, Tag, Transcription, Identification (with an optional authority link, e.g. Wikidata), Detail, Link, Question, Machine. A kind gives its colour and the fields it asks for.</p><p>An annotation with a <strong>link</strong> (a IIIF manifest, an image, a video, a sound or a web page) opens it: click it on the canvas (double-click when you are inside its document). A document already in the workspace is shown; otherwise it is added next to the annotated one. A web page opens in a new tab.</p><p>In <strong>Settings › Vocabularies › Annotation kinds</strong>, change them (name, colour, fields) or add your own: they are your account's, in every workspace. A workspace keeps the kinds it uses, so shared links show them.</p>"
+                },
+                {
+                    "item_label": "Manage Annotations",
+                    "state": "closed",
+                    "item_content": "<p>One list per document (the workspace itself first). At the top, the search and <strong>Filters</strong> (kinds, where they show, to check, hidden), folded when not needed. Each row: a preview, its kind, text and tags, its four scope buttons, then <strong>the eye</strong> (hide or show it in this workspace, for visitors too), <strong>the pencil</strong> (edit) and <strong>the bin</strong> (delete; never a document's own annotations: hide them instead).</p><p>A click on a row shows the annotation; a double-click edits it. On a video's timeline, drag the selected annotation's ends to change its time.</p>"
+                },
+                {
+                    "item_label": "Machine results",
+                    "state": "closed",
+                    "item_content": "<p>Data abstraction adds <strong>Machine</strong> annotations <em>to check</em>: dotted and faint, with how sure it was. Keep or reject them one by one (their card) or all at once (the list).</p>",
+                    "needs": "data_abstraction",
+                    "note": "In this version, data abstraction is off; machine annotations made before can still be kept or rejected."
+                },
+                {
+                    "item_label": "Showing annotations",
+                    "state": "closed",
+                    "item_content": "<p>Add an <strong>Annotations</strong> object (<kbd>A</kbd>, outside a document) and link it to documents: it lists their annotations (as a <strong>List</strong> or a <strong>Graph</strong>), each marked document or workspace. Click one to go to it.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Data abstraction",
+            "section_description": "Letting the computer describe your documents: text, faces, objects.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What it does",
+                    "state": "closed",
+                    "item_content": "<p>Select documents, then open the <strong>Data abstraction</strong> tab (right side). Each process looks at the selected documents and adds what it finds as <strong>annotations</strong>, which you can then check, correct or delete.</p>"
+                },
+                {
+                    "item_label": "Images",
+                    "state": "closed",
+                    "item_content": "<ul><li><strong>Text (OCR)</strong>: reads the text of the image (choose its language) into its <strong>text layer</strong>: its words, where they are. Double-click the document, then select words on the image, and annotate them. Into the document when it is one of yours (every workspace has it), otherwise in this workspace. Object info › <em>Show its text</em> shows the words.</li><li><strong>Objects</strong>: marks and names the things it recognises.</li><li><strong>Faces</strong>: marks the faces (it does not say who).</li></ul><p>These run in your browser: your images are not sent anywhere else. The first run downloads the model, which takes a moment.</p>"
+                },
+                {
+                    "item_label": "Birds",
+                    "state": "closed",
+                    "item_content": "<ul><li><strong>Bird photo ID</strong>: finds the birds in an image and names the likeliest species (with four other candidates).</li><li><strong>Bird audio ID</strong>: listens to a recording, or a video's sound, with BirdNET; each song or call becomes a timed annotation.</li></ul>",
+                    "needs": "birds"
+                },
+                {
+                    "item_label": "Sound",
+                    "state": "closed",
+                    "item_content": "<p><strong>Audio descriptors</strong>: loudness, brightness and pitch over time.</p>",
+                    "needs": "audio_descriptors"
+                },
+                {
+                    "item_label": "Results",
+                    "state": "closed",
+                    "item_content": "<p>Each process says what it is doing, then how many annotations it added (or why it could not). Results are workspace annotations tagged with the process (<em>ocr</em>, <em>object_detection</em>, <em>bird</em>…), in <strong>Manage Annotations</strong> and in Annotations objects.</p>"
+                }
+            ],
+            "needs": "data_abstraction"
+        },
+        {
+            "section_label": "Hotkeys",
+            "section_description": "Every key of the workspace, in one place.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "All hotkeys",
+                    "state": "closed",
+                    "item_content": "<p>In edit mode, with the pointer over the workspace (the key places new objects where the pointer is):</p><ul><li><kbd>C</kbd>: add a comment.</li><li><kbd>M</kbd>: add a metadata object.</li><li><kbd>A</kbd>: add an annotations object.</li><li><kbd>K</kbd>: add a controller.</li><li><kbd>B</kbd>: add a button.</li><li><kbd>H</kbd>: add a history (timeline).</li><li><kbd>R</kbd>: add a map.</li><li><kbd>E</kbd>: link the selected objects to the next one clicked; <kbd>Esc</kbd> cancels.</li><li><kbd>G</kbd>: snap to the grid, on or off; <kbd>Shift</kbd> + <kbd>G</kbd>: put the selected objects on the grid.</li><li><kbd>Backspace</kbd> or <kbd>Delete</kbd>: remove the selected objects.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd>: select every object.</li><li>Hold <kbd>I</kbd> over a document: use it as if you had entered it (drag and zoom its image, play it) without moving the view; let go to come back. In edit and presentation mode.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd>: duplicate the selected objects (beside them, with their links).</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd>, then <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>V</kbd>: copy the selected objects, paste them under the pointer (also in another workspace or project).</li><li><kbd>Shift</kbd> + click, <kbd>Shift</kbd> + drag: add to the selection.</li><li><kbd>Space</kbd> + drag, middle-button drag: move across. Pinch, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + wheel: zoom.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd>: zoom in, out, 100%. <kbd>Shift</kbd> + <kbd>1</kbd>: show everything.</li><li>Double-click a document: go inside it; <kbd>Esc</kbd>: leave it.</li><li>Inside a document (edit mode): <kbd>H</kbd> move the image, <kbd>V</kbd> select, <kbd>R</kbd> box, <kbd>O</kbd> ellipse, <kbd>P</kbd> polygon, <kbd>F</kbd> freehand, <kbd>I</kbd> point, <kbd>T</kbd> annotate words (text); <kbd>Space</kbd> + drag moves the image; <kbd>Delete</kbd> removes the selected annotation.</li><li><kbd>Shift</kbd> + <kbd>A</kbd>: annotate the workspace itself.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: undo; <kbd>Shift</kbd> + <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: redo.</li><li><kbd>Cmd</kbd> + <kbd>E</kbd> (Mac): switch between edit and presentation mode.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>: save the project.</li><li>In draw mode: <kbd>P</kbd> pen, <kbd>H</kbd> highlighter, <kbd>L</kbd> line, <kbd>A</kbd> arrow, <kbd>R</kbd> rectangle, <kbd>O</kbd> ellipse, <kbd>E</kbd> eraser; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes a stroke.</li><li>Hold <kbd>R</kbd> or <kbd>Alt</kbd> and drag: rotate the selected objects (<kbd>Shift</kbd>: steps of 15°; on Linux, <kbd>R</kbd>, since <kbd>Alt</kbd> + drag may move the window).</li><li>Two fingers: move across; scroll wheel: zoom (or move: Settings › Interface).</li></ul>"
+                }
+            ]
+        }
+    ]
+}

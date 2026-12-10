@@ -1,0 +1,270 @@
+{
+    "sections": [
+        {
+            "section_label": "Documents overview",
+            "section_description": "What documents are in Arvest and how to move around them.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What is a document?",
+                    "state": "closed",
+                    "item_content": "<p>A document is a media file in your Arvest account: an image, a sound, a video, a PDF or a text, uploaded from your computer or linked from the web.</p><p>Besides its content, a document carries information about itself: a title, a description, a thumbnail, and any <strong>data</strong> and <strong>library metadata</strong> you give it. That information is what lets you search, filter, sort and plot your collection.</p>"
+                },
+                {
+                    "item_label": "The three views",
+                    "state": "closed",
+                    "item_content": "<p>The bar at the bottom of the page switches between three ways of seeing your documents:</p><ul><li><strong>List view</strong>: one line per document, with columns you choose. A small icon at the start of each line says what it is: an image, a video, a sound, a text, a PDF, mixed media or something else.</li><li><strong>Icon view</strong>: a card per document (its picture with the same kind icon in its corner, title, date or the value sorted by). A slider sets the card size.</li><li><strong>Graph view</strong>: your documents as points on a chart, one value on each axis (see <em>Finding and sorting › The graph view</em>).</li></ul><p>The search, filters and hidden documents are shared by the three views.</p><p>The first time, Arvest reads each document to find its kind (a faint icon until it is known), then remembers it in this browser. <em>Kind</em> is also a column, a filter and an axis: <em>where Kind is video</em>.</p><p>The panel on the right can be made wider or narrower: drag its edge (the side facing the list). Double-click the edge for its usual width. Arvest remembers the width in this browser. Clicking a document opens the panel; the list holds still while it slides in, then what you clicked stays at the same height (a double-click opens the document without the panel coming in between).</p>"
+                },
+                {
+                    "item_label": "Selecting documents",
+                    "state": "closed",
+                    "item_content": "<p>Click a document to select it: its information opens in the <strong>Document info</strong> tab on the right.</p><ul><li><kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + click adds a document to the selection, or removes it.</li><li><kbd>Shift</kbd> + click selects every document between the last one clicked and this one.</li><li>In the graph view, hold <kbd>Shift</kbd> and drag a box around points to select them (hold <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> too to add to the selection).</li><li>Click an empty space to clear the selection.</li></ul><p>Tabs that work on the selection (Download) stay open while you select; the others switch to Document info.</p>"
+                },
+                {
+                    "item_label": "Opening a document",
+                    "state": "closed",
+                    "item_content": [
+                        "<p><strong>Double-click</strong> a document to open it in a new project, on its own. From there you can annotate it, or add other documents next to it.</p><p>In the Document info tab, <strong>View</strong> opens the document itself.",
+                        {
+                            "needs": "connectors",
+                            "text": " For a file of this computer (from mmm or the local connector), <strong>Open on this computer</strong> and <strong>Show in Finder</strong> open it where it lives.",
+                            "otherwise": ""
+                        },
+                        "</p>"
+                    ]
+                },
+                {
+                    "item_label": "Document types",
+                    "state": "closed",
+                    "item_content": "<p>Arvest is made for media files: images, sounds, videos, PDFs and text files.</p><p>A <strong>PDF</strong> becomes one page per PDF page, each keeping its text: select its words on the image, and annotate them. A <strong>text file</strong> (plain text, Markdown <em>.md</em>, HTML) is shown as a text to read, scroll, search and annotate by character. A file of another kind that holds readable text (CSV, XML, JSON) is shown as text too.</p><p>Any other file can be uploaded too, but the file itself is not kept: a document is created with its name and the metadata you give, saying the file is not supported.</p>"
+                },
+                {
+                    "item_label": "IIIF manifests",
+                    "state": "closed",
+                    "item_content": "<p>Arvest describes every document with <strong>IIIF</strong> (the International Image Interoperability Framework), the standard used by libraries, museums and archives to share images and media.</p><p>So the documents you make in Arvest can be opened in other IIIF tools, and IIIF documents from other institutions can be brought into Arvest. More on <a href=\"https://iiif.io/\" target=\"_blank\" rel=\"noopener\">iiif.io</a>.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Finding and sorting",
+            "section_description": "Searching, filtering, hiding and sorting your documents, and plotting them on a graph.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Searching",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Find</strong> bar above the documents searches every value at once: titles, descriptions, dates, your data and the rest. Results update as you type; <strong>×</strong> clears it.</p><p>The count next to it says how many documents the search and filters keep, e.g. <em>99 of 240 documents</em>.</p>"
+                },
+                {
+                    "item_label": "Filters",
+                    "state": "closed",
+                    "item_content": "<p><strong>+ Add a filter</strong> keeps only the documents whose value passes a test. A filter reads as a sentence: <em>where [dimension] [test] [value]</em>.</p><p>The tests depend on the kind of value:</p><ul><li><strong>Numbers</strong>: greater than, less than, between…</li><li><strong>Dates</strong>: before, after, on (<em>2024</em> or <em>2024-05-01</em>).</li><li><strong>Lists</strong> (e.g. tags): has, has any of <em>a; b</em>, has all of, at least N values.</li><li><strong>Text</strong>: contains, is, starts with.</li><li>Any kind: is empty.</li></ul><p>With several filters, choose whether a document must pass <strong>all</strong> of them or <strong>any</strong>. <em>Read as</em> changes how a dimension is understood, for instance a number stored as text.</p><p>The <strong>Source</strong> row shows where documents come from (a document source such as a YouTube channel, <em>This computer</em>, <em>Uploaded</em>, <em>Linked</em>…), with their number: click one or more to keep only theirs, and <strong>All</strong> to show every source again.</p>"
+                },
+                {
+                    "item_label": "Hiding documents",
+                    "state": "closed",
+                    "item_content": "<p>Select documents and choose <strong>Hide them</strong> to take them out of every view without deleting them. The <strong>Hidden</strong> row then appears: <strong>Show them (greyed)</strong> shows them faded, and <strong>Unhide all</strong> brings them back.</p><p>With documents selected, <strong>Hide them</strong> hides the visible ones and <strong>Unhide them</strong> brings back the hidden ones (<strong>Hide it</strong> and <strong>Unhide it</strong> for one). In the graph view, <strong>Keep only these</strong> hides every other document and shows the selected ones, hidden ones included.</p>"
+                },
+                {
+                    "item_label": "Sorting and columns",
+                    "state": "closed",
+                    "item_content": "<p><strong>Sort</strong> orders the documents by any dimension, A→Z or Z→A, with empty values last. <strong>Show</strong> sets how many documents are shown per page and, in the list view, which <strong>Columns</strong> (in the icon view, the card size).</p><p>Under the search line, these settings are tabs (Sort, Show, Source, Hidden), each saying what it holds; open one at a time, or fold the toolbar with ▾. The page count and the pages stay at the right.</p>"
+                },
+                {
+                    "item_label": "Library metadata",
+                    "state": "closed",
+                    "item_content": "<p>Your documents' library metadata is always there to search, filter, sort and plot: <em>Original › Creator</em> (the original version, whatever its schema), <em>Dublin Core › Date</em> (the newest version in that schema)…</p><p class=\"note\"><strong>Library metadata (slow)</strong> also reads what Arvest's older formats keep, one document at a time: only useful for documents described before versions existed. What it read is kept while Arvest stays open in this tab; reload the page to read it all again. If some could not be read, the count says so, with a button to read the missing ones again.</p>"
+                },
+                {
+                    "item_label": "The graph view",
+                    "state": "closed",
+                    "item_content": "<p>The graph view places each document as a point: choose a dimension for each axis (a number, a date or a text). Hover a point to see the document and its values; click it to select it, or hold <kbd>Shift</kbd> and drag a box to select several. A drag without <kbd>Shift</kbd> moves the view, and the wheel zooms. The zoom buttons at the bottom right of the chart zoom out (−) and in (+) and show how far you have zoomed (×1: every point in view); the last one, four corners (<strong>Fit</strong>), or a click on the level, brings every point back into view.</p><p>The search and filters apply here too, so you can plot just part of your collection.</p><p><strong>Size</strong> (in the Points line) makes the points and thumbnails larger or smaller. <strong>Trend</strong> draws a line over the points, to see what they tend to do: a straight line or a curve (with R², how much of the spread it explains), or a moving average; when the horizontal axis holds categories, the mean of each.</p><p><strong>Clusters</strong> finds groups of documents that sit together on the two axes shown: a number of groups (or <em>Auto</em>), or <em>by closeness</em>, where lone documents stay out. Show them as coloured points, coloured rings, or areas with their names. Click a cluster to select its documents; double-click to rename it; split, merge or remove one, or move the selected documents to another. A cluster you change is kept when the others are found again (Cmd/Ctrl Z undoes). <em>Only these</em> keeps just those clusters' documents, in every view, and <em>Project from selection</em> turns each cluster into a group of the project.</p><p>The settings of the graph are in tabs (Axes, Points, Trend, Clusters, Source), each saying what it holds; open one at a time, or fold the toolbar with ▾.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Importing documents",
+            "section_description": "The ways of getting documents into Arvest.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Uploading files and folders",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Upload documents</strong> tab sends files from your computer to Arvest:</p><ul><li><strong>Files</strong>: one or several files at once.</li><li><strong>Folder</strong>: everything in a folder and its sub-folders.</li></ul><p>When the upload is done, the new documents are selected and their <strong>Document info</strong> opens. If some files could not be uploaded, or come with a note (a name changed…), the Upload tab stays open with them, each with its reason; <strong>Download the list (CSV)</strong> keeps the failures, to try them again later.</p><p>You can also <strong>drop files</strong> from your computer on the list (or the cards, or the graph): Arvest asks first, then the Upload tab opens and sends them, with what it says.</p><p>Below the buttons, two sections open and close: <strong>Title and description</strong> and <strong>Library metadata</strong>. What you fill in there is given to <em>every</em> document the upload makes (their badge says how many fields are filled). An empty title keeps each file's name.</p>"
+                },
+                {
+                    "item_label": "Automatic metadata",
+                    "state": "closed",
+                    "item_content": "<p>A metadata field can be filled with the same value for every file, or with a <strong>code</strong> that is replaced by each file's own value when it is uploaded. The buttons above the fields (<em>file name</em>, <em>size</em>, <em>date changed</em>…) insert them in the last field you clicked. The codes:</p><ul><li><strong>&amp;&amp;LOCAL_PATH</strong>: the file's path inside the uploaded folder.</li><li><strong>&amp;&amp;FILE_NAME</strong>: the file's original name.</li><li><strong>&amp;&amp;FILE_SIZE</strong>: its size, in bytes.</li><li><strong>&amp;&amp;FILE_TYPE</strong>: its type (e.g. image/png).</li><li><strong>&amp;&amp;LAST_MODIFIED_DATE</strong> and <strong>&amp;&amp;LAST_MODIFIED_TIME</strong>: when the file was last changed.</li><li><strong>&amp;&amp;DATE</strong> and <strong>&amp;&amp;TIME</strong>: when it was uploaded.</li><li><strong>&amp;&amp;ARVEST_USER_ID</strong> and <strong>&amp;&amp;ARVEST_USER_NAME</strong>: your Arvest account.</li><li><strong>&amp;&amp;TEXT_CONTENT</strong>: the text of a text file.</li></ul>"
+                },
+                {
+                    "item_label": "Linking documents from the web",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Link documents</strong> tab adds a document from its web address, without downloading it: paste the URL of an image, a media file or a IIIF manifest, check the preview, and choose <strong>Add</strong>. It says when it is added, or why not.</p>"
+                },
+                {
+                    "item_label": "Searching IIIF collections",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>IIIF Search</strong> tab searches the collections of cultural institutions, for now <strong>BnF (Gallica)</strong> and <strong>Fracs</strong>. Choose where to search and how many results per page, then type your terms.</p><p>Each collection has its own tab, with its number of results and its pages. <strong>Add</strong> puts a result in your documents (a IIIF link for Gallica, a link and a thumbnail for Fracs); <strong>Source</strong> opens it where it comes from.</p><p class=\"note\">If a collection cannot be searched, its tab says why, and the others still work. Gallica sometimes refuses searches with its protection against automated requests: try again later, or find the document on gallica.bnf.fr and paste its IIIF manifest link in <strong>Link documents</strong>.</p>"
+                },
+                {
+                    "item_label": "Arvest Chrome",
+                    "state": "closed",
+                    "item_content": "<p>With Google Chrome, the <strong>Arvest Chrome</strong> extension collects documents into Arvest while you browse. More on <a href=\"https://github.com/ARVEST-APP/arvest-chrome\" target=\"_blank\" rel=\"noopener\">its page</a>.</p>",
+                    "needs": "chrome"
+                },
+                {
+                    "item_label": "Document sources",
+                    "state": "closed",
+                    "item_content": "<p>PeerTube and YouTube channels, Nakala collections (and Vimeo accounts, later) can be followed: add them in <strong>Settings › Document sources</strong>, then <strong>Sync</strong> makes a document for each new public item. Nothing is copied; sync never changes or deletes a document.</p>",
+                    "needs": "sources"
+                },
+                {
+                    "item_label": [
+                        {
+                            "needs": "connectors",
+                            "text": "Files on this computer (connectors)",
+                            "otherwise": "Files of your computer, without uploading them"
+                        }
+                    ],
+                    "state": "closed",
+                    "item_content": [
+                        {
+                            "needs": "connectors",
+                            "text": "<p>Files of your computer can be used in Arvest without uploading them, through a <strong>connector</strong>: an <strong>mmm studio</strong> (the files of an mmm corpus) or the <strong>Arvest local connector</strong> (folders you choose; start it from Runner and add folders on its page). Add each one's address in <strong>Settings › Document sources › Connectors</strong>; several can be on at once.</p><p>Their files appear with your documents, in a folder of their own. What you change about them (title, description, data, library metadata) is kept by the connector, never in the files. <strong>Hide</strong> takes one out of Arvest.</p>",
+                            "otherwise": "<p>With the <strong>Arvest local connector</strong>, a small program for your computer, Arvest will show the files of the folders you choose without uploading them. The files stay where they are and are never changed. Their title, description and data are kept on your computer. Your projects, with their notes, links and annotations, are kept in Arvest as usual, and show these files only while the connector runs on that computer.</p>"
+                        }
+                    ],
+                    "needs": "connectors"
+                }
+            ]
+        },
+        {
+            "section_label": "Editing documents",
+            "section_description": "Changing a document's information, data and annotations.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Title, description and thumbnail",
+                    "state": "closed",
+                    "item_content": "<p>Select a document: the <strong>Document info</strong> tab shows it under its thumbnail, with its actions (View, Delete…), then three tabs: <strong>About</strong>, <strong>Data</strong> and <strong>Library metadata</strong>.</p><p>In <strong>About</strong>, its title, description and thumbnail address are changed and saved when you leave the field (it says <em>Saved</em>). Below them, its details: when it was created and changed, where it comes from, its address.</p>"
+                },
+                {
+                    "item_label": "Data",
+                    "state": "closed",
+                    "item_content": [
+                        "<p>The <strong>Data</strong> tab holds your own values for the document, as many as you like: a year, a place, a list of tags, a number of pages…</p><p>Each is a <strong>dimension</strong>: a name and a value. Arvest guesses what kind of value it is (number, date, list of <em>a; b; c</em>, or text), and you can change that. Dimensions are what the search, filters, sorting and graph view use.</p>",
+                        {
+                            "needs": "connectors",
+                            "text": "<p>Values <em>filled by mmm</em> (or read from a file by the local connector) are data too: they stay here. <strong>Into library metadata</strong>, under them, makes a schema of these fields",
+                            "otherwise": "<p><strong>Into library metadata</strong>, at the end of the tab, makes a schema of its fields"
+                        },
+                        " (or adds them to one of yours), to describe documents with them in library metadata as well.</p>"
+                    ],
+                    "needs": "schemas",
+                    "note": "In this version, documents are described with Dublin Core and your account's formats. Schemas of your own (made from nothing, from another or from a document's data, and changed) are coming in a later version."
+                },
+                {
+                    "item_label": "Library metadata",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Library metadata</strong> tab describes the document as libraries do (creator, date, rights…), to exchange descriptions with other collections. Unlike data, it follows a <strong>schema</strong>: Dublin Core, or your own (Settings › Vocabularies › Library metadata).</p><p>A document can have several <strong>versions</strong> of its description, each in a schema; one is the <strong>original</strong> (★), kept as it is unless you unlock it. <strong>+ Version</strong> makes one, starting from nothing, from another version (its values carried to the new fields, by hand for the rest) or from <em>its data</em>. <strong>Compare with</strong> shows two side by side. Every change is saved at once; Undo and Redo are under it.</p>"
+                },
+                {
+                    "item_label": "Annotations",
+                    "state": "closed",
+                    "item_content": "<p>Annotations (notes and regions drawn on an image or a moment of a video) are made in a <strong>workspace</strong> (kept in that workspace, on that document), or in the <strong>document editor</strong> (part of the document itself: they show wherever it is used).</p>"
+                },
+                {
+                    "item_label": "Folders",
+                    "state": "closed",
+                    "item_content": [
+                        "<p>The <strong>Folders</strong> panel (left; its button opens it) arranges your documents in folders and subfolders. Click a folder to see only what is in it; <em>With their subfolders</em> shows what its subfolders hold too; the path above the list (<em>All documents › Research › 2024</em>) goes back up.</p><ul><li>Drag documents from the list onto a folder to move them there (several: select them first).</li><li><strong>+ New folder</strong> makes one in the folder shown; a folder's <strong>⋯</strong> menu adds a subfolder, renames it (or double-click its name) or deletes it: what it held goes up one level, nothing is deleted.</li><li>Drag a folder onto another to move it, with all it holds.</li><li><strong>Folder</strong>, in the Document info tab, moves the selected documents too.</li></ul><p><strong>Folders in the list</strong> (the switch at the right of the path above the list) shows folders as a computer's file explorer does: the folder's subfolders first, then only the documents right in it. Double-click a folder to open it; drag documents or folders onto a folder to move them, or onto a step of the path to move them up; a folder's <strong>⋯</strong> opens, renames or deletes it; <strong>+ New folder</strong> makes one here. The graph view still shows everything in the folder. Arvest remembers the switch for your account.</p><p>",
+                        {
+                            "needs": "connectors",
+                            "text": "Files of this computer (mmm) stay in their own folder. ",
+                            "otherwise": ""
+                        },
+                        "In the project editor, <strong>Add documents</strong> can show one folder.</p>"
+                    ],
+                    "needs": "empty_folders",
+                    "note": "In this version, a folder is made from the item's info: Folder › New folder…. Making an empty folder directly (+ New folder, a subfolder from the ⋯ menu) is coming in a later version."
+                },
+                {
+                    "item_label": "Deleting",
+                    "state": "closed",
+                    "item_content": [
+                        "<p>In the Document info tab, <strong>Delete</strong> removes the selected document (<strong>Delete 3</strong>, the number selected, when several are), after asking; while it deletes, the page waits under a card that counts them, so nothing else is changed meanwhile.",
+                        {
+                            "needs": "connectors",
+                            "text": " For a file of this computer, <strong>Hide</strong> takes it out of Arvest without touching the file.",
+                            "otherwise": ""
+                        },
+                        " <strong>Duplicate</strong> makes your own copy, “… (copy)”, with its description, data and library metadata; the copy is then selected.",
+                        {
+                            "needs": "connectors",
+                            "text": " Files of this computer are copied in your folders instead.",
+                            "otherwise": ""
+                        },
+                        "</p><p class=\"note\">Deleting cannot be undone.</p>"
+                    ]
+                },
+                {
+                    "item_label": "The document editor",
+                    "state": "closed",
+                    "item_content": "<p>Select one of your documents, then <strong>Edit</strong> (Document info tab). On the left, its <strong>pages</strong>: click one to show it, drag it to move it, its <strong>⋯</strong> menu to remove it; <strong>+ Add a page</strong> makes one from an image, a video or a sound (an address, or a file of your computer).</p><p>On the right: the <strong>Page</strong> (its name, its metadata, where the document opens), its <strong>Annotations</strong> (<strong>Annotate</strong>, or <strong>A</strong>, then draw as in a workspace) and the <strong>Document</strong> (title, description, metadata, credits and rights).</p><p>For a video or a sound, <strong>Change start and end…</strong> keeps only part of it: drag the two handles under it, or use <em>Start here</em> and <em>End here</em> while it plays, then <strong>Apply</strong>. Its annotations keep their moments.</p><p>Nothing is written until <strong>Save</strong> (Cmd/Ctrl S); <strong>Undo</strong> (Cmd/Ctrl Z) goes back step by step. A document linked from elsewhere (a museum, a library) opens read-only (the <strong>Pages</strong> button): <strong>Make my own copy</strong> gives you one you can change.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Downloading documents",
+            "section_description": "Getting documents and their annotations out of Arvest, and why you would.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What you can download",
+                    "state": "closed",
+                    "item_content": "<p>Select documents, then use the <strong>Download documents</strong> tab:</p><ul><li><strong>IIIF Manifest</strong>: one file per document, describing it and where its files are.</li></ul>",
+                    "needs": "annotation_download",
+                    "note": "Downloading a IIIF collection of the selected documents and their annotations (as CSV or JSON) is coming in a later version."
+                },
+                {
+                    "item_label": "The Gephi network",
+                    "state": "closed",
+                    "item_content": "<p>The selected documents as one file, to open in <a href=\"https://gephi.org/\" target=\"_blank\" rel=\"noopener\">Gephi</a>: <strong>Gephi network</strong> in the <strong>Download documents</strong> tab. It holds the documents only: their relations are coming in a later version.</p>",
+                    "needs": "gephi"
+                },
+                {
+                    "item_label": "Why download?",
+                    "state": "closed",
+                    "item_content": "<ul><li>To open your documents in another IIIF viewer, such as Mirador or Universal Viewer, or to give them to an institution.</li><li>To study the relations between documents as a network.</li><li>To keep a copy of your work.</li></ul>",
+                    "needs": "gephi_links",
+                    "note": "Studying the relations between documents as a network is coming in a later version."
+                }
+            ]
+        },
+        {
+            "section_label": "Sharing and privacy",
+            "section_description": "Who can see your documents, and how to show them to others.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Who can see my documents?",
+                    "state": "closed",
+                    "item_content": "<p>Your documents are in your own account: other Arvest users do not see them in their lists, and they are never listed publicly.</p><p class=\"note\">The files themselves are stored on Arvest's server at addresses that are long and hard to guess, but not protected by a password: anyone given such an address can open the file. Do not upload confidential material.</p>"
+                },
+                {
+                    "item_label": "Showing documents to others",
+                    "state": "closed",
+                    "item_content": "<p>Documents are shared through <strong>projects</strong>: put them in a project, then share a <strong>snapshot</strong> of it from the Projects page (Share tab). Anyone with the link sees the project and its documents, without an account.</p><p>To start a project from documents, select several and choose <strong>Project from selection</strong> in the Document info tab. From the list or the icons they are tiled in a square, each in its picture's shape; from the graph they keep their places on the graph, as large as the thumbnails were (the graph's <em>size</em> slider).</p>",
+                    "needs": "sharing"
+                },
+                {
+                    "item_label": "A document's own page",
+                    "state": "closed",
+                    "item_content": "<p>Every document has a page of its own, showing it alone on white: its pages (the arrows, a swipe, or the ← → keys) or its player, and About (its description and metadata). Anyone with the address can open it, without an account.</p><p>Copy the address under <strong>Its own page</strong> in the Document info tab (or in the Source tab of a document in a workspace), or Open it.</p>",
+                    "needs": "document_page"
+                }
+            ]
+        }
+    ]
+}

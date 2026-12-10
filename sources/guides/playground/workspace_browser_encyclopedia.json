@@ -1,0 +1,137 @@
+{
+    "sections": [
+        {
+            "section_label": "Projects overview",
+            "section_description": "What projects are, and how to find, open and make them.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What is a project?",
+                    "state": "closed",
+                    "item_content": "<p>A project gathers your work on a subject: one or more <strong>workspaces</strong>, open canvases on which you lay out your documents, side by side and at any size, with other objects around them: comments, metadata boxes, controls, maps, timelines.</p><p>You can link objects to each other, annotate documents, group them, and present the result. Your documents stay in the Documents page: a project only shows them.</p>"
+                },
+                {
+                    "item_label": "Workspaces in a project",
+                    "state": "closed",
+                    "item_content": "<p>In the project editor, the <strong>Project</strong> tab (left) lists the project's workspaces on a timeline, by their date and time (a rehearsal, an event… you set them): open one, go to the one before or after, add one (<strong>+ New workspace</strong>, with its name, date and time), rename it, change its date or time, duplicate or delete it.</p><p>Each workspace keeps its own view; <strong>Save</strong> saves them all. A <strong>Button</strong> object can open another workspace (Object info › <em>When clicked</em> › <em>Open a workspace</em>).</p><p>The tab's <strong>Documents</strong> part chooses which of your documents the project uses: all of them (the default), or those you pick, one by one or a folder at once. <strong>Add documents</strong> then offers only those.</p>"
+                },
+                {
+                    "item_label": "Folders",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Folders</strong> panel (left) arranges your projects in folders and subfolders, as the Documents page does for documents: click a folder to see only what is in it (with its subfolders, or not); drag projects onto a folder to move them; drag a folder onto another to move it; its <strong>⋯</strong> menu adds a subfolder, renames it or deletes it (what it holds goes up one level). <strong>Folder</strong>, in Project info, moves the selected projects too.</p><p><strong>Folders in the list</strong> (at the right of the path above the list) shows the folders among your projects, as a file explorer: double-click one to open it, drag projects and folders onto it, or onto the path to move them up.</p>",
+                    "needs": "empty_folders",
+                    "note": "In this version, a folder is made from the item's info: Folder › New folder…. Making an empty folder directly (+ New folder, a subfolder from the ⋯ menu) is coming in a later version."
+                },
+                {
+                    "item_label": "The projects browser",
+                    "state": "closed",
+                    "item_content": "<p>This page lists your projects, as a <strong>list</strong> or as <strong>cards</strong> (bar at the bottom: each card shows its picture, title and date; the slider sets their size). The <strong>Find</strong> bar, filters and sorting work as on the Documents page.</p><p>Click a project to select it: its information opens in the <strong>Project info</strong> tab. <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + click and <kbd>Shift</kbd> + click select several.</p><p>A <strong>green light</strong> marks a live project: it is shared, and its link opens. It glows brighter when the project is listed in the community.</p><p>The panel on the right can be made wider or narrower: drag its edge (the side facing the list); double-click it for its usual width.</p>"
+                },
+                {
+                    "item_label": "Projects of this computer (mmm)",
+                    "state": "closed",
+                    "item_content": "<p>An mmm studio (Settings › Document sources › Connectors) can make projects from its corpus, in a conversation with a model. They are listed here with yours, marked <strong>this computer</strong>: open them, change them and save them as any project; they are saved back to mmm, on this computer.</p><p>Say in the conversation what the project is for (a class, a study, an exhibition, an inventory, how a work was made): mmm follows rules made for it. Its sections come in rows on a canvas about as wide as tall, and its notes are sized to show their whole text.</p><p>They open only while the studio runs. They cannot be shared or deleted here (in mmm they can): <strong>Save as a copy</strong>, in the project editor, makes one of your own projects of one.</p>",
+                    "shown_with": "connectors"
+                },
+                {
+                    "item_label": "Opening a project",
+                    "state": "closed",
+                    "item_content": "<p><strong>Double-click</strong> a project, or select it and choose <strong>Edit</strong> in the Project info tab: it opens in the project editor.</p>"
+                },
+                {
+                    "item_label": "Making a project",
+                    "state": "closed",
+                    "item_content": "<ul><li><strong>+ New project</strong>, the purple button at the bottom right, starts an empty one in the project editor.</li><li>On the Documents page, select several documents and choose <strong>Project from selection</strong>.</li><li>The <strong>Upload project</strong> tab brings one in from a file (see <em>Managing projects</em>).</li></ul>"
+                }
+            ]
+        },
+        {
+            "section_label": "Managing projects",
+            "section_description": "Their title and description, deleting them, and moving them as files.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Title, description and thumbnail",
+                    "state": "closed",
+                    "item_content": "<p>Select a project: the <strong>Project info</strong> tab shows it under its thumbnail, with what it holds (objects, documents, links, annotations, groups, snapshots) and whether it is live.</p><p>Its title, description and thumbnail address are changed there: each is saved when you leave the field, and says <em>Saved</em> (or <em>Not saved</em>).</p>"
+                },
+                {
+                    "item_label": "Deleting",
+                    "state": "closed",
+                    "item_content": "<p><strong>Delete</strong>, in the Project info tab, removes the selected project, after asking. <strong>Duplicate</strong> makes your own copy, “… (copy)”, with all its workspaces, its description and thumbnail (not its sharing); the copy is then selected. A snapshot, instead, keeps a state of the same project to go back to.</p><p class=\"note\">Deleting a project does not delete its documents, but it cannot be undone. Its shared snapshots keep working until you delete them.</p>"
+                },
+                {
+                    "item_label": "Projects as files",
+                    "state": "closed",
+                    "item_content": "<p>A project can be saved as a <strong>JSON</strong> file: select it, then <strong>Download JSON</strong> in the Share tab.</p><p>The <strong>Upload project</strong> tab does the reverse: drop such a file (or click to choose it), or paste its content. It is checked at once: valid JSON, an Arvest project, and at most 5 MB (Arvest's limit for a project). If it is, you see its name (which you can change) and what it holds, then <strong>Create the project</strong>. Nothing existing is changed.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Snapshots",
+            "section_description": "Frozen copies of a project, to share it or to go back to an earlier state.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What is a snapshot?",
+                    "state": "closed",
+                    "item_content": "<p>A snapshot freezes a project as it is saved at that moment. Later changes to the project do not change it.</p><p>Snapshots are used to <strong>share</strong> a project (each has its own link) and to <strong>go back</strong> to an earlier state. A project can have as many as you like.</p>"
+                },
+                {
+                    "item_label": "Taking a snapshot",
+                    "state": "closed",
+                    "item_content": "<p>Select a project, open the <strong>Project snapshots</strong> tab, under <strong>New snapshot</strong> give it a name if you like (it becomes part of its link: <em>First draft</em> → <em>first-draft</em>), and choose <strong>Take</strong>.</p><p class=\"note\">A snapshot copies the project as it is <strong>saved</strong>, not what is open in the project editor: save there first.</p>"
+                },
+                {
+                    "item_label": "Restoring a snapshot",
+                    "state": "closed",
+                    "item_content": "<p><strong>Restore</strong> puts a snapshot's content back into the project. Before that, the current state is kept as a new snapshot (<em>Before restoring …</em>), so a restore can always be undone.</p><p>Close the project in every tab where the project editor has it open first: an open project editor would save its own state over the restored one.</p>"
+                },
+                {
+                    "item_label": "The timeline",
+                    "state": "closed",
+                    "item_content": "<p>The snapshots are shown as a timeline, the newest at the top, under <strong>Now</strong>: the project as it is saved (a hollow dot, not frozen). Each says when it was taken and what it held.</p><p>Beside the line, a curve shows how much each held: choose <strong>Objects</strong>, <strong>Documents</strong>, <strong>Links</strong> or <strong>Annotations</strong>, and see the project grow (or shrink) through time.</p>"
+                },
+                {
+                    "item_label": "Opening, copying and deleting",
+                    "state": "closed",
+                    "item_content": "<p>For each snapshot: <strong>Open</strong> shows it as others see it, <strong>Link</strong> and <strong>Iframe</strong> copy what is needed to share or embed it, and <strong>Delete</strong> removes it; its link then stops working.</p>"
+                }
+            ],
+            "needs": "sharing"
+        },
+        {
+            "section_label": "Sharing and privacy",
+            "section_description": "Showing a project to anyone, embedding it in a page, and the community.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Sharing a link",
+                    "state": "closed",
+                    "item_content": "<p>Select a project and open the <strong>Share project</strong> tab. At the top: <strong>Live</strong> (with when, and which snapshot) or <strong>Not shared</strong>, and <strong>Share</strong> / <strong>Share again</strong>, which takes a snapshot of the saved project. Below, in tabs: <strong>Link</strong>, <strong>Embed</strong>, <strong>Visitors</strong>, <strong>Community</strong> and <strong>File</strong>.</p><p>The link looks like <em>…/share/my-project/first-draft</em>.</p><p>Anyone with the link sees the project as it was then, in a viewer, without an Arvest account. The address <em>…/share/my-project</em> (without the snapshot) always shows the latest snapshot.</p>"
+                },
+                {
+                    "item_label": "Embedding in a page",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Embed</strong> tab gives an <code>&lt;iframe&gt;</code> to paste into a web page, a blog or a course (choose its height): the shared project then shows inside that page, without Arvest's top bar.</p>"
+                },
+                {
+                    "item_label": "What visitors can do",
+                    "state": "closed",
+                    "item_content": "<p>A shared link always opens in <strong>presentation mode</strong>, on the whole project, with a small <em>Made with Arvest</em> mark. In the <strong>Visitors</strong> tab, you can also let them <strong>Edit</strong> (move, resize, add) and/or <strong>Draw</strong>: these modes then appear in the shared page's menu.</p><p>The shared page's <strong>menu</strong> is hidden at first (the tab at the top right opens it): the project's title and a line about it, the modes, and <strong>About this project</strong> (its description, authors, dates, figures and workspaces).</p><p>What visitors change stays on their screen: the shared project never changes.</p><p>For a project with several workspaces, <strong>Visitors see</strong>: <strong>one workspace</strong> (the one open when you saved, or one you choose; the others are never sent to them) or <strong>the whole project</strong> (they move between its workspaces with its buttons).</p>"
+                },
+                {
+                    "item_label": "The community",
+                    "state": "closed",
+                    "item_content": "<p>In the <strong>Community</strong> tab, <strong>Listed</strong> shows the project's latest snapshot on the Community page, in the search and in <em>Recently shared</em>. <strong>Not listed</strong> takes it out; its links keep working.</p><p>The community's featured projects are chosen by the Arvest team.</p>"
+                },
+                {
+                    "item_label": "Who can see what?",
+                    "state": "closed",
+                    "item_content": "<ul><li>Your projects themselves are private to your account.</li><li>A <strong>snapshot</strong> can be seen by anyone who has its link, until you delete it.</li><li>A <strong>listed</strong> project can also be found by anyone on the Community page.</li></ul><p class=\"note\">A shared snapshot shows the documents in the project: share only what you may show.</p>"
+                }
+            ],
+            "needs": "sharing"
+        }
+    ]
+}

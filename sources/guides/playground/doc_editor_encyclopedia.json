@@ -1,0 +1,172 @@
+{
+    "sections": [
+        {
+            "section_label": "The document editor",
+            "section_description": "What it changes, and how changes are kept.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What is it for?",
+                    "state": "closed",
+                    "item_content": "<p>It changes one of your documents itself: its pages, the part of a video or a sound each page plays, its annotations and its metadata. What you change here shows wherever the document is used: in every workspace, in shared links, in other IIIF viewers.</p><p>To annotate a document only for one workspace, annotate it in that workspace instead.</p>"
+                },
+                {
+                    "item_label": "Opening it",
+                    "state": "closed",
+                    "item_content": "<p>In <strong>Documents</strong>, select a document, then <strong>Edit</strong> in its Document info tab. ← (top left) goes back to your documents.</p>"
+                },
+                {
+                    "item_label": "Saving",
+                    "state": "closed",
+                    "item_content": "<p>Nothing is written into the document until <strong>Save</strong> (<kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>S</kbd>). Next to it, <em>Unsaved changes</em> or <em>Saved</em> says where you are; leaving the page with unsaved changes asks first.</p><p>After saving, Arvest reads the document back to check it: <em>Saved, and checked</em>. If what it reads is not what was sent, a warning says so: the change did not reach the document on Arvest's side. Keep the page open and tell the Arvest team.</p>"
+                },
+                {
+                    "item_label": "Undo",
+                    "state": "closed",
+                    "item_content": "<p><kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>Z</kbd> (or ↶ at the top) goes back one change at a time, <kbd>Shift</kbd> + <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>Z</kbd> (or ↷) forward again: adding, moving and removing pages, start and end, annotations, metadata. Undo works until you leave the page, saved or not.</p>"
+                },
+                {
+                    "item_label": "Documents you cannot change",
+                    "state": "closed",
+                    "item_content": [
+                        "<p>A document linked from elsewhere (a museum, a library) is kept on their site: Arvest shows it, read only, and says why. <strong>Make my own copy</strong> makes a copy among your documents, which you can change.</p><p>Some documents in an older format, often from libraries, can be shown but not changed: <strong>Make my own copy</strong> is not offered for them yet.</p>",
+                        {
+                            "needs": "connectors",
+                            "text": "<p>Files of this computer (mmm) are shown read only too.</p>",
+                            "otherwise": ""
+                        }
+                    ]
+                },
+                {
+                    "item_label": "Changes not seen in a project",
+                    "state": "closed",
+                    "item_content": "<p>A project open in another tab keeps the document as it was when it was opened: reload that project to see the saved changes.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Pages",
+            "section_description": "Showing, adding, moving and removing pages (left panel).",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Showing a page",
+                    "state": "closed",
+                    "item_content": "<p>Click a page in the list to show it in the middle. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> go to the page before or after.</p><p>Move around the page by dragging it; the wheel (or <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd>) zooms; <strong>Fit</strong> (or <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>0</kbd>) shows all of it.</p>"
+                },
+                {
+                    "item_label": "Adding a page",
+                    "state": "closed",
+                    "item_content": "<p><strong>+ Add a page</strong>, under the list. It comes after the page shown.</p><ul><li><strong>An address</strong>: an image, a video or a sound online, a YouTube or a PeerTube video. Nothing is downloaded: the page shows it from where it is.</li><li><strong>A file</strong> of your computer: images are kept by Arvest; videos and sounds go to your PeerTube (connected by itself; another account can be chosen in Settings › Document sources).</li></ul><p>Arvest reads the size or the length of the image, video or sound, and proposes a name (the file's, or the video's title): change it if you like.</p>",
+                    "needs": "peertube_accounts",
+                    "note": "In this version, videos and sounds you upload go to Arvest's PeerTube: log in to it in Settings › Document sources (its first card), once per visit; the PeerTube light at the top right then turns green. An account made and connected by Arvest itself, and uploads to another PeerTube, are coming in a later version."
+                },
+                {
+                    "item_label": "Moving a page",
+                    "state": "closed",
+                    "item_content": "<p>Drag it in the list, above or below another (a purple line shows where it will go). Or its <strong>⋯</strong> menu: <em>Move up</em>, <em>Move down</em>.</p>"
+                },
+                {
+                    "item_label": "Removing a page",
+                    "state": "closed",
+                    "item_content": "<p>Its <strong>⋯</strong> menu → <strong>Remove…</strong>, after asking. Its annotations go with it; its image or video stays among your media. Undo brings it back.</p><p class=\"note\">A document keeps at least one page.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Video and sound",
+            "section_description": "Keeping only part of a recording, where the document starts, and how its sound is drawn.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Its sound: waveform, spectrum",
+                    "state": "closed",
+                    "item_content": "<p>A sound page shows its <strong>waveform</strong>, its <strong>spectrum</strong> (pitches over time) or both; a video can show the same as a strip under the picture (a YouTube video cannot: YouTube never gives its sound). Choose in the <strong>Page</strong> tab.</p><p>It is <strong>saved with the document</strong>: every project showing it draws it so, unless a project changes it for its own object (Object info).</p>"
+                },
+                {
+                    "item_label": "Start and end of a page",
+                    "state": "closed",
+                    "item_content": "<p>A page of video or sound can play only part of its recording. In the <strong>Page</strong> tab, <strong>Change start and end…</strong>: the whole recording shows, with a bar of its length under it.</p><ul><li>Drag the two purple handles; or play it and use <em>Start here</em> and <em>End here</em> at the right moments; or type the times (<em>1:15.5</em> or <em>75.5</em>).</li><li>Click the bar to go to a moment; ▶ plays.</li><li><strong>Apply</strong> keeps it, <strong>Cancel</strong> leaves things as they were, <em>Whole media</em> plays all of it again.</li></ul><p>The page then lasts only the part kept, and plays only that part everywhere.</p>"
+                },
+                {
+                    "item_label": "Its annotations",
+                    "state": "closed",
+                    "item_content": "<p>The page's annotations stay on their moments of the recording when the start moves. Those that end up outside the part kept are deleted, after asking (Undo brings them back).</p>"
+                },
+                {
+                    "item_label": "Where the document opens",
+                    "state": "closed",
+                    "item_content": "<p>In the <strong>Page</strong> tab, <strong>Open on this page</strong> (for video and sound: <em>Open here, at this moment</em>, the player's moment). Placed in a workspace, the document then starts there. <em>Open at the beginning</em> undoes it.</p>"
+                },
+                {
+                    "item_label": "Length not known",
+                    "state": "closed",
+                    "item_content": "<p>For a YouTube or PeerTube video, the length may not be known at first: play it once, and Arvest keeps it.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Annotations",
+            "section_description": "Notes and regions that are part of the document (Annotations tab).",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Annotating",
+                    "state": "closed",
+                    "item_content": "<p><strong>Annotate</strong> (or <kbd>A</kbd>), then draw on the page, as in a workspace: box <kbd>R</kbd>, ellipse <kbd>O</kbd>, polygon <kbd>P</kbd>, freehand <kbd>F</kbd>, point <kbd>I</kbd>, select and move <kbd>V</kbd>. The toolbar at the top of the page also sets the kind of the next annotations.</p><p>A new annotation opens its card, ready for its text: <kbd>Enter</kbd> or <strong>Done</strong> when finished. Drag the card by its top to move it out of the way.</p>"
+                },
+                {
+                    "item_label": "Changing one",
+                    "state": "closed",
+                    "item_content": "<p>Click it (on the page or in the list): every field shows in the Annotations tab (kind, text, tags, links, time, colours, curve). In annotate mode, drag it to move it, its corners to resize it. <kbd>Delete</kbd> removes the one selected.</p>"
+                },
+                {
+                    "item_label": "One thing at a time",
+                    "state": "closed",
+                    "item_content": "<p>While an annotation's card is open, while annotating, and while choosing a start and an end, the panels that would take you elsewhere wait (they say how to finish). <kbd>Esc</kbd> goes back one step.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Text",
+            "section_description": "The words of an image (PDF, OCR), and text documents.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "The text of an image",
+                    "state": "closed",
+                    "item_content": "<p>A PDF's pages keep their text, and an image's can be recognised: in the <strong>Page</strong> tab, <strong>Text</strong> › <strong>Recognise the text (OCR)</strong> (choose its language first). It runs in your browser; the first time takes a moment.</p><p>The words are over the image, invisible: select them with the mouse (they show in purple), then <strong>Annotate</strong>, next to them. <em>Show it over the image</em> shows them. <em>Read it again</em> replaces them; <em>Remove the text</em> removes them (Undo brings them back).</p>",
+                    "needs": "data_abstraction",
+                    "note": "In this version, a PDF's text, and a text recognised before, work as below; recognising a page's text (OCR) is coming in a later version."
+                },
+                {
+                    "item_label": "Text documents",
+                    "state": "closed",
+                    "item_content": "<p>A text file (plain text, Markdown, HTML) is shown as a page to read: scroll it, select words, <kbd>Cmd</kbd> (Mac) or <kbd>Ctrl</kbd> + <kbd>F</kbd> finds words. In annotate mode, select words to annotate them, character by character.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Metadata",
+            "section_description": "The page's and the document's information.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "The document",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Document</strong> tab: its title and description (also shown in your documents list), its metadata (a label and a value per row: Date, Author, Place…), the attribution shown with it and its rights (a licence).</p><p>Fields are kept when you leave them (a click elsewhere, or Tab); <strong>Save</strong> writes them.</p>"
+                },
+                {
+                    "item_label": "A page",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Page</strong> tab: its name and its own metadata rows.</p>"
+                },
+                {
+                    "item_label": "Library metadata and data",
+                    "state": "closed",
+                    "item_content": "<p>A document's library metadata (Dublin Core…) and its data (the values used to sort and plot your documents) are changed in Documents, in the Document info tab.</p>"
+                }
+            ]
+        }
+    ]
+}

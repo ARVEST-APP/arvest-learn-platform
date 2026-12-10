@@ -1,0 +1,339 @@
+{
+    "sections": [
+        {
+            "section_label": "Arvest in short",
+            "section_description": "What is where: documents, projects, workspaces.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Documents, projects, workspaces",
+                    "state": "closed",
+                    "item_content": [
+                        "<ul><li><strong>Documents</strong>: your media (images, sounds, videos, PDFs, texts), uploaded to Arvest",
+                        {
+                            "needs": "connectors",
+                            "text": ", linked from the web, or files of your computer (connectors)",
+                            "otherwise": " or linked from the web"
+                        },
+                        ".</li><li><strong>Projects</strong>: where documents are put to work, on one or more workspaces.</li><li><strong>Workspaces</strong>: canvases where documents sit with notes, links, maps, ",
+                        {
+                            "needs": "timeline_object",
+                            "text": "timelines, ",
+                            "otherwise": ""
+                        },
+                        "annotations and drawings.</li></ul><p>The top bar: <strong>Dashboard</strong> (what you did last), <strong>Projects</strong>, <strong>Documents</strong>, ",
+                        "<strong>Groups</strong>",
+                        {
+                            "needs": "groups",
+                            "text": "",
+                            "otherwise": " (coming)"
+                        },
+                        ", <strong>Community</strong>",
+                        {
+                            "needs": "community",
+                            "text": "",
+                            "otherwise": " (coming)"
+                        },
+                        ". On the right: ",
+                        {
+                            "needs": "profiles",
+                            "text": "your profile, ",
+                            "otherwise": ""
+                        },
+                        "the Encyclopedia (this page), Settings and Log out. Each page has its own help, its <em>?</em> tab.</p>"
+                    ]
+                },
+                {
+                    "item_label": "Saving",
+                    "state": "closed",
+                    "item_content": "<p>A project is saved with <strong>Save</strong> or <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>; the canvas says when something is not saved, and Arvest asks before you leave. Documents' information (title, data, library metadata) is saved as soon as you change it.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Your account",
+            "section_description": "Creating it, logging in, a forgotten password.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Creating an account",
+                    "state": "closed",
+                    "item_content": [
+                        "<p>On the login page, <strong>Create an account</strong>: your name",
+                        {
+                            "needs": "rename",
+                            "text": "",
+                            "otherwise": " (it cannot be changed later)"
+                        },
+                        ", your email address and a password, typed twice (16 characters or more: a few words make a good one)",
+                        {
+                            "needs": "terms",
+                            "text": ", and the terms of use accepted. Arvest emails you a link: open it, accept the terms, and your account is open.",
+                            "otherwise": ". Arvest emails you a link: open it, do what the page asks (it includes accepting the terms of use), and your account is open."
+                        },
+                        " Until then, logging in says so and can send the link again.</p>",
+                        {
+                            "needs": "peertube_accounts",
+                            "text": "<p>Videos and sounds are kept on Arvest's PeerTube: an account is made for you there at your first login, nothing to do.</p>",
+                            "otherwise": ""
+                        }
+                    ],
+                    "id": "create_account",
+                    "needs": "peertube_accounts",
+                    "note": "In this version, videos and sounds you upload go to Arvest's PeerTube: log in to it in Settings › Document sources (its first card), once per visit; the PeerTube light at the top right then turns green. An account made and connected by Arvest itself, and uploads to another PeerTube, are coming in a later version."
+                },
+                {
+                    "item_label": "A forgotten password",
+                    "state": "closed",
+                    "item_content": "<p><strong>Forgot your password?</strong> on the login page: give your email address, and Arvest sends a link to choose a new one.</p>",
+                    "id": "forgot_password"
+                }
+            ],
+            "id": "account"
+        },
+        {
+            "section_label": "The tutorial",
+            "section_description": "Pulsing boxes that show what is what.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "How it works",
+                    "state": "closed",
+                    "item_content": "<p>The first time you open a page, pulsing boxes show its main controls, one at a time: read the card beside it, then <strong>Got it</strong> (or use the thing itself). Small dots mark the page's other steps: click one to see it. <strong>Skip this page</strong> leaves the rest of the page out.</p><p>It picks up where you left it, in this browser. <strong>Settings › Interface</strong>: start it again from the beginning, turn it off, or carry on.</p><p>A new account's dashboard has a <em>Getting started</em> card: <strong>Hide</strong> puts it away; <strong>Settings › Interface › Getting started card</strong> shows it again.</p>"
+                }
+            ]
+        },
+        {
+            "section_label": "Data and library metadata",
+            "section_description": "Two ways of describing a document, for two uses.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "The difference",
+                    "state": "closed",
+                    "item_content": [
+                        "<p><strong>Data</strong> are values for working with your documents: a year, a place, tags, a count. Any number of them, added or removed at any time; they are the columns, filters and graph axes of your lists.",
+                        {
+                            "needs": "connectors",
+                            "text": " mmm fills some.",
+                            "otherwise": ""
+                        },
+                        "</p><p><strong>Library metadata</strong> describes a document as libraries do (creator, date, rights…), in a <strong>schema</strong> (Dublin Core, or your own), to exchange with other collections. A document can have several <strong>versions</strong> of it; one is the <strong>original</strong>.</p>"
+                    ]
+                },
+                {
+                    "item_label": "Schemas",
+                    "state": "closed",
+                    "item_content": [
+                        "<p><strong>Settings › Vocabularies › Library metadata</strong>: Dublin Core (built in), your Arvest account's formats",
+                        {
+                            "needs": "connectors",
+                            "text": " and an mmm project's formats",
+                            "otherwise": ""
+                        },
+                        " (fixed: <em>Make my own from it</em>), and your own schemas, changed at any time (fields, their type and definition).",
+                        {
+                            "needs": "connectors",
+                            "text": " <em>+ From mmm's data</em> makes a schema of an mmm project's data.",
+                            "otherwise": ""
+                        },
+                        "</p>"
+                    ],
+                    "needs": "schemas",
+                    "note": "In this version, documents are described with Dublin Core and your account's formats. Schemas of your own (made from nothing, from another or from a document's data, and changed) are coming in a later version."
+                },
+                {
+                    "item_label": "From data to library metadata",
+                    "state": "closed",
+                    "item_content": "<p>A document's <strong>Data</strong> tab ends with <strong>Into library metadata</strong>: a schema made of its fields, or them added to one of yours. Then, in <strong>Library metadata</strong>, <em>+ Version</em> can start from <em>its data</em>: the values go to the fields of the same name.</p>",
+                    "needs": "schemas"
+                }
+            ]
+        },
+        {
+            "section_label": "Files of this computer",
+            "section_description": "Using files in Arvest without uploading them.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": [
+                        {
+                            "needs": "connectors",
+                            "text": "Connectors",
+                            "otherwise": "Files of your computer, without uploading them"
+                        }
+                    ],
+                    "state": "closed",
+                    "item_content": [
+                        {
+                            "needs": "connectors",
+                            "text": "<p>A <strong>connector</strong> is a small server on your computer that shows some of its files to Arvest: an <strong>mmm studio</strong> (an mmm corpus, with mmm's answers as data) or the <strong>Arvest local connector</strong> (folders you choose). In <strong>Settings › Document sources › Connectors</strong>, add each one's address; a light says if it answers; several can be on.</p><p>Their files are documents like the others (in their own folder): viewed, put in projects, described. What you write about them is kept by the connector; the files are never changed. They are only there while the connector runs.</p>",
+                            "otherwise": "<p>With the <strong>Arvest local connector</strong>, a small program for your computer, Arvest will show the files of the folders you choose without uploading them. The files stay where they are and are never changed. Their title, description and data are kept on your computer. Your projects, with their notes, links and annotations, are kept in Arvest as usual, and show these files only while the connector runs on that computer.</p>"
+                        }
+                    ]
+                },
+                {
+                    "item_label": "The Arvest local connector",
+                    "state": "closed",
+                    "item_content": "<p>Start it from <strong>Runner</strong> (<em>arvest local connector</em>), then open its page: <strong>Folders</strong> (add a folder with its picker, pause it, rename it, see and hide its files, show it in the Finder) and <strong>Settings</strong> (the address to give Arvest, which sites may use it, where it keeps its notes). Its address is <em>http://127.0.0.1:5110</em>.</p>",
+                    "shown_with": "connectors"
+                },
+                {
+                    "item_label": "mmm studio",
+                    "state": "closed",
+                    "item_content": "<p>An <strong>mmm studio</strong> is a connector too: the files of an mmm corpus, with mmm's answers as their data (a document's <strong>Data</strong> tab, <em>Filled by mmm</em>). <strong>Settings › Vocabularies › Library metadata</strong> then also lists the mmm project's formats, and <em>+ From mmm's data</em> makes a schema of its data. In a project, the <strong>mmm</strong> tab suggests related documents (the project editor's help).</p><p>mmm studio lists the local connector's folders too (<em>Corpus › From Arvest</em>), to bring files into a corpus.</p>",
+                    "shown_with": "connectors"
+                }
+            ],
+            "needs": "connectors"
+        },
+        {
+            "section_label": "Document sources",
+            "section_description": "Channels and collections whose items become documents.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Sources",
+                    "state": "closed",
+                    "item_content": "<p><strong>Settings › Document sources</strong> lists places whose public items you want as documents: <strong>PeerTube</strong> accounts or channels (any PeerTube), <strong>YouTube</strong> channels (like a subscription), <strong>Nakala</strong> collections or your own Nakala data (with your API key), and <strong>Vimeo</strong> accounts (kept now, synced in a later version). <em>+ Add a source</em> takes its address. Your account on Arvest's PeerTube is always the first one.</p>",
+                    "needs": "sources"
+                },
+                {
+                    "item_label": "Syncing",
+                    "state": "closed",
+                    "item_content": "<p><strong>Sync this source</strong>, or <strong>Sync all</strong>, makes a document for each public item you do not have yet: videos and sounds play from where they are, Nakala pictures are shown from Nakala (nothing is copied). Sync never changes or deletes a document: it says what was renamed or is no longer at the source. Without an API key on the server, YouTube gives only a channel's 15 latest videos. On the Documents page, the <strong>Source</strong> chips show only the documents of one source.</p>",
+                    "needs": "sources"
+                },
+                {
+                    "item_label": "Where uploads go",
+                    "state": "closed",
+                    "item_content": "<p>Videos and sounds you upload go to one PeerTube account: <strong>Uploads go here</strong> on its card. Arvest's PeerTube is connected by itself; for another PeerTube account, log in to it once (its password is not kept).</p>",
+                    "needs": "peertube_accounts",
+                    "note": "In this version, videos and sounds you upload go to Arvest's PeerTube: log in to it in Settings › Document sources (its first card), once per visit; the PeerTube light at the top right then turns green. An account made and connected by Arvest itself, and uploads to another PeerTube, are coming in a later version."
+                }
+            ]
+        },
+        {
+            "section_label": "Groups",
+            "section_description": "Working with other people.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Groups and rights",
+                    "state": "closed",
+                    "item_content": "<p>A group's members see what is shared with it, each with a right: <strong>reader</strong> (sees), <strong>editor</strong> (changes), <strong>admin</strong> (also shares and manages). Share a project or a document with a group from its info tab (<em>Share with a group…</em>).</p>"
+                },
+                {
+                    "item_label": "The Groups page",
+                    "state": "closed",
+                    "item_content": "<p>Your groups, each with its picture (or its initials). Admins rename a group, give it a <strong>picture</strong> (an image of your computer, or an address), add members by name and change their rights. The <strong>Projects</strong> tab lists what is shared with it.</p>"
+                }
+            ],
+            "needs": "groups"
+        },
+        {
+            "section_label": "Your profile",
+            "section_description": "Your page for others, and what it shows.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Your profile",
+                    "state": "closed",
+                    "item_content": "<p>The person icon (top bar): your name, a short bio, a photo, links. Switch <strong>Public profile</strong> on to give it an address (<em>…/people/your-name</em>), open to anyone and listed in Community › People.</p><p>It shows the projects you <strong>pin</strong> (Project info › Pinned to my profile) and the others you list in the community (only shared ones), the <strong>groups</strong> you tick <em>on my profile</em>, and figures: projects shared, documents, objects, annotations, since when.</p>"
+                }
+            ],
+            "needs": "profiles"
+        },
+        {
+            "section_label": "Sharing a project",
+            "section_description": "Links, the shared page, the community.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Links and snapshots",
+                    "state": "closed",
+                    "item_content": "<p>A project is shared as a <strong>snapshot</strong>, a frozen copy (Projects › Share project): its link opens it for anyone, without an account. <em>Share again</em> takes a new snapshot; the short link always shows the latest.</p>"
+                },
+                {
+                    "item_label": "The shared page",
+                    "state": "closed",
+                    "item_content": "<p>It opens in presentation mode, on the whole project, with <em>Made with Arvest</em> at the bottom left. Its <strong>menu</strong> is hidden: the tab at the top right opens it, with the title, a line about the project, the <strong>modes</strong> the owner allows (Present, Edit, Draw: changes stay on the visitor's screen) and <strong>About this project</strong>.</p>"
+                }
+            ],
+            "needs": "sharing"
+        },
+        {
+            "section_label": "Settings",
+            "section_description": "What each tab of Settings holds.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "The tabs",
+                    "state": "closed",
+                    "item_content": [
+                        "<ul><li><strong>Account</strong>: your name, e-mail, password.</li><li><strong>Document sources</strong>: places whose videos, sounds and pictures become your documents (below), the PeerTube account your uploaded videos and sounds go to, and <strong>Connectors</strong>: files of this computer",
+                        {
+                            "needs": "connectors",
+                            "text": " (mmm studios, the local connector)",
+                            "otherwise": ""
+                        },
+                        ".</li><li><strong>Interface</strong>: text size, a compact density, what the scroll wheel does and how fast it zooms, mobile mode (automatic, always, never), and the <strong>dashboard background</strong>: pictures of your own documents going past (a few at random, or those you tick), or none (Arvest's colours, drifting slowly). Only you see them. Left alone for ten seconds, the dashboard fades away to show just the background; move the mouse or press a key to bring it back. <strong>Open in a project</strong>, faint in the bottom right corner above the picture's title, opens that document in a new project.</li><li><strong>Vocabularies</strong>: the words you describe your work with. <strong>Annotation kinds</strong>: the kinds of annotation you use (person, place…), their colours and fields. <strong>Link roles</strong>: what links between objects can say (same place, detail of…), their colour, line and direction; change them or add your own. <strong>Library metadata</strong>: your schemas.</li></ul>"
+                    ]
+                }
+            ]
+        },
+        {
+            "section_label": "Mobile mode",
+            "section_description": "Arvest on a phone or a tablet.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What it is",
+                    "state": "closed",
+                    "item_content": "<p>On a phone or a tablet, Arvest is simpler and made for fingers: four tabs at the bottom (Home, Projects, Documents, Community), and the <strong>Mobile</strong> pill at the bottom left, always: tap it to see what mobile mode does, or to use the full interface. Settings › Interface (on a computer) or Account (on the phone) chooses: automatic, always, never.</p>"
+                },
+                {
+                    "item_label": "Projects",
+                    "state": "closed",
+                    "item_content": "<p>A project opens full screen: drag to move around, pinch to zoom, double-tap something to frame it, tap a document to see it full screen (its pages, its player, large). Nothing is moved or resized on a phone.</p><p><strong>+ Add</strong>: a new workspace, a photo or a video (the camera), a sound (the microphone), files of the phone; each becomes a document, placed by itself. <strong>Draw</strong>: the drawing tools, with Text; one finger draws, two move around. Everything is saved by itself.</p>"
+                },
+                {
+                    "item_label": "Documents",
+                    "state": "closed",
+                    "item_content": "<p>Tap a document to see it: swipe sideways for its pages, play it, zoom into it; <em>About</em> shows its description and metadata. <strong>+ Upload</strong> adds photos, videos, sounds and files. Documents are changed on a computer.</p>"
+                },
+                {
+                    "item_label": "Not on a phone",
+                    "state": "closed",
+                    "item_content": "<p>Moving and resizing things, editing documents and their details, groups, connectors (files of a computer) and settings other than mobile mode: on a computer. Videos and sounds go to PeerTube, connected by itself.</p>"
+                }
+            ],
+            "needs": "mobile"
+        },
+        {
+            "section_label": "Arvest Chrome",
+            "section_description": "The browser extension: collecting from the web.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "What it does",
+                    "state": "closed",
+                    "item_content": "<p>The <strong>Arvest Chrome</strong> extension lists the media of the page you are on (images, videos, YouTube and PeerTube, PDFs): <strong>+ Document</strong> adds one to Arvest. <strong>Snapshot this page</strong> (or a whole site) makes a document of the page, with annotations over its images and text.</p><p>Each document it makes gets its source (address, site, date) as <strong>data</strong>, and the templates of its options as its original <strong>library metadata</strong>.</p>"
+                }
+            ],
+            "needs": "chrome"
+        },
+        {
+            "section_label": "Keys everywhere",
+            "section_description": "The keys worth knowing, wherever you are.",
+            "state": "closed",
+            "items": [
+                {
+                    "item_label": "Keys",
+                    "state": "closed",
+                    "item_content": "<ul><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>: save the project. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: undo; <kbd>Shift</kbd> + <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>: redo.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd>: select every object; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>D</kbd>: duplicate them; <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd>: copy and paste them (also into another project).</li><li>Hold <kbd>I</kbd> over a document: use it (drag, zoom, play) without entering it. Double-click: enter it; <kbd>Esc</kbd>: leave.</li><li><kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>E</kbd>: edit or presentation mode.</li><li>The workspace's own keys: its help, <em>Hotkeys</em>.</li></ul>"
+                }
+            ]
+        }
+    ]
+}
