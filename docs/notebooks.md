@@ -22,6 +22,14 @@ title), numbered steps, *Back in Arvest*, *Clean up*.
   The FSA notebook first adds the photographs it measured that are not in the account yet, as
   the collection page adds them (same folder, description, homepage and credit; found again by
   their Library of Congress page, so never twice).
+- **Always a result in Arvest**: every notebook ends with something of its own in the account
+  (a document, a copy, a project), whatever the account holds. A notebook that needs documents
+  of a kind the account lacks adds Arvest Learn's examples first (`examples()`: FSA photographs;
+  Café Müller excerpts on PeerTube), as the collection pages add them (`add_from_learn()`:
+  same folder, metadata, homepage and credit; never twice). The PictorIA notebooks update the
+  documents added from the collection pages and also save a result of their own: a chart for the
+  text corpora, the participant's uploaded images (with what the model found) for the image ones.
+  AN images are never added by a program.
 - **Choosing documents**: `pick_documents()` (`arvestapi.widgets`) shows a list with thumbnails,
   a folder menu, kinds and a search; the next cell reads `picker.documents`. Without widgets it
   asks in words (numbers, ranges, words of a title); `ARVEST_PICK` answers for unattended runs.
@@ -55,7 +63,8 @@ this repository): every connection to another host is refused. It adds a few doc
 (photos, a PeerTube video, a PictorIA record), picks with `ARVEST_PICK`, checks each result in
 Arvest, runs each notebook's clean-up and removes what is left. It installs nothing and needs
 the models already downloaded (dvt, CLIP); the speech notebook runs with fixed words in place
-of Vosk, the FSA notebook with the mock's images in place of the Library of Congress's, and two
-PictorIA ones are skipped.
+of Vosk, and the examples and the FSA notebook use a copy of the collections' data with the mock's
+media. A few notebooks first run on the empty account (examples path). Every notebook must end with
+something it made in Arvest, which its clean-up removes.
 
 `notebooks/admin/` is ignored by git: tools for whoever runs the workshops' accounts.

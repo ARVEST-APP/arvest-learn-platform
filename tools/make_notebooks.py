@@ -138,12 +138,13 @@ def helpers(nb):
     def clean_up(ar, really=False):
         \"\"\"Lists what this notebook made in your Arvest (documents, and the files behind them); with really=True, removes it.\"\"\"
         made = ar.marked("arvest_learn", NOTEBOOK)
-        for d in made["documents"]:
+        for d in made["documents"] + made["projects"]:
             print(" ·", d.title)
         if really:
-            for item in made["documents"] + made["media"]:
+            for item in made["projects"] + made["documents"] + made["media"]:
                 item.remove()
-        print(f"{{len(made['documents'])}} documents {{'removed' if really else 'made by this notebook (set REMOVE = True to remove them)'}}")
+        n = len(made["documents"]) + len(made["projects"])
+        print(f"{{n}} documents and projects {{'removed' if really else 'made by this notebook (set REMOVE = True to remove them)'}}")
 
     def download(url, folder="_downloads", name=None):
         \"\"\"Downloads a file once (later calls reuse it). A PeerTube page gives its video's file.\"\"\"
@@ -184,8 +185,91 @@ def need(*packages):
             for name in [m for m in sys.modules if m == p[0] or m.startswith(p[0] + ".")]:
                 del sys.modules[name]
 """
-PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.1"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
+PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.2"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
 PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
+
+# Arvest Learn's own records, added to an account as the collection pages add them; examples when
+# an account has nothing a notebook can work on (so every notebook ends with a result in Arvest).
+LEARN = '''
+LEARN_DATA = os.environ.get("ARVEST_LEARN_DATA") or "@RAW@/data/collections/"
+EXAMPLES = {"image": ("fsa", "fsa-color"), "video": ("avignon", "excerpts")}   # FSA photographs; Café Müller excerpts (PeerTube)
+
+def learn_json(path):
+    """A file of Arvest Learn's collections (its site, or ARVEST_LEARN_DATA for a local copy)."""
+    if LEARN_DATA.startswith("http"):
+        return requests.get(LEARN_DATA + path, timeout=120).json()
+    with open(os.path.join(LEARN_DATA, path), encoding="utf-8") as f:
+        return json.load(f)
+
+def add_from_learn(ar, collection, corpus, records=None, n=6, add=True, mark=None):
+    """
+    Records of Arvest Learn's collections as documents of your Arvest, added as its collection pages
+    add them (same folder, description, metadata, page and credit). Those already in your Arvest are
+    found again (by their page), never added twice. Returns {record page: document}.
+    """
+    if collection == "pictoria":
+        raise SystemExit("The Archives nationales ask programs not to download their images: add these documents from Arvest Learn's collection page.")
+    config = learn_json(f"{collection}/corpora.json")
+    c = next(x for x in config["corpora"] if x["id"] == corpus)
+    if records is None:
+        records = learn_json(f"{collection}/corpus/{corpus}.json")["records"][:n]
+    top = config.get("folder") or config["name"]
+    folder = f"{top}/{c['title'].replace('/', '-')}"
+    page_of = lambda r: r.get("u") or config["record_url"].replace("{ir}", r.get("a") or "").replace("{id}", r["i"])
+    mine = {}
+    for d in ar.get_documents(folder=top):
+        for h in (d.get_content() or {}).get("homepage") or []:
+            mine[h.get("id")] = d
+    out = {}
+    for r in tqdm(records, desc="Your Arvest"):
+        page = page_of(r)
+        if page in mine or not add:
+            if page in mine:
+                out[page] = mine[page]
+            continue
+        name = r.get("v") or r["m"][0]
+        media = name if name.startswith("http") else config["image_url"].replace("{name}", name)
+        if not media.startswith("http"):
+            media = "@SITE@/" + media.lstrip("/")
+        doc = ar.add_document(media, title=r["t"], folder=folder, mark=mark or {"arvest_learn": "arvest-learn:examples"},
+                              description=" · ".join(x for x in (r.get("c"), r.get("d"), c["title"]) if x),
+                              data={k: v for k, v in {"year": (r.get("y") or [None])[0], "places": r.get("g"), "people": r.get("h"),
+                                                      "subjects": r.get("s")}.items() if v})
+        if doc is None:
+            continue
+        content = doc.get_content(refresh=True)
+        aid = next((i["title"] for i in c.get("irs") or [] if i.get("id") == r.get("a")), r.get("a"))
+        content["label"] = {"fr": [r["t"]]}
+        content["metadata"] = [{"label": {"fr": [k]}, "value": {"fr": [v]}} for k, v in [
+            ("Cote", r.get("c")), ("Date", r.get("d")), ("Corpus", c["title"]),
+            ("Instrument de recherche", f"{aid} ({r['a']})" if r.get("a") else ""), ("Classement", " › ".join(r.get("p") or [])),
+            ("Lieux", " ; ".join(r.get("g") or [])), ("Personnes", " ; ".join(r.get("h") or [])), ("Sujets", " ; ".join(r.get("s") or [])),
+            ("Note", r.get("n")), ("Notice", page), ("Source", config.get("source_note")), ("Droits", c.get("rights"))] if v]
+        content["homepage"] = [{"id": page, "type": "Text", "format": "text/html", "label": {"fr": [r["t"]]}}]
+        content["requiredStatement"] = {"label": {"fr": ["Attribution"]}, "value": {"fr": [c.get("attribution") or config.get("attribution")]}}
+        doc.update_content(content)
+        out[page] = doc
+        time.sleep(0.5)   # gently: Arvest's server fetches each media from its site
+    return out
+
+def examples(ar, kind=None):
+    """When you have no documents (of this kind) yet, adds Arvest Learn's examples to your Arvest, so the notebook has something to work on."""
+    kinds = [kind] if isinstance(kind, str) else list(kind or [])
+    docs = ar.get_documents() or []
+    if kinds:
+        for d in tqdm(docs, desc="Looking at your documents", leave=False):
+            try:
+                if d.kind in kinds:
+                    return []
+            except Exception:
+                pass
+    elif docs:
+        return []
+    what = "video" if {"video", "audio"} & set(kinds) else "image"
+    collection, corpus = EXAMPLES[what]
+    print(f"You have no {' or '.join(kinds) or ''} documents yet: adding Arvest Learn's examples to your Arvest (they stay, as if added from Arvest Learn).")
+    return list(add_from_learn(ar, collection, corpus).values())
+'''.replace("@RAW@", RAW).replace("@SITE@", SITE)
 
 # Manifests: arvestapi.iiif builds them and their annotations, as Arvest writes them.
 MANIFESTS = """
@@ -196,7 +280,8 @@ from arvestapi.iiif import file_info, new_manifest, annotation, add_annotations,
 
 def setup(nb, pips=(), imports="", note=""):
     nb.md(f"## Setup\n\nRun this cell first: it installs what the notebook needs and defines a few helpers (its code is folded: double-click it to see it). {note}".strip())
-    lines = ['print("Installing what is missing…")', dedent(NEED), PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
+    lines = ['print("Installing what is missing…")', dedent(NEED), PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb) if nb.uses_arvest else "",
+             dedent(LEARN) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
     nb.code("\n".join(l for l in lines if l is not None), title="⚙️ Setup: run me first")
 
 
@@ -207,17 +292,18 @@ def connect_step(nb, text=""):
 
 def pick_step(nb, title, text, kind=None, multiple=True, folder=None, what="documents", var="picker"):
     """A step that shows the document picker; the next cell reads what was chosen."""
-    nb.step(title, dedent(text) + "\n\nTick them in the list (a folder menu, kinds and a search help), **then run the next cell**. Without widgets, the cell asks in words instead.")
+    nb.step(title, dedent(text) + "\n\nTick them in the list (a folder menu, kinds and a search help), **then run the next cell**. Without widgets, the cell asks in words instead. If you have none yet, Arvest Learn's examples are added to your Arvest first.")
     args = [f'kind={kind!r}' if kind else None, f'folder={folder!r}' if folder else None,
             "multiple=False" if not multiple else None, f'what={what!r}' if what != "documents" else None]
-    nb.code(f"{var} = pick_documents(ar" + "".join(f", {a}" for a in args if a) + f")\n{var}")
+    nb.code(f"examples(ar{', ' + repr(kind) if kind else ''})   # only if you have no such documents yet\n"
+            f"{var} = pick_documents(ar" + "".join(f", {a}" for a in args if a) + f")\n{var}")
 
 
 def cleanup_step(nb, also_local="_downloads"):
     nb.md(f"""
 ## Clean up
 
-What this notebook made in your Arvest is marked, so it can be found again: the cell lists it, and removes it (with the files behind it) when you set `REMOVE = True`. ⚠️ There is no going back. Values it added to your own documents' Data stay.
+What this notebook made in your Arvest is marked, so it can be found again: the cell lists it, and removes it (with the files behind it) when you set `REMOVE = True`. ⚠️ There is no going back. Values it added to your own documents' Data stay, and so do examples added from Arvest Learn (remove them in Arvest if you wish).
 """)
     nb.code(f'''
 REMOVE = False
@@ -252,7 +338,7 @@ nb = notebook(id="connect-and-explore", section="arvest", title="Connect to Arve
     lead="Log in to your Arvest account from Python, see your documents by folder and by kind, choose one and read its IIIF manifest: the first steps of every other notebook.",
     schema="account", task="Get started", media="Any", level="Beginner", minutes=10,
     needs="An Arvest account ([arvest.app](https://arvest.app))",
-    steps=["Connect to Arvest", "Your documents and their folders", "Choose a document", "Read its manifest", "Open it in Arvest"])
+    steps=["Connect to Arvest", "Your documents and their folders", "Choose a document", "Read its manifest", "Open it in Arvest", "Make your first project"])
 setup(nb, imports="import collections")
 connect_step(nb)
 nb.step("Your documents and their folders", """
@@ -282,6 +368,13 @@ nb.code('''
 show(doc)
 print("Your documents:", ar._servers["viewer"] + "/documents")
 ''')
+nb.step("Make your first project", "A project is a workspace where documents sit side by side with notes, links and drawings. This one holds the document you chose and a note: open it, move things around, add more.")
+nb.code('''
+project = ar.create_project(title=f"First steps · {doc.title}"[:100], documents=[doc], metadata=MARK,
+                            note=f"<h2>{doc.title}</h2><p>Made from a notebook (Arvest Learn). Drag documents from your list into this workspace.</p>")
+print("👍 Your project:", project.view_url())
+''')
+cleanup_step(nb)
 next_md(nb, [("Upload files from your computer", site_nb("upload-media")), ("Link to online media", site_nb("link-online-media"))])
 
 # ------------------------------------------------------------------
@@ -304,6 +397,11 @@ except ImportError:
 
 ACCEPTED = (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm", ".mov", ".m4v", ".mp3", ".wav", ".m4a", ".ogg")
 paths = sorted(os.path.join(FOLDER, f) for f in os.listdir(FOLDER) if f.lower().endswith(ACCEPTED))
+if not paths:   # nothing chosen: three example photographs (FSA, free to use), to see how it works
+    print("No files: three example photographs instead (FSA colour photographs, Library of Congress, free to use).")
+    for r in learn_json("fsa/corpus/fsa-color.json")["records"][:3]:
+        paths.append(download(r["tn"], FOLDER, name=slugify(r["t"])[:60] + ".jpg"))
+        time.sleep(0.5)
 print(f"🔍 {len(paths)} files ready to upload")
 ''')
 connect_step(nb)
@@ -511,6 +609,8 @@ Images from the Archives nationales cannot be downloaded by a program (their sit
 nb.code('''
 USE_EXAMPLE = True
 
+if not USE_EXAMPLE:
+    examples(ar, "image")   # only if you have no image documents yet
 picker = None if USE_EXAMPLE else pick_documents(ar, kind="image")
 picker
 ''')
@@ -792,7 +892,7 @@ nb.step("Build the network", """
 Nodes: the documents, their folders, and the values of one field (`FIELD`): one of their manifests' metadata (*Lieux*, *Personnes*, *Sujets* for Arvest Learn's corpora) or of their Arvest data. Edges: a document to its folder and to its values; a folder to the folder it is in.
 """)
 nb.code('''
-FIELD = "Lieux"
+FIELD = "Lieux"   # or Personnes, Sujets (Arvest Learn's corpora), places, people, subjects, year (Data)…
 
 def field(doc, content, label):
     """The values of a field: the document's data in Arvest, else its manifest's metadata (values split on ;)."""
@@ -806,6 +906,13 @@ def field(doc, content, label):
         return []
     values = value if isinstance(value, list) else str(value).split(";")
     return [str(v).strip() for v in values if str(v).strip()]
+
+if not any(field(d, contents[d.id], FIELD) for d in docs):   # none of them has it: the first field they share
+    for other in ("Lieux", "places", "Personnes", "people", "Sujets", "subjects", "year"):
+        if any(field(d, contents[d.id], other) for d in docs):
+            print(f"No {FIELD} in these documents: using {other}")
+            FIELD = other
+            break
 
 G = nx.Graph()
 for d in docs:
@@ -887,6 +994,8 @@ def load(corpus_id):
         df[col] = df[col].fillna("") if col in df else ""
     for col in ("path", "images", "places", "people", "subjects"):
         df[col] = df[col].apply(lambda v: v if isinstance(v, list) else []) if col in df else [[] for _ in range(len(df))]
+    for col in ("finding_aid", "id"):
+        df[col] = df[col].fillna("").astype(str) if col in df else ""
     df["key"] = df["finding_aid"] + "/" + df["id"]   # a record's id is unique only within its finding aid
     return df
 
@@ -907,6 +1016,20 @@ def image_names(content):
     return [re.sub(r"-medium\\.jpg$", "", (b.get("id") or "").split("/")[-1]) for b in iiif.painted_all(content)]
 '''
 
+CHART = """
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(9, 5.5))
+{plot}
+ax.set_title({title!r}); fig.tight_layout(); fig.savefig("result.png", dpi=150); plt.close(fig)
+save_result(ar, "result.png", {title!r}, description={desc}, data={data})
+"""
+
+
+def chart(plot, title, desc, data):
+    """A cell that draws a result as a chart and saves it as a document of the participant's Arvest."""
+    return CHART.format(plot=plot.strip(), title=title, desc=desc, data=data)
+
+
 UPLOAD_AN = '''
 def my_images(folder):
     """The images you saved from Arvest Learn: a file picker in Colab, or a folder of them."""
@@ -924,6 +1047,23 @@ def my_images(folder):
 def image_name(path):
     """FRAN_0528_0054_L-medium.jpg -> FRAN_0528_0054_L, as in the records' `images`."""
     return re.sub(r"-medium$", "", os.path.splitext(os.path.basename(path))[0])
+
+def add_my_images(ar, paths, title_of, data_of):
+    """The images you uploaded, as documents of your Arvest (in RESULTS) with what was found in their Data; again: their Data updated."""
+    have = {d.title: d for d in ar.get_documents(folder=RESULTS)}
+    docs = []
+    for p in tqdm(paths, desc="Your Arvest"):
+        title, data = title_of(p), data_of(p)
+        if title in have:
+            have[title].set_data(data)
+            docs.append(have[title])
+        else:
+            d = ar.add_document(p, title=title, folder=RESULTS, data=data, mark=MARK, description="Uploaded from an Arvest Learn notebook.")
+            if d:
+                docs.append(d)
+    print(f"👍 {len(docs)} of your images in your Arvest, folder {RESULTS}")
+    show(docs)
+    return docs
 '''
 
 AN_IMAGES_NOTE = """
@@ -959,11 +1099,11 @@ def pictoria_setup(nb, pips=(), extra=""):
           note="The corpus comes from Arvest Learn (the Archives nationales' finding aids, Licence Ouverte 2.0).")
 
 
-def pictoria_back(nb, folder_word, value_code, label, text=""):
+def pictoria_back(nb, folder_word, value_code, label, text="", result=""):
     nb.md(f"""
 ## Back in Arvest
 
-{dedent(text) or "Add the result to the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*)."} It goes into each document's **Data** (*{label}*): on Arvest's Documents page, filter and sort by it, or plot it in the graph view.
+{dedent(text) or "The result goes into the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*), if any."} It goes into each document's **Data** (*{label}*): on Arvest's Documents page, filter and sort by it, or plot it in the graph view. {"Your images become documents too, with what the model found in their Data." if "add_my_images" in result else "The chart of the result is saved as a document of its own."}
 """)
     nb.code(f'''
 ar = connect()
@@ -975,8 +1115,11 @@ for d in tqdm(docs, desc="Updating"):
 {textwrap.indent(dedent(value_code), "    ")}
     if value and d.set_data({{"{label}": value}}):
         done += 1
-print(f"👍 {{done}} documents updated: in Arvest, Documents › {{docs[0].folder if docs else 'PictorIA'}}")
+print(f"👍 {{done}} documents updated" + ("" if docs else " (add documents of this corpus from Arvest Learn's collection page to update them too)"))
 ''')
+    if result:
+        nb.code(result)
+    cleanup_step(nb)
 
 
 # ------------------------------------------------------------------ cadastre
@@ -1020,7 +1163,11 @@ pictoria_back(nb, "Plans cadastraux", '''
 rid = record_id(content)
 hit = cadastre[cadastre["key"] == rid]
 value = hit["mentions"].iloc[0] if len(hit) else ""
-''', "Mentions (liste fermée)")
+''', "Mentions (liste fermée)", result=chart(
+    'cadastre[TERMS].sum().sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("plans")',
+    "Plans cadastraux de Paris: the closed list in the descriptions",
+    'f"Plans whose descriptions mention each term of the closed list ({len(cadastre)} plans)."',
+    '{t: int(cadastre[t].sum()) for t in TERMS}'))
 
 # ------------------------------------------------------------------ inventaires
 nb = pictoria("iad-people", "iad-1751", title="Inventaires après décès de 1751: the people in the descriptions",
@@ -1074,7 +1221,11 @@ pictoria_back(nb, "Inventaires", '''
 rid = record_id(content)
 sub = people[people["record"] == rid]
 value = " ; ".join(f"{p['name']} ({p['civil'] or '?'}{', ' + p['profession'] if p['profession'] else ''})" for _, p in sub.iterrows())
-''', "Personnes (notes)")
+''', "Personnes (notes)", result=chart(
+    'people["profession"].replace("", "(not given)").value_counts().head(15).sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("people")',
+    "Inventaires après décès, 1751: professions of the people involved",
+    'f"{len(people)} people in {people[\'record\'].nunique()} inventories, read out of the notes."',
+    '{"people": len(people), "inventories": int(people["record"].nunique())}'))
 
 # ------------------------------------------------------------------ ecclésiastiques
 nb = pictoria("ecclesiastiques-fields", "ecclesiastiques", title="Fichier des ecclésiastiques: what the inventory leaves out",
@@ -1111,7 +1262,11 @@ pictoria_back(nb, "ecclésiastiques", '''
 rid = record_id(content)
 hit = perigueux[perigueux["key"] == rid]
 value = ("À lire sur la fiche : date de naissance" + ("" if len(hit) and isinstance(hit["Observations"].iloc[0], str) else ", renseignements")) if len(hit) else ""
-''', "À compléter (fiche)")
+''', "À compléter (fiche)", result=chart(
+    '(split.notna().mean() * 100).sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("% of the priests")',
+    "Fichier des ecclésiastiques, Périgueux: what the notes give",
+    'f"Share of the {len(perigueux)} priests of the diocese of Périgueux whose notes give each field; dates of birth are on the cards."',
+    '{"priests": len(perigueux), "without observations": len(thin)}'))
 
 # ------------------------------------------------------------------ photos idf
 nb = pictoria("photos-objects", "photos-idf", title="Photographies de la région parisienne: objects from a closed list",
@@ -1154,7 +1309,10 @@ scores[["best", "title", "title agrees"]]
 pictoria_back(nb, "Photographies de la région", '''
 name = (image_names(content) or [""])[0]
 value = f"{scores.loc[name, 'best']} ({scores.loc[name, 'score']:.2f})" if name in scores.index else ""
-''', "Objet (CLIP, liste fermée)")
+''', "Objet (CLIP, liste fermée)", result='''
+add_my_images(ar, paths, lambda p: by_image["title"].get(image_name(p), image_name(p)) if isinstance(by_image["title"].get(image_name(p)), str) else image_name(p),
+              lambda p: {"Objet (CLIP, liste fermée)": scores.loc[image_name(p), "best"], "score": float(scores.loc[image_name(p), "score"])})
+''')
 
 # ------------------------------------------------------------------ lapie
 nb = pictoria("lapie-places", "lapie", title="Photographies aériennes Lapie: types of places",
@@ -1199,7 +1357,11 @@ plt.show()
 pictoria_back(nb, "Lapie", '''
 name = (image_names(content) or [""])[0]
 value = f"{types.loc[name, 'type']} ({types.loc[name, 'score']:.2f})" if name in types.index else ""
-''', "Type de lieu (CLIP)")
+''', "Type de lieu (CLIP)", result='''
+add_my_images(ar, paths, image_name,
+              lambda p: {"Type de lieu (CLIP)": types.loc[image_name(p), "type"], "score": float(types.loc[image_name(p), "score"]),
+                         "second": types.loc[image_name(p), "second"]})
+''')
 
 # ------------------------------------------------------------------ émigrés
 nb = pictoria("emigres-similar", "emigres", title="Présumés émigrés: group documents that look alike",
@@ -1241,15 +1403,17 @@ pictoria_back(nb, "émigrés", '''
 names = image_names(content)
 found = sorted({NAMES.get(groups[i] + 1, f"groupe {groups[i] + 1}") for i, p in enumerate(paths) if image_name(p) in names})
 value = ", ".join(found)
-''', "Types de documents (similarité)", "Each document of this corpus in your Arvest gets the groups of its pages that you uploaded.")
+''', "Types de documents (similarité)", "Each document of this corpus in your Arvest gets the groups of its pages that you uploaded.", result='''
+group_of = dict(zip(paths, groups))
+add_my_images(ar, paths, image_name, lambda p: {"Types de documents (similarité)": NAMES.get(group_of[p] + 1, f"groupe {group_of[p] + 1}")})
+''')
 
 # ------------------------------------------------------------------ films
 nb = pictoria("films-descriptions", "films-agriculture", title="The films: what their descriptions say",
     lead="The challenge is moving images, but the films are not online: their finding aids describe them, and their files come from the Archives nationales. Meanwhile, the descriptions tell what to expect: dates, formats, frequent words.",
-    schema="words", task="Explore", media="Text (descriptions)", level="Beginner", minutes=5, needs="Nothing",
-    steps=["Load both corpora", "Their dates", "Their frequent words", "With the films' files: the video notebooks"])
-nb.uses_arvest = False
-setup(nb, pips=['need(("pandas", "pandas"), ("requests", "requests"))'], imports="import os, re, json, requests, collections\n" + PICTORIA_DATA)
+    schema="words", task="Explore", media="Text (descriptions)", level="Beginner", minutes=5,
+    steps=["Load both corpora", "Their dates", "Their frequent words", "Save the result in your Arvest", "With the films' files: the video notebooks"])
+setup(nb, pips=['need(("pandas", "pandas"), ("matplotlib", "matplotlib"))'], imports="import collections\n" + PICTORIA_DATA)
 nb.step("Load both corpora", "The ministry of Agriculture's films (1930s) and the ministries of Équipement's (1974-2000).")
 nb.code('''
 films = pd.concat([load("films-agriculture").assign(corpus="Agriculture"), load("films-equipement").assign(corpus="Équipement")])
@@ -1267,11 +1431,18 @@ for corpus, sub in films.groupby("corpus"):
     words = collections.Counter(w for t in sub["title"].map(fold) for w in re.findall(r"[a-z]{5,}", t) if w not in STOP)
     print(f"{corpus}: " + ", ".join(w for w, _ in words.most_common(20)))
 ''')
+nb.step("Save the result in your Arvest", "The films' dates, as a chart, become a document of your Arvest (with their counts in its Data).")
+nb.code("ar = connect()\n" + chart(
+    'films.dropna(subset=["year"]).pivot_table(index="year", columns="corpus", values="title", aggfunc="count").fillna(0).plot.bar(ax=ax, stacked=True, width=0.9); ax.set_ylabel("films")',
+    "The ministries' films by year",
+    'f"{len(films)} films of the ministries of Agriculture and Équipement, by year where their descriptions give one."',
+    '{k: int(v) for k, v in films.groupby("corpus").size().items()}'))
 nb.md(f"""
 ## With the films' files
 
 When the Archives nationales provide a film: upload it to your Arvest documents, then [cut it into shots]({site_nb("video-shot-decomposition")}), [transcribe its commentary]({site_nb("speech-recognition")}) or [group its frames]({site_nb("video-frames-clustering")}).
 """)
+cleanup_step(nb)
 
 # ================================================================== FSA
 
@@ -1338,47 +1509,20 @@ The measured photographs become documents of your Arvest, as Arvest Learn's coll
 nb.code(f'''
 ADD_MISSING = True
 FOLDER = "FSA-OWI/Colour photographs (1939–1944)"
-CREDIT = "Library of Congress, Prints & Photographs Division, FSA/OWI Collection"
-RIGHTS = "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: " + CREDIT + "."
 
 ar = connect()
-mine = {{}}   # the photographs already in your Arvest, by their Library of Congress page
-for d in ar.get_documents(folder="FSA-OWI"):
-    page = next((h.get("id") for h in (d.get_content() or {{}}).get("homepage") or []), None)
-    if page:
-        mine[page] = d
+docs = add_from_learn(ar, "fsa", "fsa-color", records=records[:len(palettes)], add=ADD_MISSING, mark=MARK)
 
-def add_photograph(r):
-    """Adds a photograph as Arvest Learn's collection page does: the image, its description, its page and credit."""
-    doc = ar.add_document(r["m"][0], title=r["title"], folder=FOLDER, mark=MARK,
-                          description=" · ".join(x for x in (r.get("c"), r.get("date"), "Colour photographs (1939–1944)") if x))
-    if doc is None:
-        return None
-    content = doc.get_content(refresh=True)
-    content["label"] = {{"en": [r["title"]]}}
-    content["metadata"] = [{{"label": {{"en": [k]}}, "value": {{"en": [v]}}}} for k, v in [
-        ("Call number", r.get("c")), ("Date", r.get("date")), ("Places", " ; ".join(r.get("g") or [])),
-        ("Photographer", " ; ".join(r.get("photographer") or [])), ("Subjects", " ; ".join(r.get("s") or [])),
-        ("Note", r.get("n")), ("Record", r["page"]), ("Rights", RIGHTS)] if v]
-    content["homepage"] = [{{"id": r["page"], "type": "Text", "format": "text/html", "label": {{"en": [r["title"]]}}}}]
-    content["requiredStatement"] = {{"label": {{"en": ["Attribution"]}}, "value": {{"en": [CREDIT]}}}}
-    doc.update_content(content)
-    return doc
-
-added = updated = 0
-for (_, r), (colours, shares) in tqdm(list(zip(fsa.iterrows(), palettes)), desc="Arvest"):
-    doc = mine.get(r["page"])
-    if doc is None and ADD_MISSING:
-        doc = add_photograph(r)
-        added += doc is not None
-        time.sleep(0.5)   # gently: Arvest's server fetches each image from the Library of Congress
+updated = 0
+for (_, r), (colours, shares) in zip(fsa.iterrows(), palettes):
+    doc = docs.get(r["page"])
     if doc is None:
         continue
     data = {{"palette": ["#%02x%02x%02x" % tuple(c) for c in colours], "warmth": round(warmth(colours, shares), 3),
             "year": int(r["year"]) if r["year"] == r["year"] and r["year"] else None, "state": r["state"] or None}}
     if doc.set_data({{k: v for k, v in data.items() if v is not None}}):
         updated += 1
-print(f"👍 {{added}} photographs added, {{updated}} documents with their palette: in Arvest, Documents › {{FOLDER}}")
+print(f"👍 {{updated}} photographs with their palette in your Arvest: Documents › {{FOLDER}}")
 ''')
 cleanup_step(nb)
 

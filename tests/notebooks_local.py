@@ -60,7 +60,7 @@ requests.Session.request = rewrite
 import arvestapi  # noqa: E402
 from mock_peertube import make_server  # noqa: E402
 
-SKIP = {"pictoria-lapie-places": "same code as photos-objects", "pictoria-emigres-similar": "needs a page of images per dossier"}
+SKIP = {}
 
 
 def account():
@@ -124,6 +124,71 @@ def main(only):
     tmp = tempfile.mkdtemp(prefix="nb-seed-")
     results = []
     try:
+        # -- Arvest Learn's data as the notebooks read it, with the mock's images and video ---------
+        learn = os.path.join(tmp, "learn")
+        for col in ("fsa", "avignon"):
+            os.makedirs(os.path.join(learn, col, "corpus"))
+            shutil.copy(ROOT / f"data/collections/{col}/corpora.json", os.path.join(learn, col, "corpora.json"))
+        fsa = json.load(open(ROOT / "data/collections/fsa/corpus/fsa-color.json"))
+        fsa["records"] = fsa["records"][:8]
+        for n, r in enumerate(fsa["records"]):
+            r["m"] = [f"{pt.origin}/img/fsa-{n}.jpg"]
+            r["tn"] = f"{pt.origin}/img/fsa-{n}-small.jpg"
+        json.dump(fsa, open(os.path.join(learn, "fsa", "corpus", "fsa-color.json"), "w"))
+        exc = json.load(open(ROOT / "data/collections/avignon/corpus/excerpts.json"))
+        exc["records"] = exc["records"][:2]
+        for r in exc["records"]:
+            r["v"] = f"{pt.origin}/w/vid480"   # their page (homepage) stays theirs
+        json.dump(exc, open(os.path.join(learn, "avignon", "corpus", "excerpts.json"), "w"))
+        base["ARVEST_LEARN_DATA"] = learn + "/"
+        fsa_dir = os.path.join(learn, "fsa")
+
+        catalogue = json.load(open(ROOT / "notebooks/catalogue.json"))
+        entries = catalogue["notebooks"] if isinstance(catalogue, dict) else catalogue
+        path_of = {e["id"]: ROOT / e["path"] for e in entries}
+
+        def run_one(nb_id, cfg, check=None):
+            t0 = time.time()
+            ok, err, ns = run(nb_id, path_of[nb_id], {**base, **cfg.get("env", {})}, cfg.get("edits", ()), cfg.get("after"))
+            if ok and check:
+                try:
+                    ok = bool(check())
+                    err = "" if ok else "its result in Arvest is not as expected"
+                except Exception:
+                    ok, err = False, "checking its result: " + traceback.format_exc(limit=3)
+            if ok:   # every notebook ends with a result in Arvest, which its clean-up finds again
+                made = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
+                if "clean_up" not in ns:
+                    ok, err = False, "no clean-up step"
+                elif not (made["documents"] or made["projects"]):
+                    ok, err = False, "nothing in Arvest at the end (nothing marked as made by it)"
+                else:
+                    ns["clean_up"](ns["ar"], really=True)
+                    left = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
+                    if left["documents"] or left["media"] or left["projects"]:
+                        ok, err = False, f"clean-up left {len(left['documents'])} documents, {len(left['media'])} media, {len(left['projects'])} projects"
+            results.append((ok, nb_id))
+            print(f"{'PASS' if ok else 'FAIL'}  {nb_id}  ({time.time() - t0:.0f} s)" + (f"\n{err}" if err else ""))
+
+        # -- an empty account: the notebooks add Arvest Learn's examples first ---------------------
+        fresh = {
+            "connect-and-explore": (dict(env={"ARVEST_PICK": "1"}), lambda: len(ar.get_documents(folder="FSA-OWI")) == 6
+                                    and len(ar.marked("arvest_learn", "arvest-learn:connect-and-explore")["projects"]) == 1),
+            "upload-media": (dict(), lambda: sum(1 for d in ar.get_documents(folder="Arvest Learn") if d.data.get("subject") == "workshop") == 3),
+            "create-image-manifest": (dict(env={"ARVEST_PICK": "1-2"}), lambda: len(ar.get_documents(folder="FSA-OWI")) == 6),
+            "video-shot-decomposition": (dict(env={"ARVEST_PICK": "1"}), lambda: len(ar.get_documents(folder="Café Müller")) == 2),
+        }
+        if not before:
+            for nb_id, (cfg, check) in fresh.items():
+                if not only or nb_id in only:
+                    run_one(nb_id, cfg, check)
+            gone = ar.marked("arvest_learn", "arvest-learn:examples")
+            for item in gone["documents"] + gone["media"]:
+                item.remove()
+            print(f"  examples removed: {len(gone['documents'])}\n")
+        else:
+            print("SKIP  the empty-account runs: the test account is not empty")
+
         # -- the account's documents, as a participant's might be -------------------------------
         rng = np.random.default_rng(0)
         for i in range(6):
@@ -140,16 +205,9 @@ def main(only):
               "homepage": [{"id": f"https://www.siv.archives-nationales.culture.gouv.fr/siv/UD/{rec['a']}/{rec['i']}", "type": "Text"}],
               "items": [arvestapi.iiif.pages(arvestapi.iiif.new_manifest("x", f"{pt.origin}/img/FRAN_0001_0001_L-medium.jpg",
                                                                           {"type": "Image", "format": "image/jpeg", "width": 160, "height": 90}))[0]]}
-        seed.append(ar.upload_document(an, title=rec["t"][:100], folder="PictorIA/Plans cadastraux (Paris)"))
-        # FSA: the corpus with the mock's images in place of the Library of Congress's; one photograph already added
-        fsa_dir = os.path.join(tmp, "fsa")
-        os.makedirs(os.path.join(fsa_dir, "corpus"))
-        fsa = json.load(open(ROOT / "data/collections/fsa/corpus/fsa-color.json"))
-        fsa["records"] = fsa["records"][:8]
-        for n, r in enumerate(fsa["records"]):
-            r["m"] = [f"{pt.origin}/img/fsa-{n}.jpg"]
-            r["tn"] = f"{pt.origin}/img/fsa-{n}-small.jpg"
-        json.dump(fsa, open(os.path.join(fsa_dir, "corpus", "fsa-color.json"), "w"))
+        cadastre_doc = ar.upload_document(an, title=rec["t"][:100], folder="PictorIA/Plans cadastraux (Paris)")
+        seed.append(cadastre_doc)
+        # FSA: one photograph already added (from the collection page)
         first = fsa["records"][0]
         had = arvestapi.iiif.new_manifest(first["t"][:100], first["m"][0], {"type": "Image", "format": "image/jpeg", "width": 160, "height": 90})
         had["homepage"] = [{"id": first["u"], "type": "Text"}]
@@ -161,10 +219,13 @@ def main(only):
             os.makedirs("my_files")
             shutil.copy(os.path.join(tmp, "photo-0.jpg"), "my_files/upload one.jpg")
 
-        def my_photos(work):
-            os.makedirs("my_photos")
-            for i in range(3):
-                shutil.copy(os.path.join(tmp, f"photo-{i}.jpg"), f"my_photos/FRAN_0001_000{i}_L-medium.jpg")
+        def images_in(folder):
+            def put(work):
+                os.makedirs(folder)
+                for i in range(3):
+                    shutil.copy(os.path.join(tmp, f"photo-{i}.jpg"), f"{folder}/FRAN_0001_000{i}_L-medium.jpg")
+            return put
+        my_photos = images_in("my_photos")
 
         local_data = {"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}
         plan = {
@@ -191,9 +252,9 @@ def main(only):
             "pictoria-ecclesiastiques-fields": dict(env=local_data),
             "pictoria-photos-objects": dict(env=local_data, after=my_photos),
             "pictoria-films-descriptions": dict(env=local_data),
+            "pictoria-lapie-places": dict(env=local_data, after=images_in("my_lapie")),
+            "pictoria-emigres-similar": dict(env=local_data, after=images_in("my_emigres")),
         }
-        catalogue = json.load(open(ROOT / "notebooks/catalogue.json"))
-        entries = catalogue["notebooks"] if isinstance(catalogue, dict) else catalogue
         checks = {
             "upload-media": lambda: any(d.title == "upload one.jpg" and d.data.get("subject") == "workshop" for d in ar.get_documents()),
             "link-online-media": lambda: sum(1 for d in ar.get_documents(folder="Arvest Learn") if d.data.get("rights")) == 2,
@@ -206,7 +267,7 @@ def main(only):
             "speech-recognition": lambda: [a["body"][0]["value"] for a in next(d for d in ar.get_documents() if d.title.endswith("(speech)")).annotations()]
                 == ["bonjour à tous", "on reprend"],
             "network-from-metadata": lambda: any(d.title.startswith("Network of documents") and len(d.annotations()) >= 6 for d in ar.get_documents()),
-            "pictoria-cadastre-mentions": lambda: "boutique" in ar.get_manifest(seed[-1].id).data.get("Mentions (liste fermée)", ""),
+            "pictoria-cadastre-mentions": lambda: "boutique" in ar.get_manifest(cadastre_doc.id).data.get("Mentions (liste fermée)", ""),
             "pictoria-photos-objects": lambda: True,
             "fsa-colour-palettes": lambda: (lambda docs: len(docs) == 8 and all("warmth" in d.data and len(d.data.get("palette", [])) == 5 for d in docs) and sum(1 for d in docs if d.data.get("year")) >= 6
                                             and sum(d.id == seed[-1].id for d in docs) == 1
@@ -220,25 +281,7 @@ def main(only):
             if nb_id in SKIP or nb_id not in plan:
                 print(f"SKIP  {nb_id}: {SKIP.get(nb_id, 'not planned')}")
                 continue
-            cfg = plan[nb_id]
-            t0 = time.time()
-            ok, err, ns = run(nb_id, ROOT / e["path"], {**base, **cfg.get("env", {})}, cfg.get("edits", ()), cfg.get("after"))
-            if ok and nb_id in checks:
-                try:
-                    ok = bool(checks[nb_id]())
-                    err = "" if ok else "its result in Arvest is not as expected"
-                except Exception:
-                    ok, err = False, "checking its result: " + traceback.format_exc(limit=3)
-            if ok and "clean_up" in ns:   # its own clean-up step finds what it made
-                made = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
-                ns["clean_up"](ns["ar"], really=True)
-                left = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
-                if left["documents"] or left["media"]:
-                    ok, err = False, f"clean-up left {len(left['documents'])} documents, {len(left['media'])} media"
-                elif nb_id in checks and nb_id not in ("pictoria-cadastre-mentions", "pictoria-photos-objects", "fsa-colour-palettes") and not made["documents"]:
-                    ok, err = False, "nothing it made was marked"
-            results.append((ok, nb_id))
-            print(f"{'PASS' if ok else 'FAIL'}  {nb_id}  ({time.time() - t0:.0f} s)" + (f"\n{err}" if err else ""))
+            run_one(nb_id, plan[nb_id], checks.get(nb_id))
     finally:
         for d in seed:
             if d:

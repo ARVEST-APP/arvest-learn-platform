@@ -75,7 +75,7 @@ NOTEBOOKS = {
     "connect-and-explore": {
         "title": "Se connecter à Arvest et faire le tour",
         "about": "Vous connecter à votre compte Arvest depuis Python, voir vos documents par dossier et par nature, en choisir un et lire son manifeste IIIF : les premières étapes de tous les autres notebooks.",
-        "steps": ["Se connecter à Arvest", "Vos documents et leurs dossiers", "Choisir un document", "Lire son manifeste", "L'ouvrir dans Arvest"],
+        "steps": ["Se connecter à Arvest", "Vos documents et leurs dossiers", "Choisir un document", "Lire son manifeste", "L'ouvrir dans Arvest", "Faire votre premier projet"],
     },
     "upload-media": {
         "title": "Téléverser des fichiers depuis votre ordinateur",
@@ -155,7 +155,7 @@ NOTEBOOKS = {
     "pictoria-films-descriptions": {
         "title": "Les films : ce que disent leurs descriptions",
         "about": "Le défi porte sur les images animées, mais les films ne sont pas en ligne : leurs instruments de recherche les décrivent, et leurs fichiers viennent des Archives nationales. En attendant, les descriptions disent à quoi s'attendre : dates, formats, mots fréquents.",
-        "steps": ["Charger les deux corpus", "Leurs dates", "Leurs mots fréquents", "Avec les fichiers des films : les notebooks vidéo"],
+        "steps": ["Charger les deux corpus", "Leurs dates", "Leurs mots fréquents", "Enregistrer le résultat dans votre Arvest", "Avec les fichiers des films : les notebooks vidéo"],
     },
     "fsa-colour-palettes": {
         "title": "Photographies couleur de la FSA : palettes par année et par lieu",
