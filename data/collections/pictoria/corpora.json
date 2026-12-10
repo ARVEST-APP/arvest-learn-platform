@@ -828,5 +828,10 @@
    "why": "Corpus en cours de préparation par les Archives nationales.",
    "irs": []
   }
- ]
+ ],
+ "fr": {
+  "subtitle": "Corpus des Archives nationales · hackathon des 16-18 décembre 2026",
+  "source": "des Archives nationales",
+  "credit": "Descriptions : Archives nationales, données ouvertes (Licence Ouverte 2.0), telles que publiées sur data.gouv.fr. Les images sont affichées depuis le site des Archives nationales, comme sur leurs propres pages."
+ }
 }

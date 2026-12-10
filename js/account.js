@@ -2,6 +2,7 @@
 // who is connected, Open Arvest, Disconnect. The session is kept in this tab (arvest.js), so it
 // follows the visitor from page to page. Never the browser's own dialogs.
 import { Arvest, arvest_target } from "./arvest.js";
+import { t } from "./i18n.js";
 
 function h(tag, attrs = {}, ...kids) {
     const e = document.createElement(tag);
@@ -32,17 +33,17 @@ export const arvest = new Arvest(arvest_target());
 export function account(box, { busy = () => false, on_change = () => {}, restore = true } = {}) {
     function draw() {
         box.replaceChildren();
-        const local = arvest.target.id === "local" ? h("span", { class: "target", "data-tip": "This page works with an Arvest run on your computer (?arvest=local)." }, "local") : null;
+        const local = arvest.target.id === "local" ? h("span", { class: "target", "data-tip": t("This page works with an Arvest run on your computer (?arvest=local).") }, t("local")) : null;
         if (arvest.connected) {
             box.append(local ?? "",
-                h("span", { class: "who", "data-tip": `Documents you add go to this Arvest account (${arvest.target.label}).` },
+                h("span", { class: "who", "data-tip": t("Documents you add go to this Arvest account ({label}).", { label: arvest.target.label }) },
                     h("span", { class: "dot" }), "Arvest:", h("b", {}, arvest.name)),
-                h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, "Open Arvest"),
-                h("button", { type: "button", class: "btn ghost small", onclick: disconnect }, "Disconnect"));
+                h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, t("Open Arvest")),
+                h("button", { type: "button", class: "btn ghost small", onclick: disconnect }, t("Disconnect")));
         } else {
             box.append(local ?? "",
-                h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, "Open Arvest ↗"),
-                h("button", { type: "button", class: "btn external", onclick: () => login(), "data-tip": "Connect your Arvest account to add documents to it." }, "Connect to Arvest"));
+                h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, t("Open Arvest ↗")),
+                h("button", { type: "button", class: "btn external", onclick: () => login(), "data-tip": t("Connect your Arvest account to add documents to it.") }, t("Connect to Arvest")));
         }
     }
     arvest.on_change = () => { draw(); on_change(); };
@@ -52,20 +53,20 @@ export function account(box, { busy = () => false, on_change = () => {}, restore
     /** The login card. Resolves true once connected, false when closed. */
     function login() {
         return new Promise((resolve) => {
-            const email = h("input", { type: "email", autocomplete: "username", spellcheck: "false", placeholder: "you@example.org" });
+            const email = h("input", { type: "email", autocomplete: "username", spellcheck: "false", placeholder: t("you@example.org") });
             const password = h("input", { type: "password", autocomplete: "current-password" });
             const error = h("div", { class: "err", role: "alert" });
-            const cancel = h("button", { type: "button", class: "btn" }, "Cancel");
-            const ok = h("button", { type: "submit", class: "btn create" }, "Connect");
+            const cancel = h("button", { type: "button", class: "btn" }, t("Cancel"));
+            const ok = h("button", { type: "submit", class: "btn create" }, t("Connect"));
             const form = h("form", { class: "login-form", novalidate: true },
-                h("label", {}, "Email", email),
-                h("label", {}, "Password", password),
+                h("label", {}, t("Email"), email),
+                h("label", {}, t("Password"), password),
                 error,
                 h("p", { class: "note" },
-                    `Your email and password go only to Arvest (${arvest.target.label}). This page keeps the session in this tab until you close it or disconnect.`),
+                    t("Your email and password go only to Arvest ({label}). This page keeps the session in this tab until you close it or disconnect.", { label: arvest.target.label })),
                 h("div", { class: "modal-buttons" }, cancel, ok));
             const card = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "login-title" },
-                h("h2", { id: "login-title" }, "Connect to Arvest"), form);
+                h("h2", { id: "login-title" }, t("Connect to Arvest")), form);
             const back = h("div", { class: "modal-back" }, card);
             const before = document.activeElement;
             const done = (value) => {
@@ -90,26 +91,26 @@ export function account(box, { busy = () => false, on_change = () => {}, restore
                 error.textContent = "";
                 refused = refused.filter((t) => Date.now() - t < 120000);
                 if (refused.length >= 3) {
-                    error.textContent = "Three refusals in a row: wait two minutes before trying again (Arvest blocks addresses that insist).";
+                    error.textContent = t("Three refusals in a row: wait two minutes before trying again (Arvest blocks addresses that insist).");
                     return;
                 }
                 if (!email.value.trim() || !password.value) {
-                    error.textContent = "Give your Arvest email and password.";
+                    error.textContent = t("Give your Arvest email and password.");
                     (email.value.trim() ? password : email).focus();
                     return;
                 }
                 ok.disabled = cancel.disabled = email.disabled = password.disabled = true;
-                ok.textContent = "Connecting…";
+                ok.textContent = t("Connecting…");
                 try {
                     await arvest.login(email.value.trim(), password.value);
                     refused = [];
                     done(true);
-                    toast(`Connected to Arvest as ${arvest.name}.`);
+                    toast(t("Connected to Arvest as {name}.", { name: arvest.name }));
                 } catch (err) {
                     if (err.kind === "refused") refused.push(Date.now());
                     error.textContent = err.message;
                     ok.disabled = cancel.disabled = email.disabled = password.disabled = false;
-                    ok.textContent = "Connect";
+                    ok.textContent = t("Connect");
                     password.select();
                 }
             });
@@ -121,11 +122,11 @@ export function account(box, { busy = () => false, on_change = () => {}, restore
 
     async function disconnect() {
         if (busy()) {
-            await window.tell("Documents are being added to Arvest. Disconnect once they are done.");
+            await window.tell(t("Documents are being added to Arvest. Disconnect once they are done."));
             return;
         }
         arvest.logout();
-        toast("Disconnected from Arvest.");
+        toast(t("Disconnected from Arvest."));
     }
 
     draw();

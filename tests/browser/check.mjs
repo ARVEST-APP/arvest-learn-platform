@@ -38,7 +38,7 @@ const check = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); i
 const server = spawn("python3", ["-I", "-m", "http.server", String(PAGE_PORT), "--bind", "127.0.0.1", "--directory", ROOT], { stdio: "ignore" });
 const chrome = spawn(CHROME, [
     "--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${PROFILE}`,
-    "--no-first-run", "--no-default-browser-check", "--mute-audio", "--window-size=1440,900",
+    "--no-first-run", "--no-default-browser-check", "--mute-audio", "--window-size=1440,900", "--lang=en-US",
     "--host-resolver-rules=MAP * 0.0.0.0, EXCLUDE localhost",
     "--proxy-server=http://0.0.0.0:9", `--proxy-bypass-list=<-loopback>;localhost:${PAGE_PORT}${LOCAL ? ";localhost:3100;localhost:9100" : ""}`,
     "about:blank",
@@ -233,6 +233,9 @@ async function local_walk() {
 // ------------------------------------------------------------------ the walk
 try {
     if (LOCAL) { await local_walk(); throw "done"; }
+    // English first, whatever this browser's language (the site would follow it): the switch keeps it.
+    await send("Page.navigate", { url: PAGE + "favicon.svg" });
+    await js(`localStorage.setItem("arvest-learn-lang", "en")`);
     // The home page: two overviews, each opening its own page.
     await send("Page.navigate", { url: PAGE });
     check(await until(`document.querySelectorAll("#collections li").length === 3 && document.querySelectorAll("#notebooks li").length === 4`), "the home page sums up the collections and the notebooks' sections");
@@ -494,6 +497,48 @@ try {
     check(pages.length === 2 && pages.every((m) => m.type === "Image" && m.value.startsWith(PAGE + "data/collections/avignon/media/programmes/Avignon1995/")),
         `with its two pages, given in full (${pages[0]?.value})`);
     await shot("16_cafe_muller_programme");
+
+    // In French: every page, nothing left in English (window.__i18n_missing), the switch back.
+    const no_missing = async (what) => {
+        const left = await js(`[...(window.__i18n_missing ?? [])]`);
+        check(left?.length === 0, `${what}: everything in French ${(left ?? ["no list"]).slice(0, 3).join(" | ")}`);
+    };
+    await send("Page.navigate", { url: PAGE + "?lang=fr" });
+    check(await until(`document.documentElement.lang === "fr" && /Se déconnecter/.test(document.getElementById("account").textContent) && document.querySelectorAll("#collections li").length === 3`),
+        "?lang=fr: the home page in French (still connected)");
+    await js(`[...document.querySelectorAll("#account button")].find((b) => b.textContent === "Se déconnecter").id = "bye"`);
+    await click("#bye");
+    check(await until(`/Se connecter à Arvest/.test(document.getElementById("account").textContent) && /Déconnecté d'Arvest/.test(document.getElementById("toasts")?.textContent ?? "")`), "Disconnect, in French");
+    check(await js(`/Trouver des documents/.test(document.body.textContent) && /Exercices PictorIA/.test(document.getElementById("notebooks").textContent)`), "its overviews and the notebooks' sections");
+    await no_missing("the home page");
+    await click("#account .btn.external");
+    check(await until(`/Mot de passe/.test(document.querySelector(".modal")?.textContent ?? "")`), "the login card in French");
+    await key("Escape", "Escape");
+    await shot("17_fr_home");
+    await send("Page.navigate", { url: PAGE + "collections.html" });
+    check(await until(`document.querySelectorAll(".coll-card").length === 3 && /Bibliothèque du Congrès/.test(document.querySelectorAll(".coll-card")[1].textContent)`), "kept for the next page: the collections in French");
+    await no_missing("the collections");
+    await send("Page.navigate", { url: PAGE + "notebooks.html" });
+    check(await until(`[...document.querySelectorAll(".tab")].map((t) => t.firstChild.textContent).join("|") === "Les bases d'Arvest|Chaînes de traitement|Exercices PictorIA|Exercices FSA / OWI"`), "the notebooks' tabs in French");
+    check(await js(`/Se connecter à Arvest et faire le tour/.test(document.getElementById("notebooks").textContent) && /Ouvrir dans Colab/.test(document.getElementById("notebooks").textContent)`), "and their cards");
+    await click("#tab-pictoria");
+    await click('.chip.toggle[data-v="Classer"]');
+    check(await until(`[...document.querySelectorAll(".nb-card")].filter((c) => !c.hidden).length === 2`), "the task filter works in French");
+    await no_missing("the notebooks");
+    await shot("18_fr_notebooks");
+    await send("Page.navigate", { url: PAGE + "collection.html?c=fsa" });
+    check(await until(`document.querySelectorAll(".card").length > 10 && /Photographies couleur/.test(document.getElementById("corpora").textContent) && /^Tri : Ordre archivistique/.test(document.getElementById("sort").textContent)`, 8000), "a collection in French");
+    await click(".card");
+    check(await until(`/Ajouter à Arvest/.test(document.querySelector(".detail-foot")?.textContent ?? "") && /Sur le site de la Bibliothèque du Congrès/.test(document.querySelector(".detail-foot").textContent)`), "a record's card in French");
+    await click("#corpora .info-btn");
+    check(await until(`/Exercice proposé/.test(document.querySelector(".modal")?.textContent ?? "")`), "a corpus's card in French");
+    await key("Escape", "Escape");
+    await click("#fold-filters");
+    await until(`document.querySelectorAll("#filters .facet").length > 2`);
+    await no_missing("a collection");
+    await shot("19_fr_collection");
+    await click('.lang button[lang="en"]');
+    check(await until(`document.documentElement.lang === "en" && /Corpora/.test(document.querySelector(".rail").textContent) && localStorage.getItem("arvest-learn-lang") === "en"`, 8000), "EN switches back, and is kept");
 
     check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);
     const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app|tile\.loc\.gov|i\.ytimg\.com/.test(r));

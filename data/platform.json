@@ -10,7 +10,13 @@
    "when": "16-18 December 2026, Paris",
    "about": "Cadastre plans, émigrés' dossiers, 1751 inventories, ecclesiastics' cards, photographs and films from the Archives nationales, described by their finding aids.",
    "source": "Archives nationales (Licence Ouverte 2.0)",
-   "status": "ready"
+   "status": "ready",
+   "fr": {
+    "title": "Corpus des Archives nationales · hackathon PictorIA",
+    "when": "16-18 décembre 2026, Paris",
+    "about": "Plans cadastraux, dossiers d'émigrés, inventaires après décès de 1751, fiches d'ecclésiastiques, photographies et films des Archives nationales, décrits par leurs instruments de recherche.",
+    "source": "Archives nationales (Licence Ouverte 2.0)"
+   }
   },
   {
    "id": "fsa",
@@ -19,7 +25,12 @@
    "when": "1935–1944",
    "about": "Photographs made for the US Farm Security Administration and Office of War Information, kept by the Library of Congress: colour transparencies and the work of a few of its photographers.",
    "source": "Library of Congress (no known restrictions on publication)",
-   "status": "sources"
+   "status": "sources",
+   "fr": {
+    "title": "Photographies de la Farm Security Administration",
+    "about": "Photographies réalisées pour la Farm Security Administration et l'Office of War Information américains, conservées par la Bibliothèque du Congrès : diapositives couleur et travail de quelques-uns de ses photographes.",
+    "source": "Bibliothèque du Congrès (aucune restriction de publication connue)"
+   }
   },
   {
    "id": "avignon",
@@ -28,8 +39,16 @@
    "when": "1978–2024",
    "about": "Pina Bausch's Café Müller, played at the Festival d'Avignon in 1995 among many tours: the same scenes across productions, recordings published by the theatres, and programmes from 1980 to 2023.",
    "source": "Rennes 2 University (Arvest workshops), CC BY-NC-ND 4.0; theatres' YouTube channels",
-   "status": "ready"
+   "status": "ready",
+   "fr": {
+    "about": "Café Müller de Pina Bausch, joué au Festival d'Avignon en 1995 parmi de nombreuses tournées : les mêmes scènes d'une production à l'autre, des captations publiées par les théâtres et des programmes de 1980 à 2023.",
+    "source": "Université Rennes 2 (ateliers Arvest), CC BY-NC-ND 4.0 ; chaînes YouTube des théâtres"
+   }
   }
  ],
- "notebooks_about": "Python notebooks that run in Google Colab, with nothing to install. Each shows one task on your Arvest documents, step by step, and puts its result back in Arvest."
+ "notebooks_about": "Python notebooks that run in Google Colab, with nothing to install. Each shows one task on your Arvest documents, step by step, and puts its result back in Arvest.",
+ "fr": {
+  "about": "Corpus ouverts et notebooks pour les ateliers avec Arvest : parcourez une collection, ajoutez ce dont vous avez besoin à votre compte Arvest, puis travaillez dessus avec un notebook.",
+  "notebooks_about": "Des notebooks Python qui tournent dans Google Colab, sans rien installer. Chacun montre une tâche sur vos documents Arvest, pas à pas, et renvoie son résultat dans Arvest."
+ }
 }

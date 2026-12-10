@@ -34,6 +34,7 @@ A static site: plain HTML, CSS and JavaScript modules, no build step for the pag
 | `collection.html`, `js/app.js`, `js/catalogue.js` | a collection: search, filters, grid and list, adding to Arvest |
 | `js/account.js`, `js/arvest.js` | the login card and the calls to the Arvest API |
 | `js/dialog.js` | Arvest's own dialogs (the page never uses the browser's) |
+| `js/i18n.js` | English and French: the EN \| FR switch, `t()` and its French dictionary, `loc()` for the data files |
 | `data/collections/<id>/` | a collection: `corpora.json` (descriptions, rights, Arvest folder) and `corpus/*.json` |
 | `sources/<id>/` | what each collection is built from (saved by hand: the build scripts never use the network) |
 | `tools/` | build scripts (one per collection), the notebooks and their diagrams |
@@ -80,6 +81,16 @@ Arvest's fonts (Input Mono Narrow, Steinbeck) are not in the repository: their l
 another site is not settled. Without them the site uses a system monospace; a `fonts/` folder,
 if present, is published with it.
 
+## Languages
+
+The site is in English and French: the visitor's browser chooses, the EN | FR switch in the top
+bar changes it (and it is remembered), and `?lang=fr` or `?lang=en` in a link sets it. Text in
+the pages and scripts goes through `t("English")`, with its French in `js/i18n.js`; text in the
+data files has a `fr` block; the notebook catalogue's French is in `tools/notebooks_fr.py`
+(`make_notebooks.py` stops if a notebook has none). The notebooks themselves, and the records'
+descriptions, stay in their own language. The browser check opens every page in French and
+fails on anything left untranslated.
+
 ## Adding a collection
 
 1. `sources/<id>/`: what it is made from, and a `LINKS.md` saying where it comes from and what
@@ -90,4 +101,8 @@ if present, is published with it.
    `s` subjects, `n` note, `m` images, `tn` thumbnail, `u` page, `v` video) and `index.json`.
 3. `data/collections/<id>/corpora.json`: the collection's name, Arvest folder, credit, and each
    corpus's description, levels, suggested exercise and `rights`.
+   Each object whose text is in English carries its French in a `fr` block with the same field
+   names (`{"title": …, "about": …, "fr": {"title": …, "about": …}}`). A French `source` keeps
+   its article ("des Archives nationales"): it follows "sur le site". The Arvest folder is never
+   translated, so documents land in the same folder in either language.
 4. An entry in `data/platform.json`, and a page in `docs/collections/`.

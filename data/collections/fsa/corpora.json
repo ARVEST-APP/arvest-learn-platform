@@ -24,7 +24,19 @@
    "ai": "Colour analysis: dominant palettes by year and region; compare with black-and-white views of the same places.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "link": "https://www.loc.gov/collections/fsa-owi-color-photographs/"
+   "link": "https://www.loc.gov/collections/fsa-owi-color-photographs/",
+   "fr": {
+    "title": "Photographies couleur (1939–1944)",
+    "typology": "Photographies (diapositives couleur)",
+    "views": "1 623 photographies à la Bibliothèque du Congrès",
+    "about": "Les diapositives couleur de la FSA et de l'OWI, parmi les premières photographies documentaires en couleur des États-Unis.",
+    "ai": "Analyse des couleurs : palettes dominantes par année et par région ; comparer avec des vues en noir et blanc des mêmes lieux.",
+    "levels": [
+     "État",
+     "Ville"
+    ],
+    "rights": "Bibliothèque du Congrès : aucune restriction de publication connue (photographies FSA/OWI, œuvre du gouvernement américain). Crédit : Library of Congress, Prints & Photographs Division, FSA/OWI Collection."
+   }
   },
   {
    "id": "lange",
@@ -39,7 +51,18 @@
    "ai": "Find the sittings: group the frames of one session by visual similarity, then order them.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lange,+dorothea"
+   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lange,+dorothea",
+   "fr": {
+    "typology": "Photographies (négatifs noir et blanc)",
+    "views": "5 395 photographies à la Bibliothèque du Congrès",
+    "about": "Les photographies de Dorothea Lange pour la FSA : travailleurs migrants, Dust Bowl, Californie.",
+    "ai": "Retrouver les séances de prise de vue : regrouper les vues d'une même séance par ressemblance visuelle, puis les ordonner.",
+    "levels": [
+     "État",
+     "Ville"
+    ],
+    "rights": "Bibliothèque du Congrès : aucune restriction de publication connue (photographies FSA/OWI, œuvre du gouvernement américain). Crédit : Library of Congress, Prints & Photographs Division, FSA/OWI Collection."
+   }
   },
   {
    "id": "evans",
@@ -54,7 +77,18 @@
    "ai": "Read the signs: text detection and OCR on shop fronts and posters.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:evans,+walker"
+   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:evans,+walker",
+   "fr": {
+    "typology": "Photographies (négatifs noir et blanc)",
+    "views": "840 photographies à la Bibliothèque du Congrès",
+    "about": "Les photographies de Walker Evans pour la FSA : architecture vernaculaire, devantures, le Sud.",
+    "ai": "Lire les enseignes : détection de texte et OCR sur les devantures et les affiches.",
+    "levels": [
+     "État",
+     "Ville"
+    ],
+    "rights": "Bibliothèque du Congrès : aucune restriction de publication connue (photographies FSA/OWI, œuvre du gouvernement américain). Crédit : Library of Congress, Prints & Photographs Division, FSA/OWI Collection."
+   }
   },
   {
    "id": "lee",
@@ -69,7 +103,18 @@
    "ai": "Interiors: object detection in homes; compare what is found across places.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lee,+russell"
+   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:lee,+russell",
+   "fr": {
+    "typology": "Photographies (négatifs noir et blanc)",
+    "views": "24 987 photographies à la Bibliothèque du Congrès",
+    "about": "Les photographies de Russell Lee pour la FSA, dont la série de Pie Town, Nouveau-Mexique (1940).",
+    "ai": "Intérieurs : détection d'objets dans les maisons ; comparer ce qu'on trouve d'un lieu à l'autre.",
+    "levels": [
+     "État",
+     "Ville"
+    ],
+    "rights": "Bibliothèque du Congrès : aucune restriction de publication connue (photographies FSA/OWI, œuvre du gouvernement américain). Crédit : Library of Congress, Prints & Photographs Division, FSA/OWI Collection."
+   }
   },
   {
    "id": "parks",
@@ -84,7 +129,24 @@
    "ai": "Portraits: face detection and framing, from close-up to group.",
    "irs": [],
    "rights": "Library of Congress: no known restrictions on publication (FSA/OWI photographs, US government work). Credit: Library of Congress, Prints & Photographs Division, FSA/OWI Collection.",
-   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:parks,+gordon"
+   "link": "https://www.loc.gov/collections/fsa-owi-black-and-white-negatives/?fa=contributor:parks,+gordon",
+   "fr": {
+    "typology": "Photographies (négatifs noir et blanc)",
+    "views": "1 941 photographies à la Bibliothèque du Congrès",
+    "about": "Les photographies de Gordon Parks pour la FSA et l'OWI, Washington, 1942–1943.",
+    "ai": "Portraits : détection des visages et cadrage, du gros plan au groupe.",
+    "levels": [
+     "État",
+     "Ville"
+    ],
+    "rights": "Bibliothèque du Congrès : aucune restriction de publication connue (photographies FSA/OWI, œuvre du gouvernement américain). Crédit : Library of Congress, Prints & Photographs Division, FSA/OWI Collection."
+   }
   }
- ]
+ ],
+ "fr": {
+  "subtitle": "Photographies de la Farm Security Administration et de l'Office of War Information, 1935–1944 · Bibliothèque du Congrès",
+  "challenge_label": "Exercice proposé",
+  "source": "de la Bibliothèque du Congrès",
+  "credit": "Descriptions et images : Library of Congress, Prints & Photographs Division, FSA/OWI Collection ; aucune restriction de publication connue."
+ }
 }

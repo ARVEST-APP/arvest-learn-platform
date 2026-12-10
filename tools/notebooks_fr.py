@@ -1,0 +1,157 @@
+"""The notebook catalogue in French (notebooks.html with the site in French).
+
+make_notebooks.py puts these in catalogue.json, next to the English, and stops if a notebook,
+a section or a term has none: add its French here when adding a notebook. The notebooks
+themselves stay in English.
+"""
+
+SECTIONS = {
+    "arvest": {"title": "Les bases d'Arvest", "about": "Se connecter, ajouter des contenus, construire des manifestes : les étapes sur lesquelles reposent tous les autres notebooks."},
+    "workflows": {"title": "Chaînes de traitement", "about": "Des méthodes d'apprentissage automatique sur vos propres documents, avec leurs résultats renvoyés dans Arvest sous forme de documents interactifs."},
+    "pictoria": {"title": "Exercices PictorIA", "about": "Un notebook par corpus du hackathon PictorIA et par défi (Archives nationales)."},
+    "fsa": {"title": "Exercices FSA / OWI", "about": "Sur les photographies FSA/OWI de la Bibliothèque du Congrès, libres d'utilisation."},
+}
+
+# Tasks, media, levels and needs: the same English text gets the same French everywhere.
+TERMS = {
+    # tasks
+    "Add content": "Ajouter des contenus",
+    "Classify": "Classer",
+    "Compare & group": "Comparer et regrouper",
+    "Explore": "Explorer",
+    "Extract": "Extraire",
+    "Get started": "Premiers pas",
+    "Measure": "Mesurer",
+    "Network": "Réseau",
+    "Search": "Rechercher",
+    "Segment": "Segmenter",
+    "Transcribe": "Transcrire",
+    # media (a notebook's media are joined by " · ")
+    "Any": "Tous",
+    "IIIF manifests": "Manifestes IIIF",
+    "Images": "Images",
+    "Video": "Vidéo",
+    "Audio": "Son",
+    "Metadata": "Métadonnées",
+    "Text (descriptions)": "Texte (descriptions)",
+    # levels
+    "Beginner": "Débutant",
+    "Intermediate": "Intermédiaire",
+    "Advanced": "Avancé",
+    # needs
+    "An Arvest account ([arvest.app](https://arvest.app))": "Un compte Arvest ([arvest.app](https://arvest.app))",
+    "An Arvest account with a few images in its media": "Un compte Arvest avec quelques images dans ses médias",
+    "An Arvest account with a video or a sound uploaded to its media": "Un compte Arvest avec une vidéo ou un son téléversé dans ses médias",
+    "An Arvest account with a video uploaded to its media (a file, not a YouTube link: YouTube's terms forbid downloading)":
+        "Un compte Arvest avec une vidéo téléversée dans ses médias (un fichier, pas un lien YouTube : les conditions de YouTube interdisent le téléchargement)",
+    "An Arvest account with documents (for instance a corpus added from Arvest Learn: their manifests carry Lieux, Personnes, Sujets…)":
+        "Un compte Arvest avec des documents (par exemple un corpus ajouté depuis Arvest Learn : leurs manifestes portent Lieux, Personnes, Sujets…)",
+    "An Arvest account with video documents whose video is a file (uploaded to Arvest, or a direct link)":
+        "Un compte Arvest avec des documents vidéo dont la vidéo est un fichier (téléversé dans Arvest, ou un lien direct)",
+    "An Arvest account, a few image files": "Un compte Arvest, quelques fichiers image",
+    "An Arvest account, addresses of IIIF manifests": "Un compte Arvest, des adresses de manifestes IIIF",
+    "An Arvest account, addresses of online media you may use": "Un compte Arvest, des adresses de médias en ligne que vous avez le droit d'utiliser",
+    "An Arvest account; images in your Arvest documents, or the example (FSA colour photographs)":
+        "Un compte Arvest ; des images dans vos documents Arvest, ou l'exemple (photographies couleur de la FSA)",
+    "Images saved from Arvest Learn (pages of several dossiers); an Arvest account for the last step":
+        "Des images enregistrées depuis Arvest Learn (pages de plusieurs dossiers) ; un compte Arvest pour la dernière étape",
+    "Nothing": "Rien",
+    "Nothing to start (the images are free to use); an Arvest account for the last step":
+        "Rien pour commencer (les images sont libres d'utilisation) ; un compte Arvest pour la dernière étape",
+    "Nothing to start; an Arvest account for the last step": "Rien pour commencer ; un compte Arvest pour la dernière étape",
+    "Photographs saved from Arvest Learn; an Arvest account for the last step":
+        "Des photographies enregistrées depuis Arvest Learn ; un compte Arvest pour la dernière étape",
+}
+
+NOTEBOOKS = {
+    "connect-and-explore": {
+        "title": "Se connecter à Arvest et faire le tour",
+        "about": "Vous connecter à votre compte Arvest depuis Python, lister vos documents et vos médias, voir les dossiers où vous les rangez et lire le manifeste IIIF d'un document : les premières étapes de tous les autres notebooks.",
+        "steps": ["Se connecter à Arvest", "Lister vos documents et leurs dossiers", "Lister vos médias", "Lire le manifeste d'un document", "L'ouvrir dans Arvest"],
+    },
+    "upload-media": {
+        "title": "Téléverser des médias depuis votre ordinateur",
+        "about": "Envoyer un lot de fichiers image dans vos médias Arvest, donner à chacun un titre et une description, et renseigner leurs métadonnées.",
+        "steps": ["Choisir les fichiers à téléverser", "Se connecter à Arvest", "Les téléverser", "Renseigner leurs métadonnées"],
+    },
+    "link-online-media": {
+        "title": "Lier des médias déjà en ligne",
+        "about": "Ajouter à vos médias Arvest des images, des vidéos (YouTube, PeerTube) et des sons déjà sur le web, sans les télécharger.",
+        "steps": ["Lister les adresses", "Se connecter à Arvest", "Les lier", "Renseigner leurs métadonnées"],
+    },
+    "link-online-manifests": {
+        "title": "Ajouter des manifestes IIIF de bibliothèques et de musées",
+        "about": "Beaucoup de bibliothèques, de services d'archives et de musées publient leurs documents sous forme de manifestes IIIF. Ajoutez-en à vos documents Arvest, puis organisez-les avec des métadonnées.",
+        "steps": ["Lister les manifestes", "Se connecter à Arvest", "Les ajouter", "Renseigner leurs métadonnées"],
+    },
+    "create-image-manifest": {
+        "title": "Créer un manifeste IIIF à partir d'une image",
+        "about": "Construire pas à pas un manifeste IIIF autour d'images de vos médias Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
+        "steps": ["Se connecter et choisir des images", "Lire leur taille", "Construire le manifeste : canevas, page d'annotations, annotation de peinture, vignette", "Le téléverser et l'ouvrir", "La version rapide"],
+    },
+    "image-embeddings-projection": {
+        "title": "Disposer une collection d'images par ressemblance",
+        "about": "Transformer chaque image en vecteur avec un modèle de vision (plongements), les projeter sur un plan où les images semblables se rapprochent, et en faire un document interactif dans Arvest où chaque image renvoie à la sienne.",
+        "steps": ["Choisir les images", "Calculer leurs plongements", "Les projeter en 2D et les regrouper", "Dessiner la carte", "En faire un document dans Arvest"],
+    },
+    "video-shot-decomposition": {
+        "title": "Découper une vidéo en plans",
+        "about": "Trouver avec un modèle où les plans d'une vidéo changent, puis en faire des annotations minutées sur la vidéo dans Arvest : une table des matières pour sauter de plan en plan.",
+        "steps": ["Choisir une vidéo", "Détecter ses plans", "Annoter la vidéo avec eux", "L'ouvrir dans Arvest"],
+    },
+    "video-frames-clustering": {
+        "title": "Regrouper les images de vidéos",
+        "about": "Prélever une image toutes les quelques secondes dans une ou plusieurs vidéos, les disposer par ressemblance et les regrouper : décors, gestes et cadrages récurrents apparaissent d'un enregistrement à l'autre. Chaque image renvoie à sa vidéo dans Arvest.",
+        "steps": ["Choisir des vidéos", "Prélever leurs images", "Plongements, projection, regroupement", "Dessiner la carte", "En faire un document dans Arvest"],
+    },
+    "speech-recognition": {
+        "title": "Transcrire ce qui est dit dans une vidéo",
+        "about": "Reconnaître les mots prononcés dans une vidéo ou un son avec Vosk, un modèle de reconnaissance vocale qui tourne dans le notebook, et placer chaque mot sur la ligne de temps de la vidéo dans Arvest.",
+        "steps": ["Choisir le modèle de la langue parlée", "Choisir une vidéo", "Préparer son son", "Reconnaître les mots", "Annoter la vidéo avec eux"],
+    },
+    "network-from-metadata": {
+        "title": "Dessiner un réseau à partir de vos documents",
+        "about": "Relier vos documents à leurs dossiers et aux personnes, lieux ou sujets de leurs métadonnées, dessiner le réseau, et en faire un document interactif dans Arvest où chaque nœud ouvre son document.",
+        "steps": ["Choisir des documents", "Construire le réseau : documents, dossiers, valeurs des métadonnées", "Le regarder", "En faire un document dans Arvest"],
+    },
+    "pictoria-cadastre-mentions": {
+        "title": "Plans cadastraux : trouver les mentions d'une liste fermée",
+        "about": "Le défi : repérer les mentions d'une liste fermée (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) sur les plans de Paris (1809-1854). Avant de lire les plans, voir lesquels de ces mots portent leurs descriptions, et où.",
+        "steps": ["Charger le corpus", "Chercher la liste fermée dans les descriptions", "Voir où sont les mentions", "Lister les plans à lire sur l'image", "Ajouter les mentions à vos documents Arvest"],
+    },
+    "pictoria-iad-people": {
+        "title": "Inventaires après décès de 1751 : les personnes des descriptions",
+        "about": "Le défi : retrouver sur les images les termes des descriptions (*inventaire, prénom, nom, profession, « veuve »…*) et entraîner un modèle à lire les inventaires. Ici, la première étape : les notes citent chaque personne concernée ; mises en tableau, elles donnent les mots qu'un lecteur attend sur chaque première page.",
+        "steps": ["Charger le corpus", "Extraire les personnes des notes", "État civil et professions", "Les mots à chercher sur chaque première page", "Ajouter les personnes à vos documents Arvest"],
+    },
+    "pictoria-ecclesiastiques-fields": {
+        "title": "Fichier des ecclésiastiques : ce que l'inventaire laisse de côté",
+        "about": "Le défi : repérer les champs remplis sur les fiches (date de naissance, colonne *Renseignements*) que l'inventaire laisse de côté, en commençant par le diocèse de Périgueux. Les notes sont structurées mais ne donnent jamais de date de naissance : lister, pour chaque prêtre, ce qui y figure et ce que la fiche doit ajouter.",
+        "steps": ["Charger le corpus (31 Mo)", "Découper les notes en champs", "Les prêtres aux notes les plus maigres", "Marquer les champs à lire dans vos documents Arvest"],
+    },
+    "pictoria-photos-objects": {
+        "title": "Photographies de la région parisienne : les objets d'une liste fermée",
+        "about": "Le défi : mieux identifier les objets visibles sur les photographies, à partir d'une liste fermée (*église, bâtiment, route, rivière, affiche, personne…*). Un modèle « zero-shot » (CLIP) note chaque photographie selon la liste, sans entraînement ; les titres, qui nomment souvent ce qu'ils montrent, servent de contrôle.",
+        "steps": ["Charger les descriptions", "Ce que les titres nomment déjà", "Téléverser vos photographies", "Les noter selon la liste", "Comparer avec les titres", "Ajouter les étiquettes à vos documents Arvest"],
+    },
+    "pictoria-lapie-places": {
+        "title": "Photographies aériennes Lapie : les types de lieux",
+        "about": "Le défi : reconnaître le type de lieu de chaque photographie aérienne et l'indexer avec le vocabulaire des types de lieux des Archives nationales (Garance). La même notation « zero-shot », avec une liste de types de lieux : remplacez la liste d'exemple par les termes de Garance que vous voulez.",
+        "steps": ["Choisir les types de lieux", "Téléverser vos photographies", "Les noter", "Regarder les cas incertains", "Ajouter les types à vos documents Arvest"],
+    },
+    "pictoria-emigres-similar": {
+        "title": "Présumés émigrés : regrouper les documents qui se ressemblent",
+        "about": "Le défi : trouver les documents *types* des dossiers (en-têtes révolutionnaires illustrées, cartes de sûreté, certificats militaires, voire cartes à jouer). Calculer le plongement de chaque image, puis regrouper celles qui se ressemblent : les groupes montrent ce qui revient, sans dire quoi chercher.",
+        "steps": ["Téléverser vos images", "Calculer leurs plongements", "Les regrouper", "Regarder chaque groupe", "Ajouter les groupes à vos documents Arvest"],
+    },
+    "pictoria-films-descriptions": {
+        "title": "Les films : ce que disent leurs descriptions",
+        "about": "Le défi porte sur les images animées, mais les films ne sont pas en ligne : leurs instruments de recherche les décrivent, et leurs fichiers viennent des Archives nationales. En attendant, les descriptions disent à quoi s'attendre : dates, formats, mots fréquents.",
+        "steps": ["Charger les deux corpus", "Leurs dates", "Leurs mots fréquents", "Avec les fichiers des films : les notebooks vidéo"],
+    },
+    "fsa-colour-palettes": {
+        "title": "Photographies couleur de la FSA : palettes par année et par lieu",
+        "about": "Les diapositives couleur de la FSA et de l'OWI (1939-1944) comptent parmi les premières photographies documentaires en couleur des États-Unis. Mesurer la palette de chacune, puis comparer les palettes par année et par État.",
+        "steps": ["Charger le corpus", "Télécharger les images (en douceur)", "Mesurer chaque palette", "Comparer par année et par État", "Ajouter les palettes à vos documents Arvest"],
+    },
+}

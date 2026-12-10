@@ -18,6 +18,8 @@ import textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "notebooks"
+sys.path.insert(0, str(ROOT / "tools"))
+import notebooks_fr  # noqa: E402  (the catalogue in French)
 REPO = "ARVEST-APP/arvest-learn-platform"
 SITE = "https://arvest-app.github.io/arvest-learn-platform"   # GitHub Pages: the diagrams (served as SVG)
 RAW = f"https://raw.githubusercontent.com/{REPO}/main"           # the corpora's JSON
@@ -88,7 +90,22 @@ class Notebook:
                 "schema": f"notebooks/schemas/{self.schema}.svg", "task": self.task, "media": self.media,
                 "level": self.level, "minutes": self.minutes, "needs": self.needs, "steps": self.steps,
                 "collection": self.collection, "corpus": self.corpus, "path": self.path,
-                "colab": f"{COLAB}/{self.path}", "github": f"https://github.com/{REPO}/blob/main/{self.path}"}
+                "colab": f"{COLAB}/{self.path}", "github": f"https://github.com/{REPO}/blob/main/{self.path}",
+                "fr": self.french()}
+
+    def french(self):
+        """Its catalogue entry in French (tools/notebooks_fr.py): stops if anything is missing."""
+        fr = notebooks_fr.NOTEBOOKS.get(self.id)
+        if not fr:
+            sys.exit(f"{self.id}: no French in tools/notebooks_fr.py")
+        if len(fr["steps"]) != len(self.steps):
+            sys.exit(f"{self.id}: {len(self.steps)} steps, {len(fr['steps'])} in French")
+        def term(text):
+            if text not in notebooks_fr.TERMS:
+                sys.exit(f"{self.id}: no French for {text!r} in tools/notebooks_fr.py TERMS")
+            return notebooks_fr.TERMS[text]
+        media = " · ".join(term(m) for m in self.media.split(" · "))
+        return {**fr, "task": term(self.task), "media": media, "level": term(self.level), "needs": term(self.needs)}
 
 
 # ------------------------------------------------------------------ shared code
@@ -1472,7 +1489,11 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(nb.json(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         entries.append(nb.entry())
-    (OUT / "catalogue.json").write_text(json.dumps({"sections": SECTIONS, "notebooks": entries}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    missing = set(SECTIONS) - set(notebooks_fr.SECTIONS)
+    if missing:
+        sys.exit(f"No French for the sections {sorted(missing)} in tools/notebooks_fr.py")
+    sections = {k: {**v, "fr": notebooks_fr.SECTIONS[k]} for k, v in SECTIONS.items()}
+    (OUT / "catalogue.json").write_text(json.dumps({"sections": sections, "notebooks": entries}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(entries)} notebooks")
 
 
