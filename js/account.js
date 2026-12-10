@@ -38,7 +38,7 @@ export function account(box, { busy = () => false, on_change = () => {}, restore
             box.append(local ?? "",
                 h("span", { class: "who", "data-tip": t("Documents you add go to this Arvest account ({label}).", { label: arvest.target.label }) },
                     h("span", { class: "dot" }), "Arvest:", h("b", {}, arvest.name)),
-                h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, t("Open Arvest")),
+                h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, t("Open Arvest ↗")),
                 h("button", { type: "button", class: "btn ghost small", onclick: disconnect }, t("Disconnect")));
         } else {
             box.append(local ?? "",

@@ -353,6 +353,8 @@ label.check{display:flex; align-items:center; gap:8px; cursor:pointer; font-size
 .brand .brand-name{font:italic 400 21px/1 var(--title); white-space:nowrap}
 .brand.coll h1{font-size:18px}
 .crumb{color:var(--fg3); margin:0 2px 0 -2px}
+.crumb a{color:inherit; text-decoration:none}
+.crumb a:hover{color:var(--fg); text-decoration:underline}
 body.landing{overflow:auto; height:auto; min-height:100vh}
 .landing-main{display:block; max-width:1080px; margin:0 auto; padding:28px 24px 60px}
 .intro p{font-size:15px; line-height:1.55; color:var(--fg2); max-width:46em; margin:0 0 26px}
@@ -455,9 +457,12 @@ body[data-page="guides"] .topnav a[href="guides.html"]{background:var(--fg); col
 .guides-band .panel-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); column-gap:24px}
 
 /* challenges */
-.ch-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; align-items:start}
+.ch-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; align-items:stretch; grid-auto-flow:row dense}
 .ch{border:1px solid var(--fg); border-radius:8px; background:var(--bg2); box-shadow:4px 4px 0 var(--fg)}
-.ch[open]{box-shadow:5px 5px 0 var(--accent)}
+.ch[open]{box-shadow:5px 5px 0 var(--accent); grid-column:1 / -1}
+.ch[open] .ch-body{columns:2 320px; column-gap:36px}
+.ch-body h4{break-after:avoid}
+.ch-body ol, .ch-body ul, .ch-body p{break-inside:avoid-column}
 .ch summary{list-style:none; cursor:pointer; padding:14px 16px 12px; display:flex; flex-direction:column; gap:6px}
 .ch summary::-webkit-details-marker{display:none}
 .ch summary h3{margin:0; font:italic 400 20px/1.2 var(--title)}
@@ -466,7 +471,7 @@ body[data-page="guides"] .topnav a[href="guides.html"]{background:var(--fg); col
 .ch .more{font-size:12px; color:var(--accent2)}
 .ch[open] .more{display:none}
 .ch-body{padding:0 16px 16px; font-size:13px; line-height:1.55; border-top:1px solid var(--line)}
-.ch-body h4{margin:14px 0 4px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--fg3)}
+.ch-body h4{margin:0 0 4px; padding-top:14px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--fg3)}
 .ch-body ol, .ch-body ul{margin:0; padding-left:20px}
 .ch-body li{margin:3px 0}
 .ch-body .uses{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
@@ -487,7 +492,7 @@ body[data-page="guides"] .topnav a[href="guides.html"]{background:var(--fg); col
 .step p{margin:0 0 8px; font-size:14px; line-height:1.6}
 .step p:last-child{margin-bottom:0}
 .step code, .prose code{font-size:12.5px; background:var(--bg3); border:1px solid var(--line); border-radius:3px; padding:0 4px; overflow-wrap:anywhere}
-.sfig{position:sticky; top:72px; margin:0; padding:10px; background:var(--bg2); border:1px solid var(--fg); border-radius:10px; box-shadow:6px 6px 0 var(--fg)}
+.sfig{position:sticky; top:max(64px, calc(50vh - 250px)); margin:0; padding:10px; background:var(--bg2); border:1px solid var(--fg); border-radius:10px; box-shadow:6px 6px 0 var(--fg)}
 .sfig svg{display:block; width:100%; height:auto; max-height:calc(100vh - 140px)}
 .sfig figcaption{display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--fg3); padding:6px 4px 0}
 .sfig .dots{display:flex; gap:5px}
