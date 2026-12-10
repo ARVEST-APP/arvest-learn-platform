@@ -50,7 +50,8 @@
     "Your documents and their folders",
     "Choose a document",
     "Read its manifest",
-    "Open it in Arvest"
+    "Open it in Arvest",
+    "Make your first project"
    ],
    "collection": null,
    "corpus": null,
@@ -65,7 +66,8 @@
      "Vos documents et leurs dossiers",
      "Choisir un document",
      "Lire son manifeste",
-     "L'ouvrir dans Arvest"
+     "L'ouvrir dans Arvest",
+     "Faire votre premier projet"
     ],
     "task": "Premiers pas",
     "media": "Tous",
@@ -658,11 +660,12 @@
    "media": "Text (descriptions)",
    "level": "Beginner",
    "minutes": 5,
-   "needs": "Nothing",
+   "needs": "Nothing to start; an Arvest account for the last step",
    "steps": [
     "Load both corpora",
     "Their dates",
     "Their frequent words",
+    "Save the result in your Arvest",
     "With the films' files: the video notebooks"
    ],
    "collection": "pictoria",
@@ -677,12 +680,13 @@
      "Charger les deux corpus",
      "Leurs dates",
      "Leurs mots fréquents",
+     "Enregistrer le résultat dans votre Arvest",
      "Avec les fichiers des films : les notebooks vidéo"
     ],
     "task": "Explorer",
     "media": "Texte (descriptions)",
     "level": "Débutant",
-    "needs": "Rien"
+    "needs": "Rien pour commencer ; un compte Arvest pour la dernière étape"
    }
   },
   {
