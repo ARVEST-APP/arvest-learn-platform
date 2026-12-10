@@ -29,7 +29,7 @@ export class ArvestError extends Error {
     }
 }
 
-/** Which Arvest: the live one, or ?arvest=local on a page served from this computer. */
+/** Which Arvest: the live one, or ?arvest=local on a page served from localhost. */
 export function arvest_target(location = globalThis.location) {
     const local_page = ["localhost", "127.0.0.1"].includes(location?.hostname);
     const asked = new URLSearchParams(location?.search ?? "").get("arvest");
@@ -153,7 +153,7 @@ export class Arvest {
      * Makes one Arvest document, waiting for any being made before (Arvest does not say which
      * document it made: it is found as the account's own newest one that was not there before).
      *
-     * @param {{ title: string, description: string, images: string[], thumbnail: string,
+     * @param {{ title: string, description: string, images: string[], video?: string, thumbnail: string,
      *           metadata: [string, string][], homepage?: string, attribution?: string,
      *           folder?: string }} doc   folder: a path in the account's Documents ("PictorIA/Plans…": collection/corpus)
      * @param {(step: string) => void} [on_step]
@@ -171,7 +171,11 @@ export class Arvest {
         on_step("Reading your documents…");
         const before = new Set((await this._manifests()).map((m) => m.id));
 
-        on_step(images.length > 1 ? `Sending ${images.length} images…` : "Sending the image…");
+        on_step(doc.video ? "Sending the video's address…" : images.length > 1 ? `Sending ${images.length} images…` : "Sending the image…");
+        // A video (YouTube, PeerTube): Arvest's server reads its size and length from the site.
+        const media = doc.video
+            ? [{ title, type: "Video", value: doc.video, thumbnailUrl: doc.thumbnail ?? "" }]
+            : images.map((url, n) => ({ title: images.length > 1 ? `${title} (${n + 1})` : title, type: "Image", value: url, thumbnailUrl: url }));
         const response = await this._fetch("/link-manifest-group/manifest/creation", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -179,14 +183,7 @@ export class Arvest {
                 idCreator: this.profile.id,
                 title,
                 manifestThumbnail: doc.thumbnail ?? "",
-                manifestMedias: [{
-                    media: images.map((url, n) => ({
-                        title: images.length > 1 ? `${title} (${n + 1})` : title,
-                        type: "Image",
-                        value: url,
-                        thumbnailUrl: url,
-                    })),
-                }],
+                manifestMedias: [{ media }],
             }),
         });
         if (response.status !== 201 && !response.ok) {

@@ -1,39 +1,61 @@
 {
  "name": "Festival d'Avignon",
- "subtitle": "Programmes and recordings · public sources, to be confirmed",
- "folder": "Festival d'Avignon",
+ "subtitle": "Pina Bausch, Café Müller (1978) · excerpts, recordings and programmes, Avignon 1995 among them",
+ "folder": "Café Müller",
  "challenge_label": "Suggested exercise",
- "source": "its source",
- "attribution": "",
+ "source": "its publisher",
+ "attribution": "Rennes 2 University (Arvest workshops)",
  "source_note": "via Arvest Learn",
- "credit": "Each corpus says where its documents come from and on which terms.",
+ "credit": "Pina Bausch's Café Müller: excerpts and programme scans prepared by Rennes 2 University for the Arvest workshops (CC BY-NC-ND 4.0); recordings published on YouTube by the theatres themselves. Choreography © Pina Bausch Foundation.",
  "image_url": "{name}",
  "record_url": "{id}",
  "corpora": [
   {
-   "id": "programmes",
-   "title": "Programmes (BnF, Gallica)",
-   "typology": "Programmes",
-   "views": "to be counted",
-   "about": "Printed programmes of the Festival, if Gallica holds them digitised: the BnF's Maison Jean Vilar in Avignon keeps the Festival's programmes.",
-   "ai": "Layout analysis and OCR: list the shows, companies and venues of each year.",
+   "id": "excerpts",
+   "title": "Two scenes across productions",
+   "typology": "Video excerpts (PeerTube)",
+   "views": "7 excerpts",
+   "levels": [
+    "Scene",
+    "Production"
+   ],
+   "about": "The same two scenes of Café Müller in productions from 1985 to 2024: Pina Bausch's own role (scene A) and the falls (scene B). Short excerpts on Arvest's PeerTube, made for comparing gestures, framing and tempo.",
+   "ai": "Cut each excerpt into shots, then group their frames across productions (the video notebooks): what stays, what changes.",
    "irs": [],
-   "rights": "Gallica: free non-commercial reuse of public-domain documents, crediting “Source gallica.bnf.fr / BnF”; documents still under copyright are not reusable.",
-   "status": "awaiting",
-   "why": "To confirm: which programmes Gallica holds, and that they may be reused. Gallica refuses scripts, so their list is to be saved by hand (sources/avignon/LINKS.md).",
-   "link": "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&query=(gallica%20all%20%22festival%20d%27avignon%22)"
+   "rights": "Prepared by Rennes 2 University for the Arvest workshops, and shared as their workshop manifests state: CC BY-NC-ND 4.0 (credit Rennes 2 University; no commercial use; no changes to the work itself). The choreography and performances remain © Pina Bausch Foundation / Tanztheater Wuppertal.",
+   "attribution": "Rennes 2 University (Arvest workshops)",
+   "link": "https://github.com/ARVEST-APP/arvest-workshops"
   },
   {
-   "id": "videos",
-   "title": "Recordings (YouTube)",
-   "typology": "Videos",
-   "views": "to be counted",
-   "about": "Recordings published on YouTube by their rights holders (the Festival, its partners): Arvest makes a video document from a YouTube link, and plays it from YouTube.",
-   "ai": "Shot decomposition and speech recognition (see the notebooks).",
+   "id": "recordings",
+   "title": "Recordings published by the theatres",
+   "typology": "Videos (YouTube)",
+   "views": "3 videos",
+   "levels": [
+    "Published by"
+   ],
+   "about": "Café Müller as the theatres that staged it present it on their own YouTube channels: the Liceu in Barcelona (2008-2009), the Théâtre de la Ville and La Villette in Paris. Arvest plays them from YouTube.",
+   "ai": "Compare them with the excerpts: which moments does each theatre choose to show?",
    "irs": [],
-   "rights": "Only videos published by their rights holders, played through YouTube's own player.",
-   "status": "awaiting",
-   "why": "To confirm: a list of videos and channels, chosen by hand (sources/avignon/LINKS.md)."
+   "rights": "Published on YouTube by the theatres named; played through YouTube's own player, under YouTube's terms (no download). Only videos published by their rights holders are listed.",
+   "attribution": "the theatre named (YouTube)",
+   "link": "https://www.youtube.com/results?search_query=pina+bausch+caf%C3%A9+m%C3%BCller"
+  },
+  {
+   "id": "programmes",
+   "title": "Programmes, 1980–2023",
+   "typology": "Printed programmes",
+   "views": "8 programmes, 184 pages",
+   "levels": [
+    "Place"
+   ],
+   "about": "Programmes of Café Müller's tours, from Buenos Aires (1980) and Tel Aviv (1981) to the Festival d'Avignon (1995), Monaco, Wellington and Paris (2023), scanned for the Arvest workshops.",
+   "ai": "OCR in several languages, then compare how each programme presents the piece: names, texts, photographs.",
+   "irs": [],
+   "rights": "Prepared by Rennes 2 University for the Arvest workshops, and shared as their workshop manifests state: CC BY-NC-ND 4.0 (credit Rennes 2 University; no commercial use; no changes to the work itself). The choreography and performances remain © Pina Bausch Foundation / Tanztheater Wuppertal.",
+   "attribution": "Rennes 2 University (Arvest workshops)",
+   "link": "https://github.com/ARVEST-APP/arvest-workshops",
+   "source": "the Arvest workshops (GitHub)"
   }
  ]
 }
