@@ -20,14 +20,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const OUT = process.argv[2] ?? path.join(tmpdir(), "pictoria-check");
+const OUT = process.argv[2] ?? path.join(tmpdir(), "arvest-learn-check");
 const PAGE_PORT = 3025, CDP_PORT = 9341;
 const PAGE = `http://localhost:${PAGE_PORT}/`;
 const LOCAL = process.env.LOCAL_ACCOUNT ? (await import("node:fs")).readFileSync(process.env.LOCAL_ACCOUNT.replace(/^~/, process.env.HOME), "utf8") : null;
 const LOCAL_LOGIN = LOCAL && { mail: LOCAL.match(/mail\s*[:=]?\s*(\S+)/)[1], password: LOCAL.match(/password\s*[:=]?\s*(\S+)/)[1] };
 const LOCAL_HOSTS = ["http://localhost:3100/", "http://localhost:9100/"];
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const PROFILE = path.join(tmpdir(), "pictoria-check-chrome");
+const PROFILE = path.join(tmpdir(), "arvest-learn-check-chrome");
 mkdirSync(OUT, { recursive: true });
 rmSync(PROFILE, { recursive: true, force: true });
 
@@ -187,7 +187,7 @@ async function key(k, code) {
 
 // ------------------------------------------------------------------ the walk with the local Arvest
 async function local_walk() {
-    await send("Page.navigate", { url: PAGE + "?arvest=local&corpus=photos-idf" });
+    await send("Page.navigate", { url: PAGE + "collection.html?c=pictoria&arvest=local&corpus=photos-idf" });
     check(await until(`document.querySelectorAll(".card").length > 0`), "the page loads");
     check(await js(`/local/.test(document.getElementById("account").textContent)`), "the top bar says it works with the local Arvest");
     await click(".card:nth-child(5) .card-title");
@@ -225,7 +225,17 @@ async function local_walk() {
 // ------------------------------------------------------------------ the walk
 try {
     if (LOCAL) { await local_walk(); throw "done"; }
-    await send("Page.navigate", { url: PAGE + "?corpus=photos-idf" });
+    // The landing page: the collections and the notebooks.
+    await send("Page.navigate", { url: PAGE });
+    check(await until(`document.querySelectorAll(".coll-card").length === 3`), "the landing page shows three collections");
+    check(await until(`/documents/.test(document.querySelector(".coll-card").textContent)`), "the first, ready, counts its documents");
+    check(await js(`document.querySelectorAll(".coll-card.soon").length === 2`), "the other two are in preparation");
+    check(await js(`[...document.querySelectorAll(".nb-row a")].some((a) => a.href === "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria-exercises.ipynb")`), "the PictorIA notebook opens in Colab");
+    await shot("0_landing");
+    await send("Page.navigate", { url: PAGE + "collection.html?c=fsa" });
+    check(await until(`document.querySelectorAll(".later-row").length === 5 && document.getElementById("coll-name").textContent === "FSA / OWI"`), "a collection in preparation lists its corpora to come");
+    await send("Page.navigate", { url: PAGE + "collection.html?c=pictoria&corpus=photos-idf" });
+    check(await until(`document.title === "PictorIA · Arvest Learn"`), "a collection's page is titled with its name");
     check(await until(`document.querySelectorAll(".card").length > 0`), "the corpus loads and its documents show at once (browse first)");
     check(await js(`document.querySelectorAll(".card").length === 48`), "a page holds 48 documents");
     check(await js(`/276/.test(document.getElementById("count").textContent)`), "the count says 276 documents");
@@ -415,7 +425,7 @@ try {
     await js(`[...document.querySelectorAll(".corpus")].find((c) => /Lapie/.test(c.textContent)).querySelector("input").click()`);
     check(await until(`/2\u202f?\s?100|2100/.test(document.getElementById("count").textContent)`, 8000), "Lapie: 2 100 images, from the ranges the AN gave");
     await click(".card .card-title");
-    check(await until(`/The image on the Archives nationales site/.test(document.querySelector(".detail-foot")?.textContent ?? "")`), "a Lapie image links to itself on the AN site");
+    check(await until(`/The image on the site of the Archives nationales/.test(document.querySelector(".detail-foot")?.textContent ?? "")`), "a Lapie image links to itself on the AN site");
     await click("#count");
     await click("#no-corpora");
     await js(`[...document.querySelectorAll(".corpus")].find((c) => /Agriculture/.test(c.textContent)).querySelector("input").click()`);

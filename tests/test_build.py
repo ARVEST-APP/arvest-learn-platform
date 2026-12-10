@@ -1,10 +1,10 @@
-"""python3 -I tests/test_build.py: the EAD reading of tools/build_data.py, on a small EAD."""
+"""python3 -I tests/test_build.py: the EAD reading of tools/build_pictoria.py, on a small EAD."""
 import pathlib
 import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
-import build_data as B
+import build_pictoria as B
 
 EAD = """<?xml version="1.0" encoding="UTF-8"?>
 <ead xmlns:xlink="http://www.w3.org/1999/xlink"><eadheader><eadid>FRAN_IR_TEST</eadid>

@@ -1,5 +1,13 @@
 {
+ "name": "PictorIA",
  "title": "Corpus Archives nationales · hackathon PictorIA, 16-18 décembre 2026",
+ "subtitle": "Archives nationales corpora · hackathon of 16-18 December 2026",
+ "folder": "PictorIA",
+ "challenge_label": "PictorIA",
+ "source": "the Archives nationales",
+ "attribution": "Archives nationales (France)",
+ "source_note": "Archives nationales, via Arvest Learn",
+ "credit": "Descriptions: Archives nationales, open data (Licence Ouverte 2.0), as published on data.gouv.fr. Images are shown from the Archives nationales' site, as on their own pages.",
  "image_url": "https://www.siv.archives-nationales.culture.gouv.fr/mm/media/download/{name}-medium.jpg",
  "record_url": "https://www.siv.archives-nationales.culture.gouv.fr/siv/UD/{ir}/{id}",
  "finding_aid_url": "https://www.siv.archives-nationales.culture.gouv.fr/siv/IR/{ir}",

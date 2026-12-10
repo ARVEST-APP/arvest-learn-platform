@@ -1,12 +1,12 @@
 """Turn the Archives nationales' finding aids (EAD XML) into the page's data.
 
-    python3 -I tools/build_data.py     # sources/ead/**/*.xml -> data/corpus/<id>.json + index.json
+    python3 -I tools/build_pictoria.py   # sources/pictoria/**/*.xml -> data/collections/pictoria/corpus/<id>.json + index.json
 
 Each EAD file is recognised by its own <eadid> (FRAN_IR_…), never by its file name, so the
 files can be saved under whatever name the browser gives them. Which corpus a finding aid
-belongs to is in data/corpora.json (`irs`). Files of no corpus are listed and skipped.
+belongs to is in data/collections/pictoria/corpora.json (`irs`). Files of no corpus are listed and skipped.
 
-Nothing here touches the network: the files are downloaded by hand (sources/LINKS.md).
+Nothing here touches the network: the files are downloaded by hand (sources/pictoria/LINKS.md).
 
 A record is a <c> that holds images of its own (<dao>, <daoloc>) or that has no <c> under it.
 Its path is the titles of the <c> above it, with the levels every record of the finding aid
@@ -27,9 +27,9 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "sources"            # sources/ead/, sources/downloaded_sources/…: every XML below
-OUT = ROOT / "data" / "corpus"
-CATALOGUE = ROOT / "data" / "corpora.json"
+SOURCES = ROOT / "sources" / "pictoria"     # downloaded_sources/…: every XML below
+OUT = ROOT / "data" / "collections" / "pictoria" / "corpus"
+CATALOGUE = ROOT / "data" / "collections" / "pictoria" / "corpora.json"
 
 C_TAG = re.compile(r"^c(\d\d)?$")
 YEAR = re.compile(r"(?<!\d)(\d{4})(?!\d)")
@@ -291,7 +291,7 @@ def main():
         write(corpus, data, records, len(aids), built)
     (OUT / "index.json").write_text(json.dumps(built, ensure_ascii=False, indent=1), encoding="utf-8")
     if not found:
-        print("No finding aid found under sources/: download them first (sources/LINKS.md).")
+        print("No finding aid found under sources/: download them first (sources/pictoria/LINKS.md).")
         return 1
     return 0
 

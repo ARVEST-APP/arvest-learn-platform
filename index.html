@@ -3,66 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PictorIA · Archives nationales corpora, for Arvest</title>
-<meta name="description" content="Browse the Archives nationales corpora of the PictorIA hackathon (16-18 December 2026) and add documents to your Arvest account. Unofficial page made with Arvest.">
+<title>Arvest Learn</title>
+<meta name="description" content="Open corpora and notebooks for workshops with Arvest: browse a collection, add documents to your Arvest account, work on them with a notebook.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/dialog.js"></script>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/landing.js"></script>
 </head>
-<body>
+<body class="landing">
 <header class="topbar">
-  <div class="brand">
+  <a class="brand" href="./">
     <img src="favicon.svg" alt="">
-    <h1>PictorIA</h1>
-    <span class="sub">Archives nationales corpora · hackathon of 16-18 December 2026 · for Arvest</span>
-  </div>
+    <h1>Arvest Learn</h1>
+  </a>
   <span class="spacer"></span>
-  <div class="account" id="account"></div>
+  <a class="btn ghost small" href="https://workspace.arvest.app/playground/documents" target="_blank" rel="noopener">Open Arvest ↗</a>
 </header>
-<main>
-  <aside class="rail" aria-label="Corpora and filters">
-    <section class="rail-section" id="corpora-section">
-      <h2><button type="button" class="fold" id="fold-corpora" aria-expanded="true" aria-controls="corpora"><span class="chev" aria-hidden="true"></span>Corpora <span class="fold-n" id="corpora-n"></span></button>
-        <span class="spacer"></span><button type="button" class="linkbtn" id="all-corpora">All</button><button type="button" class="linkbtn" id="no-corpora">None</button></h2>
-      <div id="corpora"></div>
-    </section>
-    <section class="rail-section" id="filters-section">
-      <h2><button type="button" class="fold" id="fold-filters" aria-expanded="false" aria-controls="filters"><span class="chev" aria-hidden="true"></span>Filters <span class="fold-n" id="filters-n"></span></button>
-        <span class="spacer"></span><button type="button" class="linkbtn" id="clear-filters" hidden>Clear all</button></h2>
-      <div id="filters"></div>
-    </section>
-    <section class="rail-section credit">
-      An unofficial page made with Arvest for the PictorIA hackathon. Descriptions: Archives nationales,
-      open data (Licence Ouverte 2.0), as published on data.gouv.fr. Images are shown from the
-      Archives nationales' site, as on their own pages.
-    </section>
-  </aside>
-  <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Width of the corpora and filters" tabindex="0"
-       data-tip="Drag to widen or narrow · double-click: back to the usual width"></div>
-  <section class="results-pane" aria-label="Documents">
-    <div class="toolbar">
-      <div class="tb-line">
-        <div class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" id="q" placeholder="Search the corpora ticked: names, places, call numbers…" autocomplete="off" spellcheck="false" aria-label="Search">
-        </div>
-        <div class="segmented" role="group" aria-label="View">
-          <button type="button" id="view-grid" data-tip="Images in a grid">Grid</button>
-          <button type="button" id="view-list" data-tip="A list: click a column's title to sort by it">List</button>
-        </div>
-        <button type="button" class="btn menu-btn" id="sort" aria-haspopup="menu"></button>
-        <span class="count" id="count"></span>
-      </div>
-      <div class="active-filters" id="active"></div>
-    </div>
-    <div class="results-wrap">
-      <div class="results" id="results"></div>
-      <aside class="detail" id="detail" hidden aria-label="Document"></aside>
-      <div class="selbar" id="selbar" hidden></div>
-    </div>
+<main class="landing-main">
+  <section class="intro">
+    <p id="about"></p>
   </section>
+  <section aria-labelledby="h-collections">
+    <h2 class="section-title" id="h-collections">Collections</h2>
+    <div class="collections" id="collections"></div>
+  </section>
+  <section aria-labelledby="h-notebooks">
+    <h2 class="section-title" id="h-notebooks">Notebooks</h2>
+    <p class="section-note">Python notebooks that run in Google Colab, nothing to install: open one, then run its cells in order. They use the <a href="https://github.com/ARVEST-APP/arvest-api" target="_blank" rel="noopener">arvestapi</a> package to work with your Arvest account.</p>
+    <div id="notebooks"></div>
+  </section>
+  <footer class="landing-foot">Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Each collection says where its documents come from and on which terms.</footer>
 </main>
-<div class="toasts" id="toasts" aria-live="polite"></div>
 </body>
 </html>

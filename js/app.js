@@ -36,8 +36,11 @@ const nf = new Intl.NumberFormat("fr-FR");
 
 const catalogue = new Catalogue();
 const arvest = new Arvest(arvest_target());
-let config = null;       // data/corpora.json
-let built = {};          // data/corpus/index.json: the corpora whose data is here
+// The collection shown: collection.html?c=<id>, its files in data/collections/<id>/.
+const COLLECTION = (new URLSearchParams(location.search).get("c") ?? "pictoria").replace(/[^a-z0-9-]/g, "");
+const BASE = `data/collections/${COLLECTION}/`;
+let config = null;       // <BASE>corpora.json
+let built = {};          // <BASE>corpus/index.json: the corpora whose data is here
 const loading = new Map();   // corpus id -> "loading" | "ready" | "error"
 const state = {
     corpora: new Set(),
@@ -105,7 +108,7 @@ function image_exists(url) {
 
 /** The images of a record, its following pages found one at a time (at most `max`). */
 async function all_images(r, max, on_count = () => {}) {
-    if (!paged(r)) return r.m.slice(0, max).map(image_url);
+    if (!paged(r)) return r.m.slice(0, max).map((name) => image_url(name, r.k));
     let k = known(r);
     const urls = [];
     for (let n = 0; n < max; n++) {
@@ -114,18 +117,20 @@ async function all_images(r, max, on_count = () => {}) {
         if (n >= k.count) {
             if (k.ended) break;
             if (n > 0) await new Promise((res) => setTimeout(res, PAGE_GAP_MS));
-            if (!(await image_exists(image_url(name)))) { k = { count: n, ended: true }; break; }
+            if (!(await image_exists(image_url(name, r.k)))) { k = { count: n, ended: true }; break; }
             k = { count: n + 1, ended: false };
         }
-        urls.push(image_url(name));
+        urls.push(image_url(name, r.k));
         on_count(urls.length);
     }
     pages_known.set(r.key, k);
     return urls;
 }
-const image_url = (name) => config.image_url.replace("{name}", name);
+// Address templates: a corpus's own, else its collection's.
+const tpl = (k, key) => corpus_of(k)?.[key] ?? config[key];
+const image_url = (name, k) => (/^https?:/.test(name) ? name : (k ? tpl(k, "image_url") : config.image_url).replace("{name}", name));
 // Records made from image ranges (Lapie) have no notice of their own: their image stands for it.
-const record_url = (r) => (r.a ? config.record_url.replace("{ir}", r.a).replace("{id}", r.i) : image_url(r.m[0]));
+const record_url = (r) => (r.u ? r.u : r.a ? tpl(r.k, "record_url").replace("{ir}", r.a).replace("{id}", r.i) : image_url(r.m[0], r.k));
 const aid_url = (ir) => config.finding_aid_url.replace("{ir}", ir);
 
 // ------------------------------------------------------------------ messages: toasts and tips
@@ -351,7 +356,7 @@ function open_card(title, body, { wide = false } = {}) {
     return close;
 }
 
-/** What a corpus is, from the Archives nationales' description of the hackathon's corpora. */
+/** What a corpus is, as its collection describes it. */
 function corpus_info(c) {
     const here = built[c.id];
     const aids = catalogue.loaded.get(c.id)?.finding_aids ?? c.irs.map((ir) => ({ id: ir.id, title: ir.title }));
@@ -359,7 +364,8 @@ function corpus_info(c) {
     open_card(c.title, [
         h("div", { class: "facts" }, facts),
         h("p", {}, c.about),
-        h("p", { class: "ai" }, h("b", {}, "PictorIA: "), c.ai),
+        c.ai ? h("p", { class: "ai" }, h("b", {}, `${config.challenge_label ?? "Exercise"}: `), c.ai) : null,
+        c.rights ? h("p", {}, h("b", {}, "Rights: "), c.rights) : null,
         c.no_images ? h("p", {}, h("b", {}, "Note: "), c.no_images) : null,
         !here && c.why ? h("p", {}, h("b", {}, "Not here yet: "), c.why) : null,
         c.link ? h("p", {}, h("a", { href: c.link, target: "_blank", rel: "noopener" }, "Open it on its site ↗")) : null,
@@ -374,7 +380,7 @@ async function load_corpus(id) {
     loading.set(id, "loading");
     draw_corpora();
     try {
-        const response = await fetch(`data/corpus/${id}.json`);
+        const response = await fetch(`${BASE}corpus/${id}.json`);
         if (!response.ok) throw new Error(String(response.status));
         catalogue.add(id, await response.json());
         loading.set(id, "ready");
@@ -542,7 +548,7 @@ function thumb(r, large = false) {
         box.append(h("span", { class: "none" }, "No image online"));
         return box;
     }
-    const img = h("img", { src: image_url(r.m[0]), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
+    const img = h("img", { src: image_url(r.m[0], r.k), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
     img.addEventListener("error", () => img.replaceWith(h("span", { class: "none" }, "Image unavailable")));
     box.append(img);
     if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, `${r.m.length} images`));
@@ -724,7 +730,7 @@ function draw_detail() {
     const k = known(r);
     if (n) {
         const name = nth_image(r, state.image) ?? r.m[0];
-        const img = h("img", { src: image_url(name), alt: `${r.t}, image ${state.image + 1}`, draggable: "false" });
+        const img = h("img", { src: image_url(name, r.k), alt: `${r.t}, image ${state.image + 1}`, draggable: "false" });
         img.addEventListener("error", () => {
             if (paged(r) && state.image > 0 && state.open === r.key) {
                 // The page asked for is not there: the dossier ends before it.
@@ -784,7 +790,7 @@ function draw_detail() {
         h("div", { class: "detail-foot" },
             status ? h("div", { class: "status " + status.kind, role: status.kind === "err" ? "alert" : "status" },
                 status.kind === "busy" ? h("span", { class: "spinner" }) : null, status.text) : null,
-            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.a ? "On the Archives nationales site ↗" : "The image on the Archives nationales site ↗"),
+            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.a || r.u ? `On the site of ${config.source} ↗` : `The image on the site of ${config.source} ↗`),
             h("span", { class: "spacer" }),
             n ? h("button", { type: "button", class: "btn create", disabled: busy,
                 onclick: () => add_records([r.key]) },
@@ -822,12 +828,11 @@ function draw_selbar() {
 
 // Where added documents go in the account's Documents: one folder per corpus, inside one for
 // the hackathon. A "/" in a corpus's title would make a subfolder: it becomes a dash.
-const FOLDER_ROOT = "PictorIA";
-const corpus_folder = (c) => `${FOLDER_ROOT}/${c.title.replace(/\//g, "-")}`;
+const corpus_folder = (c) => `${config.folder ?? config.name}/${c.title.replace(/\//g, "-")}`;
 
 async function arvest_document(r, on_step) {
     const c = corpus_of(r.k);
-    const images = await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(`Finding its pages on the Archives nationales site: ${n}…`));
+    const images = await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(`Finding its pages on the site of ${config.source}: ${n}…`));
     const aid_title = r.a ? c.irs.find((i) => i.id === r.a)?.title ?? r.a : "";
     return {
         title: r.t,
@@ -836,12 +841,12 @@ async function arvest_document(r, on_step) {
         thumbnail: images[0],
         homepage: record_url(r),
         folder: corpus_folder(c),
-        attribution: "Archives nationales (France)",
+        attribution: c.attribution ?? config.attribution,
         metadata: [
             ["Cote", r.c], ["Date", r.d], ["Corpus", c.title],
             ["Instrument de recherche", r.a ? `${aid_title} (${r.a})` : ""], ["Classement", r.p?.join(" › ")],
             ["Lieux", r.g?.join(" ; ")], ["Personnes", r.h?.join(" ; ")], ["Sujets", r.s?.join(" ; ")],
-            ["Note", r.n], ["Notice", record_url(r)], ["Source", "Archives nationales, via la page PictorIA pour Arvest"],
+            ["Note", r.n], ["Notice", record_url(r)], ["Source", config.source_note], ["Droits", c.rights],
         ],
     };
 }
@@ -862,7 +867,7 @@ async function add_records(keys) {
         { confirm: `Add ${records.length}` });
         if (!ok) return;
     } else if (long.length) {
-        const ok = await ask(`This record has ${Math.max(records[0].m.length, known(records[0]).count)} images.\n\nThe Arvest document gets the first ${MAX_IMAGES}; the others stay on the Archives nationales site.`, { confirm: "Add it" });
+        const ok = await ask(`This record has ${Math.max(records[0].m.length, known(records[0]).count)} images.\n\nThe Arvest document gets the first ${MAX_IMAGES}; the others stay on the site of ${config.source}.`, { confirm: "Add it" });
         if (!ok) return;
     }
 
@@ -909,7 +914,7 @@ async function add_records(keys) {
 // ------------------------------------------------------------------ the rail's width
 
 // A preference of the person at this computer (not of an Arvest account): kept bare.
-const RAIL = { key: "pictoria-rail-width", usual: 300, min: 220, max: () => Math.max(260, Math.round(innerWidth * 0.5)) };
+const RAIL = { key: "arvest-learn-rail-width", usual: 300, min: 220, max: () => Math.max(260, Math.round(innerWidth * 0.5)) };
 
 function set_rail(width, save = true) {
     const w = Math.round(Math.min(Math.max(width, RAIL.min), RAIL.max()));
@@ -961,11 +966,11 @@ function rail_splitter() {
 // ------------------------------------------------------------------ preferences, start
 
 function save_prefs() {
-    try { localStorage.setItem("pictoria-prefs", JSON.stringify({ corpora: [...state.corpora], sort: state.sort, dir: state.dir, view: state.view })); } catch (e) { /* private mode */ }
+    try { localStorage.setItem(`arvest-learn-prefs:${COLLECTION}`, JSON.stringify({ corpora: [...state.corpora], sort: state.sort, dir: state.dir, view: state.view })); } catch (e) { /* private mode */ }
 }
 
 function read_prefs() {
-    try { return JSON.parse(localStorage.getItem("pictoria-prefs") ?? "null"); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem(`arvest-learn-prefs:${COLLECTION}`) ?? "null"); } catch (e) { return null; }
 }
 
 const SORT_LABELS = { ...Object.fromEntries(SORTS), corpus: "Corpus", path: "Classification", images: "Images" };
@@ -980,12 +985,16 @@ async function start() {
     rail_splitter();
     draw_account();
     try {
-        config = await (await fetch("data/corpora.json")).json();
-        built = await fetch("data/corpus/index.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+        config = await (await fetch(`${BASE}corpora.json`)).json();
+        built = await fetch(`${BASE}corpus/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     } catch (e) {
         $("results").replaceChildren(h("div", { class: "empty" }, h("h2", {}, "The corpora could not be read"), h("p", {}, "Reload the page.")));
         return;
     }
+    document.title = `${config.name} · Arvest Learn`;
+    $("coll-name").textContent = config.name;
+    $("coll-sub").textContent = config.subtitle ?? "";
+    $("credit").textContent = `A page of Arvest Learn, made with Arvest. ${config.credit ?? ""}`;
     // Ticked at first: ?corpus=a,b in the address, else those ticked last time, else every
     // corpus but the big ones (loaded when ticked).
     const prefs = read_prefs();

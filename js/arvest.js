@@ -57,7 +57,7 @@ export class Arvest {
     constructor(target = arvest_target(), storage = globalThis.sessionStorage) {
         this.target = target;
         this.storage = storage;
-        this.key = `pictoria-arvest-token@${target.id}`;
+        this.key = `arvest-learn-token@${target.id}`;   // one login for every collection
         this.token = storage?.getItem(this.key) ?? null;
         this.profile = null;
         this.queue = Promise.resolve();
@@ -155,7 +155,7 @@ export class Arvest {
      *
      * @param {{ title: string, description: string, images: string[], thumbnail: string,
      *           metadata: [string, string][], homepage?: string, attribution?: string,
-     *           folder?: string }} doc   folder: a path in the account's Documents ("PictorIA/Plans…")
+     *           folder?: string }} doc   folder: a path in the account's Documents ("PictorIA/Plans…": collection/corpus)
      * @param {(step: string) => void} [on_step]
      * @returns {Promise<{ id, title, url }>}
      */

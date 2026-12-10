@@ -1,7 +1,7 @@
 # Finding aids to download
 
-Open each link in your browser and save the file into `sources/ead/` (any name: the build
-recognises each file by its own `<eadid>`). Then run `python3 -I tools/build_data.py`.
+Open each link in your browser and save the file into `sources/pictoria/downloaded_sources/` (any name: the build
+recognises each file by its own `<eadid>`). Then run `python3 -I tools/build_pictoria.py`.
 
 These are the EAD exports the Archives nationales publish in their open data (data.gouv.fr,
 *Liste des inventaires des Archives nationales publiés en ligne*, column `fichier_xml`). Their

@@ -1,0 +1,39 @@
+{
+ "name": "Festival d'Avignon",
+ "subtitle": "Programmes and recordings · public sources, to be confirmed",
+ "folder": "Festival d'Avignon",
+ "challenge_label": "Suggested exercise",
+ "source": "its source",
+ "attribution": "",
+ "source_note": "via Arvest Learn",
+ "credit": "Each corpus says where its documents come from and on which terms.",
+ "image_url": "{name}",
+ "record_url": "{id}",
+ "corpora": [
+  {
+   "id": "programmes",
+   "title": "Programmes (BnF, Gallica)",
+   "typology": "Programmes",
+   "views": "to be counted",
+   "about": "Printed programmes of the Festival, if Gallica holds them digitised: the BnF's Maison Jean Vilar in Avignon keeps the Festival's programmes.",
+   "ai": "Layout analysis and OCR: list the shows, companies and venues of each year.",
+   "irs": [],
+   "rights": "Gallica: free non-commercial reuse of public-domain documents, crediting “Source gallica.bnf.fr / BnF”; documents still under copyright are not reusable.",
+   "status": "awaiting",
+   "why": "To confirm: which programmes Gallica holds, and that they may be reused. Gallica refuses scripts, so their list is to be saved by hand (sources/avignon/LINKS.md).",
+   "link": "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&query=(gallica%20all%20%22festival%20d%27avignon%22)"
+  },
+  {
+   "id": "videos",
+   "title": "Recordings (YouTube)",
+   "typology": "Videos",
+   "views": "to be counted",
+   "about": "Recordings published on YouTube by their rights holders (the Festival, its partners): Arvest makes a video document from a YouTube link, and plays it from YouTube.",
+   "ai": "Shot decomposition and speech recognition (see the notebooks).",
+   "irs": [],
+   "rights": "Only videos published by their rights holders, played through YouTube's own player.",
+   "status": "awaiting",
+   "why": "To confirm: a list of videos and channels, chosen by hand (sources/avignon/LINKS.md)."
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 // search and the filters, in what order, and how many each filter value would give.
 // No DOM here (tests: tests/catalogue.test.mjs).
 //
-// A record is what tools/build_data.py writes (short keys, see there), plus:
+// A record is what tools/build_pictoria.py writes (short keys, see there), plus:
 //   k   its corpus's id        o   its place in archival order
 //   key a unique key           _t  its text, folded (lower case, no accents), for the search
 
@@ -58,7 +58,7 @@ export class Catalogue {
         this.loaded = new Map();   // corpus id -> { finding_aids, missing, count }
     }
 
-    /** Adds a corpus's data (data/corpus/<id>.json). Adding it twice does nothing. */
+    /** Adds a corpus's data (data/collections/<c>/corpus/<id>.json). Adding it twice does nothing. */
     add(corpus_id, data) {
         if (this.loaded.has(corpus_id)) return;
         const start = this.records.length;
