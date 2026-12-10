@@ -226,6 +226,133 @@
    }
   },
   {
+   "id": "edit-descriptions",
+   "section": "arvest",
+   "title": "Edit titles, descriptions and data in a table",
+   "about": "Read your documents into a table (title, description, folder, Data values, the metadata in their manifest, library metadata), change it in the notebook or in a spreadsheet, see what will change, then write it back to Arvest; the old values can be put back.",
+   "schema": "notebooks/schemas/describe.svg",
+   "task": "Describe",
+   "media": "Any",
+   "level": "Beginner",
+   "minutes": 15,
+   "needs": "An Arvest account (your documents, or Arvest Learn's examples)",
+   "steps": [
+    "Connect to Arvest",
+    "Choose documents",
+    "Read them into a table",
+    "Change the table, here or in a spreadsheet",
+    "See what will change",
+    "Write the changes to Arvest",
+    "Gather them in a project",
+    "Put the old values back (if you wish)"
+   ],
+   "collection": null,
+   "corpus": null,
+   "path": "notebooks/arvest/edit-descriptions.ipynb",
+   "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/edit-descriptions.ipynb",
+   "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/edit-descriptions.ipynb",
+   "fr": {
+    "title": "Modifier titres, descriptions et données dans un tableau",
+    "about": "Lire vos documents dans un tableau (titre, description, dossier, données, métadonnées de leur manifeste, métadonnées de bibliothèque), le modifier dans le notebook ou dans un tableur, voir ce qui va changer, puis l'écrire dans Arvest ; les anciennes valeurs peuvent être remises.",
+    "steps": [
+     "Se connecter à Arvest",
+     "Choisir des documents",
+     "Les lire dans un tableau",
+     "Modifier le tableau, ici ou dans un tableur",
+     "Voir ce qui va changer",
+     "Écrire les changements dans Arvest",
+     "Les réunir dans un projet",
+     "Remettre les anciennes valeurs (si vous le souhaitez)"
+    ],
+    "task": "Décrire",
+    "media": "Tous",
+    "level": "Débutant",
+    "needs": "Un compte Arvest (vos documents, ou les exemples d'Arvest Learn)"
+   }
+  },
+  {
+   "id": "build-project",
+   "section": "arvest",
+   "title": "Build a project from code",
+   "about": "Write a project as JSON: your documents laid out by a rule (a grid, a timeline, a column per folder), groups, links, notes and a Metadata object; upload it to Arvest, then read it back and change it.",
+   "schema": "notebooks/schemas/project.svg",
+   "task": "Organise",
+   "media": "Any",
+   "level": "Intermediate",
+   "minutes": 20,
+   "needs": "An Arvest account (your documents, or Arvest Learn's examples)",
+   "steps": [
+    "Connect to Arvest",
+    "Choose documents",
+    "Choose a layout",
+    "Write the project's JSON",
+    "Upload it as a project",
+    "Read it back and change it"
+   ],
+   "collection": null,
+   "corpus": null,
+   "path": "notebooks/arvest/build-project.ipynb",
+   "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/build-project.ipynb",
+   "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/build-project.ipynb",
+   "fr": {
+    "title": "Construire un projet par le code",
+    "about": "Écrire un projet en JSON : vos documents disposés selon une règle (grille, frise chronologique, une colonne par dossier), des groupes, des liens, des notes et un objet Métadonnées ; l'envoyer dans Arvest, puis le relire et le modifier.",
+    "steps": [
+     "Se connecter à Arvest",
+     "Choisir des documents",
+     "Choisir une disposition",
+     "Écrire le JSON du projet",
+     "L'envoyer comme projet",
+     "Le relire et le modifier"
+    ],
+    "task": "Organiser",
+    "media": "Tous",
+    "level": "Intermédiaire",
+    "needs": "Un compte Arvest (vos documents, ou les exemples d'Arvest Learn)"
+   }
+  },
+  {
+   "id": "annotations-table",
+   "section": "arvest",
+   "title": "Annotations to and from a table",
+   "about": "Export the annotations of your documents to a table (CSV: text, tags, region, time), and turn a table you wrote (in a spreadsheet, or from another program) into annotations in Arvest.",
+   "schema": "notebooks/schemas/annotations-table.svg",
+   "task": "Annotate",
+   "media": "Images · Video · Audio",
+   "level": "Beginner",
+   "minutes": 15,
+   "needs": "An Arvest account (your documents, or Arvest Learn's examples)",
+   "steps": [
+    "Connect to Arvest",
+    "Choose documents",
+    "Their annotations as a table",
+    "Write new annotations as a table",
+    "Check the rows",
+    "Add them in Arvest"
+   ],
+   "collection": null,
+   "corpus": null,
+   "path": "notebooks/arvest/annotations-table.ipynb",
+   "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/annotations-table.ipynb",
+   "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/annotations-table.ipynb",
+   "fr": {
+    "title": "Des annotations vers et depuis un tableau",
+    "about": "Exporter les annotations de vos documents dans un tableau (CSV : texte, mots-clés, zone, moment), et transformer un tableau que vous avez écrit (dans un tableur, ou par un autre programme) en annotations dans Arvest.",
+    "steps": [
+     "Se connecter à Arvest",
+     "Choisir des documents",
+     "Leurs annotations en tableau",
+     "Écrire de nouvelles annotations en tableau",
+     "Vérifier les lignes",
+     "Les ajouter dans Arvest"
+    ],
+    "task": "Annoter",
+    "media": "Images · Vidéo · Son",
+    "level": "Débutant",
+    "needs": "Un compte Arvest (vos documents, ou les exemples d'Arvest Learn)"
+   }
+  },
+  {
    "id": "image-embeddings-projection",
    "section": "workflows",
    "title": "Lay out a collection of images by likeness",
