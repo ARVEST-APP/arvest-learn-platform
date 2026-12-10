@@ -114,6 +114,10 @@ handlers.push(async (msg) => {
     if (request.method === "OPTIONS") return send("Fetch.fulfillRequest", { requestId, responseCode: 204, responseHeaders: cors });
     if (url.includes("archives-nationales.culture.gouv.fr/mm/media/download/")) {
         const name = url.split("/").pop().replace(/-medium\.jpg$/, "");
+        // A dossier of three pages: the fourth is not there (the inventories' pages: …P004_L).
+        if (/P0*(\d+)_L$/.test(name) && Number(name.match(/P0*(\d+)_L$/)[1]) > 3) {
+            return send("Fetch.fulfillRequest", { requestId, responseCode: 404, body: b64("not found"), responseHeaders: cors });
+        }
         return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(placeholder(name)),
             responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, ...cors] });
     }
@@ -181,7 +185,7 @@ async function key(k, code) {
 
 // ------------------------------------------------------------------ the walk with the local Arvest
 async function local_walk() {
-    await send("Page.navigate", { url: PAGE + "?arvest=local" });
+    await send("Page.navigate", { url: PAGE + "?arvest=local&corpus=photos-idf" });
     check(await until(`document.querySelectorAll(".card").length > 0`), "the page loads");
     check(await js(`/local/.test(document.getElementById("account").textContent)`), "the top bar says it works with the local Arvest");
     await click(".card:nth-child(5) .card-title");
@@ -219,7 +223,7 @@ async function local_walk() {
 // ------------------------------------------------------------------ the walk
 try {
     if (LOCAL) { await local_walk(); throw "done"; }
-    await send("Page.navigate", { url: PAGE });
+    await send("Page.navigate", { url: PAGE + "?corpus=photos-idf" });
     check(await until(`document.querySelectorAll(".card").length > 0`), "the corpus loads and its documents show at once (browse first)");
     check(await js(`document.querySelectorAll(".card").length === 48`), "a page holds 48 documents");
     check(await js(`/276/.test(document.getElementById("count").textContent)`), "the count says 276 documents");
@@ -277,6 +281,12 @@ try {
 
     await click(".card .card-title");
     check(await until(`!document.getElementById("detail").hidden`), "a click opens the record in a card");
+    await click(".card:nth-child(2) .card-title");
+    check(await js(`!document.getElementById("detail").hidden && /La Seine/.test(document.querySelector(".detail-head h2").textContent)`), "a click on another card shows that one");
+    await click(".about p");
+    check(await until(`document.getElementById("detail").hidden`), "a click off the card closes it");
+    await click(".card .card-title");
+    await until(`!document.getElementById("detail").hidden`);
     check(await js(`document.querySelector(".detail .fields").textContent.includes("F/2/4234")`), "the record shows its call number");
     await shot("5_record");
 
@@ -286,6 +296,9 @@ try {
     await key("Escape", "Escape");
     await sleep(100);
     check(await js(`!document.querySelector(".menu")`), "Esc closes the menu");
+    check(await js(`document.getElementById("detail").hidden`), "the sort button is off the card: the card closed");
+    await click(".card .card-title");
+    await until(`!document.getElementById("detail").hidden`);
 
     // Add to Arvest: not connected, so the login card first. A wrong password, then the right one.
     await click(".detail .btn.create");
@@ -323,9 +336,43 @@ try {
     await shot("11_ask");
     await click(".adlg-ok");
     check(await until(`document.getElementById("selbar").hidden`, 10000), "both are added and the selection empties");
-    check(arvest.made === 3, `three documents made in all (${arvest.made})`);
+    check(arvest.made === 3, `three documents made so far (${arvest.made})`);
     check(await js(`document.querySelectorAll(".card .added").length === 3`), "the cards added say In Arvest");
     await shot("12_done");
+
+    // The other corpora: an inventory turned page by page (three pages, the fourth missing), Lapie
+    // (no notice: its image stands for it), the films (no images: shown all the same).
+    await js(`(() => { document.querySelector(".detail-head .iconbtn")?.click(); })()`);
+    await click("#no-corpora");
+    await js(`[...document.querySelectorAll(".corpus")].find((c) => /Inventaires/.test(c.textContent)).querySelector("input").click()`);
+    check(await until(`/2\u202f?\s?162|2162/.test(document.getElementById("count").textContent)`, 8000), "the 1751 inventories: 2 162 records");
+    check(await js(`[...document.querySelectorAll(".facet h3")].some((h) => h.textContent.startsWith("Notaire"))`), "their finding aids are offered as notaries");
+    await click(".card .card-title");
+    await until(`!document.getElementById("detail").hidden`);
+    for (let i = 0; i < 5; i++) {
+        if (await js(`document.querySelector(".viewer .nav button:last-child")?.disabled ?? true`)) break;
+        await click(".viewer .nav button:last-child");
+        await sleep(300);
+    }
+    check(await until(`(document.querySelector(".viewer .nav")?.textContent ?? "").includes("3 / 3")`), `an inventory turns to its last page and stops (${await js(`document.querySelector(".viewer .nav")?.textContent.trim()`)})`);
+    await shot("13_inventory_pages");
+    await click(".detail .btn.create");
+    check(await until(`/In your Arvest documents/.test(document.querySelector(".detail-foot").textContent)`, 10000), "an inventory is added");
+    const inv = arvest.created_bodies.at(-1)?.manifestMedias?.[0]?.media ?? [];
+    check(inv.length === 3 && /P003_L-medium\.jpg$/.test(inv[2].value), `with its three pages (${inv.length})`);
+    check(arvest.patched.at(-1)?.metadata?.folder?.startsWith("PictorIA/Inventaires après décès"), "in the inventories' folder");
+    await click(".about p");
+    await click("#no-corpora");
+    await js(`[...document.querySelectorAll(".corpus")].find((c) => /Lapie/.test(c.textContent)).querySelector("input").click()`);
+    check(await until(`/2\u202f?\s?100|2100/.test(document.getElementById("count").textContent)`, 8000), "Lapie: 2 100 images, from the ranges the AN gave");
+    await click(".card .card-title");
+    check(await until(`/The image on the Archives nationales site/.test(document.querySelector(".detail-foot")?.textContent ?? "")`), "a Lapie image links to itself on the AN site");
+    await click(".about p");
+    await click("#no-corpora");
+    await js(`[...document.querySelectorAll(".corpus")].find((c) => /Agriculture/.test(c.textContent)).querySelector("input").click()`);
+    check(await until(`document.querySelectorAll(".card").length > 0`, 8000), "the films show, though they have no images online");
+    check(await js(`/Pas d'images en ligne/.test(document.querySelector(".about").textContent)`), "and the corpus says why");
+    await shot("14_films");
 
     check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);
     const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app/.test(r));

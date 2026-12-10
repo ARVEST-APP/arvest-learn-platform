@@ -11,7 +11,17 @@ Unofficial: made with Arvest for the hackathon, not by the Archives nationales.
 
 - **The data** is the Archives nationales' finding aids (EAD XML), downloaded **by hand** from
   the links in [sources/LINKS.md](sources/LINKS.md) (their open data on data.gouv.fr, Licence
-  Ouverte 2.0) and turned into one JSON per corpus by `tools/build_data.py`. The SIV's
+  Ouverte 2.0) into `sources/downloaded_sources/` (not in git: 375 MB), and turned into one JSON
+  per corpus by `tools/build_data.py`, following each corpus's rules in `data/corpora.json`:
+  - `keep`: the 1751 inventories only, out of all the acts of their 115 notaries;
+  - `pages`: dossiers that link only their first image (inventories: `…P001_L`, then `P002`…;
+    émigrés: the numbers that follow, never past the next dossier's first image, `b`). Their
+    next pages are asked for one at a time, when a reader turns to them or adds the dossier to
+    Arvest (up to 60), and a missing one ends the dossier;
+  - `ranges`: Lapie's images, from the number ranges the Archives nationales gave (its finding
+    aid covers other albums); its records have no notice of their own;
+  - `no_images`: the films, described but not online;
+  - the Petit Parisien's finding aid is the whole fonds, not the 400 negatives: left out. The SIV's
   robots.txt asks programs to stay away (`Disallow: /`): nothing here crawls it.
 - **The page** (`index.html`, `js/`, `css/`) loads the corpora ticked and searches them in the
   browser: words in any field (accents ignored, "quoted phrases"), the levels of each finding
@@ -32,12 +42,13 @@ Unofficial: made with Arvest for the hackathon, not by the Archives nationales.
 ## Use it on this computer
 
 ```bash
-python3 -I tools/build_data.py                         # sources/ead/*.xml -> data/corpus/
+python3 -I tools/build_data.py                         # sources/**/*.xml -> data/corpus/ (30 s)
 python3 -I -m http.server 3030 --bind 127.0.0.1        # then http://localhost:3030/ (not the file itself:
                                                        # browsers load no modules from file://)
 ```
 
-`http://localhost:3030/?arvest=local` works with the Arvest run on this computer
+`?corpus=photos-idf,lapie` ticks those corpora at first (else: those ticked last time, else all
+but the ecclesiastics, 31 MB, loaded when ticked). `http://localhost:3030/?arvest=local` works with the Arvest run on this computer
 (localhost:3100) instead of arvest.app (only on a page served from localhost).
 
 ## Checks

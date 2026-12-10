@@ -39,3 +39,17 @@ assert by["p2a"]["p"] == ["Photographies", "Oise", "Dossier"]
 B.trim_shared_levels(recs)
 assert "p" not in by["p1"] and by["p2a"]["p"] == ["Dossier"]   # levels all share go
 print("ok")
+
+# The corpus rules: keep (the 1751 inventories), sequence bounds (dossiers linking their first image).
+recs = [{"t": "Inventaire après décès de X", "y": [1751, 1751]}, {"t": "Bail", "y": [1751, 1751], "s": []},
+        {"t": "Acte", "y": [1751, 1751], "s": ["inventaire apres deces"]}, {"t": "Inventaire après décès de Y", "y": [1752, 1752]}]
+assert [r["t"] for r in B.kept(recs, {"year": 1751, "subject": "inventaire après décès"})] == ["Inventaire après décès de X", "Acte"]
+seq = [{"a": "I", "m": ["FRAN_0451_000008_L"]}, {"a": "I", "m": ["FRAN_0451_000020_L"]},
+       {"a": "I", "m": ["FRAN_0451_009000_L"]}, {"a": "J", "m": ["FRAN_0451_009001_L"]}]
+B.sequence_bounds(seq)
+assert seq[0]["b"] == 12                # up to the next dossier's first image
+assert "b" not in seq[1]                 # the next one is too far (another campaign): no bound
+assert "b" not in seq[2] and "b" not in seq[3]   # last of its finding aid
+lapie = B.range_records({"ranges": [{"label": "Somme", "albums": "1PH/C/139", "prefix": "FRAN_0242", "from": 8225, "to": 8227}]})
+assert [r["m"][0] for r in lapie] == ["FRAN_0242_08225_L", "FRAN_0242_08226_L", "FRAN_0242_08227_L"] and lapie[0]["p"] == ["Somme"]
+print("rules ok")

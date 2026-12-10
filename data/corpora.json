@@ -11,9 +11,7 @@
    "typology": "Plans légendés",
    "views": "26 200",
    "levels": [
-    "Arrondissement",
-    "Quartier",
-    "Rue"
+    "Article"
    ],
    "ai": "Repérer les mentions d'une liste fermée (fabrique, atelier, usine, boutique, passage de porte cochère, magasin…).",
    "about": "Entre 1809 et 1856, plus de 26 000 plans cadastraux des immeubles sont exécutés sous la conduite de Philibert Vasserot pour les 12 anciens arrondissements de Paris. Ces plans représentent les rez-de-chaussée des immeubles. L'inventaire détaillé reprend les légendes des plans, les propriétaires et la localisation des immeubles. Les mentions manuscrites sur les plans (cour, magasin, atelier, fabrique, boutique, passage de porte cochère, etc.) ou figuratives (escalier) ne figurent pas dans l'inventaire.",
@@ -58,16 +56,20 @@
      "id": "FRAN_IR_062484",
      "title": "Plans cadastraux de Paris 1809-1854 (CP/F/31/51 à CP/F/31/55)"
     }
-   ]
+   ],
+   "aid_label": "Inventaire"
   },
   {
    "id": "emigres",
    "title": "Présumés émigrés de la Révolution française",
    "typology": "Dossiers individuels",
    "views": "201 159",
-   "levels": [],
+   "levels": [
+    "Département",
+    "Dossiers"
+   ],
    "ai": "Repérer des documents « types » : en-têtes révolutionnaires illustrées à regrouper par similarité, éphémères (cartes de sûreté, certificats militaires, voire cartes à jouer).",
-   "about": "Dossiers nominatifs de demandes de radiation et de mainlevée de séquestre (Révolution et Premier Empire). Au milieu de dossiers individuels composés de textes manuscrits se cachent parfois des éphémères (tracts, affiches, texte imprimé, carte à jouer, dessins, voire portraits).",
+   "about": "Dossiers nominatifs de demandes de radiation et de mainlevée de séquestre (Révolution et Premier Empire). Au milieu de dossiers individuels composés de textes manuscrits se cachent parfois des éphémères (tracts, affiches, texte imprimé, carte à jouer, dessins, voire portraits). Chaque dossier s'ouvre sur sa première image ; les suivantes viennent à la demande.",
    "irs": [
     {
      "id": "FRAN_IR_054792",
@@ -89,16 +91,21 @@
      "id": "FRAN_IR_059037",
      "title": "Intérieur. Émigrés de la Révolution française : dossiers nominatifs de demandes de radiation et de main-levée de séquestre (Seine à Yonne)"
     }
-   ]
+   ],
+   "pages": "sequence",
+   "aid_label": "Inventaire"
   },
   {
    "id": "iad-1751",
    "title": "Inventaires après décès de 1751 (Minutier central)",
    "typology": "Minutes de notaires",
    "views": "41 297",
-   "levels": [],
+   "levels": [
+    "Période",
+    "Sous-période"
+   ],
    "ai": "Repérer les termes des descriptions (inventaire, prénom, nom, profession, « veuve »…) dans les images ; transcrire des toponymes ; entraîner un modèle d'analyse d'inventaires.",
-   "about": "2 178 inventaires après décès de l'année 1751, dressés par 114 notaires au sein de 108 études, numérisés d'après microfilms (41 295 images), avec leurs descriptions sommaires : nom et prénom du ou de la défunt(e), éventuellement ceux du conjoint, profession(s), domicile, lien de parenté. Certains lots images-analyses ont été intervertis, et certains patronymes peuvent comporter des erreurs de lecture.",
+   "about": "2 178 inventaires après décès de l'année 1751, dressés par 114 notaires au sein de 108 études, numérisés d'après microfilms (41 295 images), avec leurs descriptions sommaires : nom et prénom du ou de la défunt(e), éventuellement ceux du conjoint, profession(s), domicile, lien de parenté. Certains lots images-analyses ont été intervertis, et certains patronymes peuvent comporter des erreurs de lecture. Seules les notices d'inventaires après décès datées de 1751 sont reprises ici ; chaque inventaire s'ouvre sur sa première page, les suivantes viennent à la demande.",
    "irs": [
     {
      "id": "FRAN_IR_041112",
@@ -560,7 +567,13 @@
      "id": "FRAN_IR_043581",
      "title": "Minutes et répertoires du notaire Jacques FELIZE, 18 avril 1749 - 10 août 1771 (étude CXXII)"
     }
-   ]
+   ],
+   "keep": {
+    "year": 1751,
+    "subject": "inventaire après décès"
+   },
+   "pages": "page-number",
+   "aid_label": "Notaire"
   },
   {
    "id": "ecclesiastiques",
@@ -568,7 +581,8 @@
    "typology": "Fiches individuelles",
    "views": "88 619",
    "levels": [
-    "Diocèse"
+    "Diocèse",
+    "Fichier"
    ],
    "ai": "Repérer les champs non vides sur les fiches (date de naissance, colonne « Renseignements ») absents de l'inventaire. Corpus restreint possible : diocèse de Périgueux.",
    "about": "Le fichier de 80 000 ecclésiastiques catholiques de la Troisième République (1880-1905) a été indexé sur la plateforme collaborative des Archives nationales. Les fiches comportent des informations biographiques, la carrière du prêtre et, pour un tiers d'entre elles, des renseignements d'ordre socio-politique.",
@@ -653,7 +667,8 @@
      "id": "FRAN_IR_062508",
      "title": "Cultes. Fichier des ecclésiastiques catholiques (Troisième République) : index nominatif (diocèses d'Auch, Autun et Avignon)"
     }
-   ]
+   ],
+   "aid_label": "Inventaire"
   },
   {
    "id": "photos-idf",
@@ -678,15 +693,45 @@
    "title": "Photographies aériennes Lapie (1955-1965)",
    "typology": "Photographies aériennes",
    "views": "2 100",
-   "levels": [],
+   "levels": [
+    "Département"
+   ],
    "ai": "Reconnaître le type de lieu de chaque photographie et l'indexer avec le vocabulaire des types de lieux des Archives nationales (Garance).",
-   "about": "Vues aériennes obliques en couleur des albums de référence de la société LAPIE, pour 4 départements : Meurthe-et-Moselle, Pas-de-Calais, Seine-et-Marne et Somme. Les images sont listées dans des tableaux de récolement (Excel) fournis par les Archives nationales.",
-   "status": "awaiting",
-   "why": "Ces images sont décrites dans des tableaux de récolement (Excel) des Archives nationales, pas dans un inventaire en ligne.",
+   "about": "Vues aériennes obliques en couleur des albums de référence de la société LAPIE, pour 4 départements : Meurthe-et-Moselle, Pas-de-Calais, Seine-et-Marne et Somme. Les images sont reprises d'après les plages de numéros données par les Archives nationales ; les noms de communes sont dans leurs tableaux de récolement (Excel), à venir.",
    "irs": [
     {
      "id": "FRAN_IR_055325",
      "title": "Entreprise LAPIE (Les applications photographiques d'industrie et d'édition)"
+    }
+   ],
+   "ranges": [
+    {
+     "label": "Meurthe-et-Moselle",
+     "albums": "1PH/C/86 à 1PH/C/89",
+     "prefix": "FRAN_0242",
+     "from": 2975,
+     "to": 3660
+    },
+    {
+     "label": "Pas-de-Calais",
+     "albums": "1PH/C/106 à 1PH/C/107",
+     "prefix": "FRAN_0242",
+     "from": 5935,
+     "to": 6304
+    },
+    {
+     "label": "Seine-et-Marne",
+     "albums": "1PH/C/133 à 1PH/C/135",
+     "prefix": "FRAN_0242",
+     "from": 7281,
+     "to": 7882
+    },
+    {
+     "label": "Somme",
+     "albums": "1PH/C/139 à 1PH/C/140",
+     "prefix": "FRAN_0242",
+     "from": 8225,
+     "to": 8666
     }
    ]
   },
@@ -699,7 +744,7 @@
    "ai": "Retrouver par similarité visuelle la parution de chaque négatif dans le journal (Gallica).",
    "about": "400 négatifs d'octobre-novembre 1940, identifiés par un simple numéro ; beaucoup ont été publiés dans Le Petit Parisien, en ligne sur Gallica.",
    "status": "awaiting",
-   "why": "Les négatifs ne sont pas publiés en ligne : les fichiers viennent des Archives nationales.",
+   "why": "Son inventaire décrit tout le fonds du journal, pas les 400 négatifs : ceux-ci viennent des Archives nationales.",
    "irs": [
     {
      "id": "FRAN_IR_004455",
@@ -712,7 +757,10 @@
    "title": "Films du ministère de l'Agriculture (années 1930)",
    "typology": "Archives audiovisuelles",
    "views": "10 films, 2 h 53",
-   "levels": [],
+   "levels": [
+    "Film",
+    "Partie"
+   ],
    "ai": "Fouille de données d'images animées avec des outils existants ou développés par les participants.",
    "about": "Films muets produits entre 1927 et 1935 par le ministère de l'Agriculture, sur des produits de l'agriculture en France, à l'étranger et dans les colonies.",
    "irs": [
@@ -724,14 +772,19 @@
      "id": "FRAN_IR_023290",
      "title": "Agriculture ; Service de la communication ; Département audiovisuel ; Service audiovisuel du ministère de l'agriculture (SAMA) (XXe siècle)"
     }
-   ]
+   ],
+   "no_images": "Pas d'images en ligne : les notices décrivent les films, dont les fichiers viennent des Archives nationales."
   },
   {
    "id": "films-equipement",
    "title": "Films des ministères de l'Équipement (1974-2000)",
    "typology": "Archives audiovisuelles",
    "views": "14 films, 5 h 30",
-   "levels": [],
+   "levels": [
+    "Thème",
+    "Année",
+    "Série"
+   ],
    "ai": "Fouille de données d'images animées avec des outils existants ou développés par les participants.",
    "about": "Films de la cinémathèque du ministère de la Reconstruction et de l'Urbanisme et de ses successeurs, tournés entre 1974 et 2000.",
    "irs": [
@@ -739,7 +792,8 @@
      "id": "FRAN_IR_058381",
      "title": "Cinémathèque du ministère de la Reconstruction et de l'Urbanisme, de la Construction et de l'Équipement (1938-2004)"
     }
-   ]
+   ],
+   "no_images": "Pas d'images en ligne : les notices décrivent les films, dont les fichiers viennent des Archives nationales."
   },
   {
    "id": "leonore",

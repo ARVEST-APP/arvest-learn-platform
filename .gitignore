@@ -5,3 +5,5 @@ sources/ead/
 fonts/
 .DS_Store
 __pycache__/
+# The finding aids as downloaded by hand (375 MB): rebuilt into data/corpus/.
+sources/downloaded_sources/

@@ -8,6 +8,7 @@ import { Arvest, ArvestError, MAX_IMAGES, arvest_target, clip } from "./arvest.j
 const PER_PAGE = 48;
 const FACET_SHOWN = 8;
 const MAX_BATCH = 50;
+const BIG_KB = 20000;       // corpora this big are not ticked at first (the ecclesiastics: 31 MB)
 const SORTS = [
     ["order", "Archival order"],
     ["date", "Date"],
@@ -55,8 +56,71 @@ const added = new Map();     // record key -> Arvest document id (this visit)
 let adding = null;           // { keys, done, step } while documents are being made
 
 const corpus_of = (id) => config.corpora.find((c) => c.id === id);
+
+// ------------------------------------------------------------------ the pages of a dossier
+// Most records list their images. Some link only the first one (corpora.json `pages`), and the
+// next ones are found by asking for them, one at a time, as a reader turning pages would:
+//   "page-number"  ET001_0449_01P001_L -> …P002_L, …P003_L (the 1751 inventories)
+//   "sequence"     FRAN_0451_000008_L -> …000009_L…, never past the next dossier's first (`b`)
+// A page that does not load ends the dossier. What is known is kept for the visit.
+const PAGE_GAP_MS = 120;
+const pages_known = new Map();   // record key -> { count, ended }
+
+function paged(r) {
+    return !!(r.m?.length === 1 && corpus_of(r.k)?.pages);
+}
+
+/** The name of image `n` (0 = the first) of record `r`, or null past its end. */
+function nth_image(r, n) {
+    if (n < r.m.length) return r.m[n];
+    const mode = corpus_of(r.k)?.pages;
+    if (!mode || r.m.length !== 1) return null;
+    if (r.b != null && n >= r.b) return null;
+    const first = r.m[0];
+    const m = mode === "page-number" ? first.match(/^(.*P)(\d+)(_L)$/) : first.match(/^(.*_)(\d+)(_L)$/);
+    if (!m) return null;
+    const next = String(Number(m[2]) + n).padStart(m[2].length, "0");
+    return m[1] + next + m[3];
+}
+
+function known(r) {
+    if (!paged(r)) return { count: r.m?.length ?? 0, ended: true };
+    return pages_known.get(r.key) ?? { count: 1, ended: r.b === 1 };
+}
+
+/** Loads one image in the browser: true when it is there. */
+function image_exists(url) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth > 0);
+        img.onerror = () => resolve(false);
+        img.src = url;
+    });
+}
+
+/** The images of a record, its following pages found one at a time (at most `max`). */
+async function all_images(r, max, on_count = () => {}) {
+    if (!paged(r)) return r.m.slice(0, max).map(image_url);
+    let k = known(r);
+    const urls = [];
+    for (let n = 0; n < max; n++) {
+        const name = nth_image(r, n);
+        if (!name) { k = { count: n, ended: true }; break; }
+        if (n >= k.count) {
+            if (k.ended) break;
+            if (n > 0) await new Promise((res) => setTimeout(res, PAGE_GAP_MS));
+            if (!(await image_exists(image_url(name)))) { k = { count: n, ended: true }; break; }
+            k = { count: n + 1, ended: false };
+        }
+        urls.push(image_url(name));
+        on_count(urls.length);
+    }
+    pages_known.set(r.key, k);
+    return urls;
+}
 const image_url = (name) => config.image_url.replace("{name}", name);
-const record_url = (r) => config.record_url.replace("{ir}", r.a).replace("{id}", r.i);
+// Records made from image ranges (Lapie) have no notice of their own: their image stands for it.
+const record_url = (r) => (r.a ? config.record_url.replace("{ir}", r.a).replace("{id}", r.i) : image_url(r.m[0]));
 const aid_url = (ir) => config.finding_aid_url.replace("{ir}", ir);
 
 // ------------------------------------------------------------------ messages: toasts and tips
@@ -233,6 +297,7 @@ function draw_corpora() {
         const line = status === "loading" ? h("span", { class: "state" }, h("span", { class: "spinner" }), `Loading ${nf.format(here.kb)} KB…`)
             : status === "error" ? h("span", { class: "state warn" }, "Could not be loaded. ", h("button", { type: "button", class: "linkbtn", onclick: () => load_corpus(c.id) }, "Try again"))
             : here.missing ? h("span", { class: "state warn", "data-tip": `${here.missing} of its finding aids are still to be downloaded.` }, `${here.finding_aids} of ${here.finding_aids + here.missing} finding aids`)
+            : status !== "ready" && here.kb >= BIG_KB ? h("span", { class: "state" }, `${nf.format(Math.round(here.kb / 1024))} MB to load when ticked`)
             : null;
         box.append(h("label", { class: "corpus", "data-tip": c.about },
             h("input", { type: "checkbox", checked: state.corpora.has(c.id), "aria-label": c.title, onchange: (e) => toggle_corpus(c.id, e.target.checked) }),
@@ -279,6 +344,7 @@ function toggle_corpus(id, on) {
 
 function facet_label(f, single) {
     if (f.level != null) return single?.levels?.[f.level] ?? `Level ${f.level + 1}`;
+    if (f.id === "aid" && single?.aid_label) return single.aid_label;
     return f.label;
 }
 
@@ -428,10 +494,10 @@ function draw_results() {
         const c = corpus_of(ready[0]);
         box.append(h("section", { class: "about" },
             h("h2", {}, c.title),
-            h("div", { class: "facts" }, `${c.typology} · ${c.views} views · `,
-                ...catalogue.loaded.get(c.id).finding_aids.flatMap((fa, n) => [n ? ", " : "", h("a", { href: aid_url(fa.id), target: "_blank", rel: "noopener", "data-tip": fa.title }, fa.id)])),
+            h("div", { class: "facts" }, `${c.typology} · ${c.views} views`, ...about_aids(c)),
             h("p", {}, c.about),
-            h("p", { class: "ai" }, h("b", {}, "PictorIA: "), c.ai)));
+            h("p", { class: "ai" }, h("b", {}, "PictorIA: "), c.ai),
+            c.no_images ? h("p", {}, h("b", {}, "Note: "), c.no_images) : null));
     }
     if (!state.corpora.size) {
         box.append(h("div", { class: "empty" }, h("h2", {}, "Tick a corpus"), h("p", {}, "Its documents show here, to browse; the search and the filters narrow them.")));
@@ -475,6 +541,17 @@ function draw_results() {
     box.scrollTop = scroll_top;
 }
 
+/** The finding aids of a corpus, in its header: each linked, or a count when there are many. */
+function about_aids(c) {
+    const aids = catalogue.loaded.get(c.id)?.finding_aids ?? [];
+    if (!aids.length) return [];
+    if (aids.length > 6) {
+        return [" · ", h("span", { "data-tip": `Their finding aids: ${aids.map((fa) => fa.id).join(", ")}. Choose one in the filters, “${c.aid_label ?? "Finding aid"}”.` },
+            `${nf.format(aids.length)} finding aids`)];
+    }
+    return [" · ", ...aids.flatMap((fa, n) => [n ? ", " : "", h("a", { href: aid_url(fa.id), target: "_blank", rel: "noopener", "data-tip": fa.title }, fa.id)])];
+}
+
 // ------------------------------------------------------------------ one record
 
 function open_record(key) {
@@ -493,20 +570,43 @@ function draw_detail() {
     if (!r) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
     const c = corpus_of(r.k);
-    const n = r.m?.length ?? 0;
+    const n = r.m?.length ?? 0;   // images linked (a paged dossier: its first; the rest come on demand)
     const viewer = h("div", { class: "viewer" });
+    const k = known(r);
     if (n) {
-        const img = h("img", { src: image_url(r.m[state.image]), alt: `${r.t}, image ${state.image + 1}`, draggable: "false" });
-        img.addEventListener("error", () => img.replaceWith(h("span", { class: "muted" }, "Image unavailable")));
+        const name = nth_image(r, state.image) ?? r.m[0];
+        const img = h("img", { src: image_url(name), alt: `${r.t}, image ${state.image + 1}`, draggable: "false" });
+        img.addEventListener("error", () => {
+            if (paged(r) && state.image > 0 && state.open === r.key) {
+                // The page asked for is not there: the dossier ends before it.
+                pages_known.set(r.key, { count: state.image, ended: true });
+                state.image -= 1;
+                draw_detail();
+                return;
+            }
+            img.replaceWith(h("span", { class: "muted" }, "Image unavailable"));
+        });
+        img.addEventListener("load", () => {
+            if (paged(r) && state.image >= known(r).count) pages_known.set(r.key, { count: state.image + 1, ended: !nth_image(r, state.image + 1) });
+            draw_viewer_nav();
+        });
         viewer.append(img);
-        if (n > 1) {
-            const step = (d) => { state.image = (state.image + d + n) % n; draw_detail(); };
-            viewer.append(h("div", { class: "nav" },
-                h("button", { type: "button", class: "iconbtn", "aria-label": "Previous image", onclick: () => step(-1) }, "‹"),
-                `${state.image + 1} / ${n}`,
-                h("button", { type: "button", class: "iconbtn", "aria-label": "Next image", onclick: () => step(1) }, "›")));
-        }
-    } else viewer.append(h("span", { class: "muted" }, "No image online for this record."));
+        const nav = h("div", { class: "nav" });
+        const draw_viewer_nav = () => {
+            const kk = known(r);
+            const more = state.image + 1 < kk.count || (!kk.ended && !!nth_image(r, state.image + 1));
+            const total = kk.ended ? String(kk.count) : `${kk.count}+`;
+            nav.replaceChildren(
+                h("button", { type: "button", class: "iconbtn", "aria-label": "Previous image", disabled: state.image === 0, onclick: () => { state.image -= 1; draw_detail(); } }, "‹"),
+                `${state.image + 1} / ${total}`,
+                h("button", { type: "button", class: "iconbtn", "aria-label": "Next image", disabled: !more,
+                    "data-tip": paged(r) && !kk.ended && state.image + 1 >= kk.count ? "The next page is asked for when you turn to it" : null,
+                    onclick: () => { state.image += 1; draw_detail(); } }, "›"));
+            nav.hidden = kk.ended && kk.count <= 1;
+        };
+        draw_viewer_nav();
+        viewer.append(nav);
+    } else viewer.append(h("span", { class: "muted" }, corpus_of(r.k)?.no_images ?? "No image online for this record."));
 
     const field = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
     const aid_title = c.irs.find((i) => i.id === r.a)?.title ?? r.a;
@@ -524,16 +624,18 @@ function draw_detail() {
                 ...field("Call number", r.c),
                 ...field("Date", r.d),
                 ...field("Corpus", c.title),
-                ...field("Finding aid", h("a", { href: aid_url(r.a), target: "_blank", rel: "noopener" }, aid_title)),
+                ...field(c.aid_label ?? "Finding aid", r.a ? h("a", { href: aid_url(r.a), target: "_blank", rel: "noopener" }, aid_title) : ""),
                 ...field("Places", r.g?.join(" ; ")),
                 ...field("People", r.h?.join(" ; ")),
                 ...field("Subjects", r.s?.join(" ; ")),
                 ...field("Note", r.n),
-                ...field("Images", n ? (n > MAX_IMAGES ? `${n} (the first ${MAX_IMAGES} go to Arvest)` : String(n)) : ""))),
+                ...field("Images", !n ? "" : paged(r)
+                    ? (k.ended ? `${k.count}${k.count > MAX_IMAGES ? ` (the first ${MAX_IMAGES} go to Arvest)` : ""}` : `${k.count} seen so far: the dossier's pages are found when you turn them, or when it is added`)
+                    : n > MAX_IMAGES ? `${n} (the first ${MAX_IMAGES} go to Arvest)` : String(n)))),
         h("div", { class: "detail-foot" },
             status ? h("div", { class: "status " + status.kind, role: status.kind === "err" ? "alert" : "status" },
                 status.kind === "busy" ? h("span", { class: "spinner" }) : null, status.text) : null,
-            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, "On the Archives nationales site ↗"),
+            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, r.a ? "On the Archives nationales site ↗" : "The image on the Archives nationales site ↗"),
             h("span", { class: "spacer" }),
             n ? h("button", { type: "button", class: "btn create", disabled: busy,
                 onclick: () => add_records([r.key]) },
@@ -573,10 +675,10 @@ function draw_selbar() {
 const FOLDER_ROOT = "PictorIA";
 const corpus_folder = (c) => `${FOLDER_ROOT}/${c.title.replace(/\//g, "-")}`;
 
-function arvest_document(r) {
+async function arvest_document(r, on_step) {
     const c = corpus_of(r.k);
-    const images = r.m.map(image_url);
-    const aid_title = c.irs.find((i) => i.id === r.a)?.title ?? r.a;
+    const images = await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(`Finding its pages on the Archives nationales site: ${n}…`));
+    const aid_title = r.a ? c.irs.find((i) => i.id === r.a)?.title ?? r.a : "";
     return {
         title: r.t,
         description: [r.c, r.d, c.title].filter(Boolean).join(" · "),
@@ -587,7 +689,7 @@ function arvest_document(r) {
         attribution: "Archives nationales (France)",
         metadata: [
             ["Cote", r.c], ["Date", r.d], ["Corpus", c.title],
-            ["Instrument de recherche", `${aid_title} (${r.a})`], ["Classement", r.p?.join(" › ")],
+            ["Instrument de recherche", r.a ? `${aid_title} (${r.a})` : ""], ["Classement", r.p?.join(" › ")],
             ["Lieux", r.g?.join(" ; ")], ["Personnes", r.h?.join(" ; ")], ["Sujets", r.s?.join(" ; ")],
             ["Note", r.n], ["Notice", record_url(r)], ["Source", "Archives nationales, via la page PictorIA pour Arvest"],
         ],
@@ -599,7 +701,7 @@ async function add_records(keys) {
     const records = keys.map((k) => catalogue.get(k)).filter((r) => r?.m?.length);
     if (!records.length) return;
     if (!arvest.connected && !(await login())) return;
-    const long = records.filter((r) => r.m.length > MAX_IMAGES);
+    const long = records.filter((r) => r.m.length > MAX_IMAGES || (paged(r) && known(r).count > MAX_IMAGES));
     if (records.length > 1) {
         const again = records.filter((r) => added.has(r.key)).length;
         const ok = await ask(`Add ${records.length} documents to your Arvest account?\n\n` +
@@ -610,7 +712,7 @@ async function add_records(keys) {
         { confirm: `Add ${records.length}` });
         if (!ok) return;
     } else if (long.length) {
-        const ok = await ask(`This record has ${records[0].m.length} images.\n\nThe Arvest document gets the first ${MAX_IMAGES}; the others stay on the Archives nationales site.`, { confirm: "Add it" });
+        const ok = await ask(`This record has ${Math.max(records[0].m.length, known(records[0]).count)} images.\n\nThe Arvest document gets the first ${MAX_IMAGES}; the others stay on the Archives nationales site.`, { confirm: "Add it" });
         if (!ok) return;
     }
 
@@ -625,7 +727,7 @@ async function add_records(keys) {
         };
         set_step("Starting…");
         try {
-            const made = await arvest.add_document(arvest_document(r), set_step);
+            const made = await arvest.add_document(await arvest_document(r, set_step), set_step);
             added.set(r.key, made.id);
             state.picked.delete(r.key);
             const extra = made.notes.length ? ` (${made.notes.join("; ")})` : "";
@@ -730,9 +832,12 @@ async function start() {
         $("results").replaceChildren(h("div", { class: "empty" }, h("h2", {}, "The corpora could not be read"), h("p", {}, "Reload the page.")));
         return;
     }
+    // Ticked at first: ?corpus=a,b in the address, else those ticked last time, else every
+    // corpus but the big ones (loaded when ticked).
     const prefs = read_prefs();
-    const wanted = prefs?.corpora?.filter((id) => built[id]) ?? [];
-    state.corpora = new Set(wanted.length ? wanted : Object.keys(built));
+    const asked = (new URLSearchParams(location.search).get("corpus") ?? "").split(",").filter((id) => built[id]);
+    const wanted = asked.length ? asked : prefs?.corpora?.filter((id) => built[id]) ?? [];
+    state.corpora = new Set(wanted.length ? wanted : Object.keys(built).filter((id) => built[id].kb < BIG_KB));
     state.sort = SORTS.some(([v]) => v === prefs?.sort) ? prefs.sort : "order";
     draw_sort();
     draw_corpora();
@@ -749,6 +854,16 @@ async function start() {
     $("all-corpora").addEventListener("click", () => Object.keys(built).forEach((id) => { if (!state.corpora.has(id)) toggle_corpus(id, true); }));
     $("no-corpora").addEventListener("click", () => { state.corpora.clear(); state.filters = {}; save_prefs(); draw_corpora(); refresh(); });
     $("clear-filters").addEventListener("click", () => { state.filters = {}; state.years = [null, null]; state.images_only = true; state.page = 0; refresh(); });
+    // A click anywhere off the record card closes it: on another card it opens that one instead;
+    // in a dialog, a menu, a message or the selection bar it does nothing to the card.
+    document.addEventListener("click", (e) => {
+        if (!state.open || !e.isTrusted) return;
+        if (e.target.closest(".detail, .card, .modal-back, .adlg-back, .menu, .toast, #selbar, .splitter")) return;
+        if (!document.contains(e.target)) return;   // a button redrawn by its own click
+        state.open = null;
+        draw_detail();
+        draw_results();
+    });
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && state.open && !document.querySelector(".modal-back,.adlg-back,.menu")) { state.open = null; draw_detail(); draw_results(); }
         if (e.key === "/" && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); $("q").focus(); }

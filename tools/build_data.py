@@ -27,7 +27,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "sources" / "ead"
+SOURCES = ROOT / "sources"            # sources/ead/, sources/downloaded_sources/…: every XML below
 OUT = ROOT / "data" / "corpus"
 CATALOGUE = ROOT / "data" / "corpora.json"
 
@@ -175,11 +175,84 @@ def trim_shared_levels(records):
                 del r["p"]
 
 
+def fold(text):
+    """Lower case, no accents: for matching a corpus's `keep` rule."""
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(text or ""))
+    return re.sub(r"\s+", " ", "".join(c for c in t if not unicodedata.combining(c))).lower().strip()
+
+
+def kept(records, rule):
+    """The records a corpus keeps (corpora.json `keep`): {"year": 1751, "subject": "inventaire après décès"}
+    keeps those whose dates include the year and whose title or subjects say the subject."""
+    if not rule:
+        return records
+    year, subject = rule.get("year"), fold(rule.get("subject"))
+    out = []
+    for r in records:
+        if year is not None and not (r.get("y") and r["y"][0] <= year <= r["y"][1]):
+            continue
+        if subject and subject not in fold(" ".join([r.get("t", "")] + r.get("s", []))):
+            continue
+        out.append(r)
+    return out
+
+
+NUMBERED = re.compile(r"^(.*_)(\d+)(_L)$")
+
+
+def sequence_bounds(records):
+    """For dossiers that link only their first image (corpora.json `pages: "sequence"`): `b`, the most
+    images a dossier can have, up to the next dossier's first image (same series, same finding aid,
+    at most 400 on). Without a next one close enough, no bound: the page stops at the first image
+    missing."""
+    by_aid = {}
+    for r in records:
+        if r.get("m"):
+            by_aid.setdefault(r["a"], []).append(r)
+    for rs in by_aid.values():
+        firsts = []
+        for r in rs:
+            m = NUMBERED.match(r["m"][0])
+            firsts.append((m.group(1), int(m.group(2))) if m else None)
+        for n, (r, f) in enumerate(zip(rs, firsts)):
+            if not f:
+                continue
+            following = [g for g in firsts[n + 1:] if g and g[0] == f[0] and g[1] > f[1]]
+            if following and following[0][1] - f[1] <= 400:
+                r["b"] = following[0][1] - f[1]
+
+
+def range_records(corpus):
+    """Records made from the image ranges the Archives nationales gave (corpora.json `ranges`), for a
+    corpus whose images no finding aid lists (Lapie): one record per image, no notice of its own."""
+    out = []
+    for g in corpus["ranges"]:
+        for n in range(g["from"], g["to"] + 1):
+            name = f"{g['prefix']}_{n:05d}"
+            out.append({"i": name, "t": f"{g['label']}, vue {n:05d}", "d": "1955-1965", "y": [1955, 1965],
+                        "c": g["albums"], "p": [g["label"]], "m": [name + "_L"]})
+    return out
+
+
+def write(corpus, data, records, aids_found, built):
+    target = OUT / f"{corpus['id']}.json"
+    target.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    with_images = sum(1 for r in records if r.get("m"))
+    images = sum(len(r.get("m", [])) for r in records)
+    built[corpus["id"]] = {"records": len(records), "with_images": with_images, "images": images,
+                           "finding_aids": aids_found, "missing": len(data["missing"]),
+                           "kb": target.stat().st_size // 1024}
+    print(f"{corpus['id']}: {aids_found}/{len(corpus['irs'])} finding aids, {len(records)} records "
+          f"({with_images} with images, {images} images linked), {target.stat().st_size // 1024} KB")
+
+
 def main():
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
-    corpus_of = {ir["id"]: c["id"] for c in catalogue["corpora"] for ir in c["irs"]}
+    corpus_of = {ir["id"]: c["id"] for c in catalogue["corpora"] for ir in c["irs"]
+                 if c.get("status") not in ("awaiting", "external") and not c.get("ranges")}
     found = {}
-    files = sorted(p for p in SOURCES.rglob("*") if p.is_file() and p.suffix.lower() in (".xml", ".action", ""))
+    files = sorted(p for p in SOURCES.rglob("*") if p.is_file() and p.suffix.lower() in (".xml", ".action"))
     for path in files:
         try:
             eadid, title, records = read_finding_aid(path)
@@ -187,39 +260,38 @@ def main():
             print(f"  not EAD (skipped): {path.name}: {e}")
             continue
         if eadid not in corpus_of:
-            print(f"  in no corpus (skipped): {eadid} {title[:70]}  [{path.name}]")
             continue
         if eadid in found:
-            print(f"  twice (kept the first): {eadid}  [{path.name}]")
             continue
-        trim_shared_levels(records)
         found[eadid] = (corpus_of[eadid], title, records)
 
     OUT.mkdir(parents=True, exist_ok=True)
     built = {}
     for corpus in catalogue["corpora"]:
-        aids = [(ir, found[ir["id"]]) for ir in corpus["irs"] if ir["id"] in found]
         target = OUT / f"{corpus['id']}.json"
+        if corpus.get("ranges"):
+            records = range_records(corpus)
+            write(corpus, {"id": corpus["id"], "finding_aids": [], "missing": [], "records": records}, records, 0, built)
+            continue
+        aids = [(ir, found[ir["id"]]) for ir in corpus["irs"] if ir["id"] in found]
         if not aids:
             if target.exists():
                 target.unlink()
             continue
-        records = [r for _, (_, _, recs) in aids for r in recs]
-        data = {"id": corpus["id"],
-                "finding_aids": [{"id": ir["id"], "title": title, "records": len(recs)} for ir, (_, title, recs) in aids],
-                "missing": [ir["id"] for ir in corpus["irs"] if ir["id"] not in found],
-                "records": records}
-        target.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        with_images = sum(1 for r in records if r.get("m"))
-        images = sum(len(r.get("m", [])) for r in records)
-        built[corpus["id"]] = {"records": len(records), "with_images": with_images, "images": images,
-                               "finding_aids": len(aids), "missing": len(data["missing"]),
-                               "kb": target.stat().st_size // 1024}
-        print(f"{corpus['id']}: {len(aids)}/{len(corpus['irs'])} finding aids, {len(records)} records "
-              f"({with_images} with images, {images} images), {target.stat().st_size // 1024} KB")
+        listed, records = [], []
+        for ir, (_, title, recs) in aids:
+            recs = kept(recs, corpus.get("keep"))
+            trim_shared_levels(recs)
+            listed.append({"id": ir["id"], "title": title, "records": len(recs)})
+            records += recs
+        if corpus.get("pages") == "sequence":
+            sequence_bounds(records)
+        data = {"id": corpus["id"], "finding_aids": listed,
+                "missing": [ir["id"] for ir in corpus["irs"] if ir["id"] not in found], "records": records}
+        write(corpus, data, records, len(aids), built)
     (OUT / "index.json").write_text(json.dumps(built, ensure_ascii=False, indent=1), encoding="utf-8")
     if not found:
-        print("No finding aid found in sources/ead/: download them first (sources/LINKS.md).")
+        print("No finding aid found under sources/: download them first (sources/LINKS.md).")
         return 1
     return 0
 

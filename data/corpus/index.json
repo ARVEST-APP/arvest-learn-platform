@@ -1,4 +1,36 @@
 {
+ "cadastre": {
+  "records": 19882,
+  "with_images": 19834,
+  "images": 19834,
+  "finding_aids": 10,
+  "missing": 0,
+  "kb": 7337
+ },
+ "emigres": {
+  "records": 41673,
+  "with_images": 8655,
+  "images": 8675,
+  "finding_aids": 5,
+  "missing": 0,
+  "kb": 9521
+ },
+ "iad-1751": {
+  "records": 2162,
+  "with_images": 2113,
+  "images": 2113,
+  "finding_aids": 115,
+  "missing": 0,
+  "kb": 1689
+ },
+ "ecclesiastiques": {
+  "records": 62697,
+  "with_images": 62697,
+  "images": 62806,
+  "finding_aids": 20,
+  "missing": 0,
+  "kb": 31557
+ },
  "photos-idf": {
   "records": 276,
   "with_images": 276,
@@ -6,5 +38,29 @@
   "finding_aids": 1,
   "missing": 0,
   "kb": 75
+ },
+ "lapie": {
+  "records": 2100,
+  "with_images": 2100,
+  "images": 2100,
+  "finding_aids": 0,
+  "missing": 0,
+  "kb": 336
+ },
+ "films-agriculture": {
+  "records": 752,
+  "with_images": 0,
+  "images": 0,
+  "finding_aids": 2,
+  "missing": 0,
+  "kb": 129
+ },
+ "films-equipement": {
+  "records": 861,
+  "with_images": 0,
+  "images": 0,
+  "finding_aids": 1,
+  "missing": 0,
+  "kb": 423
  }
 }

@@ -57,6 +57,7 @@ export class Catalogue {
             this.records.push(r);
         });
         this.loaded.set(corpus_id, {
+            images: (data.records ?? []).some((r) => r.m?.length),
             finding_aids: data.finding_aids ?? [],
             missing: data.missing ?? [],
             count: (data.records ?? []).length,
@@ -91,7 +92,8 @@ export class Catalogue {
             if (!corpora.has(r.k)) continue;
             total_in_corpora += 1;
             // Search, dates and images narrow everything: they are not counted as filters.
-            if (q.images_only && !r.m?.length) continue;
+            // "Images only" leaves alone the corpora that have none online (their records are all there is).
+            if (q.images_only && !r.m?.length && this.loaded.get(r.k)?.images) continue;
             if (terms.length && !terms.every((w) => r._t.includes(w))) continue;
             if (from != null || to != null) {
                 if (!r.y) continue;
