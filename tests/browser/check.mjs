@@ -143,6 +143,8 @@ handlers.push((msg) => {
 await send("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
 await send("Runtime.enable");
 await send("Page.enable");
+await send("Network.enable");
+await send("Network.setCacheDisabled", { cacheDisabled: true });   // always the files as they are now
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
 // ------------------------------------------------------------------ helpers
@@ -161,13 +163,13 @@ async function centre(selector) {
     return js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null;
         e.scrollIntoView({ block: "nearest" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 }
-async function click(selector) {
+async function click(selector, { modifiers = 0 } = {}) {   // modifiers: 4 = ⌘, 8 = Shift
     const at = await centre(selector);
     if (!at) throw new Error(`nothing to click: ${selector}`);
     const [x, y] = at;
-    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
-    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
-    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, modifiers });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1, modifiers });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1, modifiers });
     await sleep(120);
 }
 async function hover(selector) {
@@ -227,7 +229,20 @@ try {
     check(await until(`document.querySelectorAll(".card").length > 0`), "the corpus loads and its documents show at once (browse first)");
     check(await js(`document.querySelectorAll(".card").length === 48`), "a page holds 48 documents");
     check(await js(`/276/.test(document.getElementById("count").textContent)`), "the count says 276 documents");
-    check(await js(`!!document.querySelector(".about h2")`), "the corpus's description shows above its documents");
+    check(await js(`!document.querySelector(".about") && document.getElementById("fold-corpora").getAttribute("aria-expanded") === "true" && document.getElementById("fold-filters").getAttribute("aria-expanded") === "false"`),
+        "no description above the documents; the corpora open, the filters folded");
+    check(await js(`!document.querySelector("#filters .facet")`), "folded, the filters show only what is chosen (nothing yet)");
+    await js(`[...document.querySelectorAll(".corpus")].find((c) => /région parisienne/.test(c.textContent)).querySelector(".info-btn").click()`);
+    check(await until(`/Photographies/.test(document.querySelector(".modal.info h2")?.textContent ?? "")`), "a corpus's ⓘ opens its description in a card");
+    await shot("1b_info");
+    await key("Escape", "Escape");
+    check(await until(`!document.querySelector(".modal-back")`), "Esc closes it");
+    await click("#fold-corpora");
+    check(await js(`document.querySelectorAll(".corpus").length === 1`), "folded, the corpora show only the one ticked");
+    await click("#fold-corpora");
+    check(await js(`document.querySelectorAll(".corpus").length > 5`), "and open again");
+    await click("#fold-filters");
+    await until(`!!document.querySelector("#filters .facet")`);
     await until(`[...document.querySelectorAll(".card img")].slice(0, 6).every((i) => i.complete && i.naturalWidth > 0)`, 3000);
     await shot("1_browse");
 
@@ -249,7 +264,7 @@ try {
 
     await hover(".facet-row .v");
     await sleep(500);
-    await hover(".corpus");
+    await hover(".corpus .info-btn");
     await sleep(600);
     check(await js(`!!document.querySelector(".tip")`), "tips are the page's own cards, not the browser's");
     await shot("4_tip");
@@ -275,15 +290,42 @@ try {
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: dx, y: dy, button: "left", clickCount: 2 });
     await sleep(100);
     check((await rail_w()) === 300, "a double-click puts back the usual width");
-    // The reload dropped the filter: choose Seine-et-Oise again for the rest of the walk.
+    // The reload dropped the filter and folded the filters: choose Seine-et-Oise again.
+    await click("#fold-filters");
     await click(`.facet-row input`);
     await until(`document.querySelectorAll(".chip").length === 1`);
+    await click("#fold-filters");
+    check(await js(`document.querySelectorAll("#filters .chosen-row").length === 1`), "folded, the filters show the one chosen");
+
+    // ⌘-click chooses without opening; Shift-click chooses all from there.
+    await click(".card:nth-child(1) .card-title", { modifiers: 4 });
+    check(await js(`document.querySelectorAll(".card.picked").length === 1 && document.getElementById("detail").hidden`), "⌘-click chooses a card, without opening it");
+    await click(".card:nth-child(4) .card-title", { modifiers: 8 });
+    check(await js(`document.querySelectorAll(".card.picked").length === 4`), "Shift-click chooses all from the last one");
+    await key("Escape", "Escape");
+    check(await until(`document.querySelectorAll(".card.picked").length === 0`), "Esc lets go of them");
+
+    // The list: columns sort by a click on their title, again the other way.
+    await click("#view-list");
+    check(await until(`document.querySelectorAll(".lrow").length > 0`), "the list view shows rows");
+    await click(".list th.d .sorter");
+    const dates = () => js(`[...document.querySelectorAll(".lrow td.d")].map((t) => t.textContent).filter(Boolean)`);
+    const up = await dates();
+    await click(".list th.d .sorter");
+    const down = await dates();
+    check(up.length > 2 && down.length > 2 && up.join() !== down.join() && /▼/.test(await js(`document.querySelector(".list th.d").textContent`)), `a column title sorts, then sorts the other way (${up[0]} / ${down[0]})`);
+    await shot("4c_list");
+    await click(".lrow td.t");
+    check(await until(`!document.getElementById("detail").hidden`), "a row opens its record");
+    await click("#count");
+    await click(".list th.c .sorter");
+    await click("#view-grid");
 
     await click(".card .card-title");
     check(await until(`!document.getElementById("detail").hidden`), "a click opens the record in a card");
     await click(".card:nth-child(2) .card-title");
     check(await js(`!document.getElementById("detail").hidden && /La Seine/.test(document.querySelector(".detail-head h2").textContent)`), "a click on another card shows that one");
-    await click(".about p");
+    await click("#count");
     check(await until(`document.getElementById("detail").hidden`), "a click off the card closes it");
     await click(".card .card-title");
     await until(`!document.getElementById("detail").hidden`);
@@ -346,7 +388,9 @@ try {
     await click("#no-corpora");
     await js(`[...document.querySelectorAll(".corpus")].find((c) => /Inventaires/.test(c.textContent)).querySelector("input").click()`);
     check(await until(`/2\u202f?\s?162|2162/.test(document.getElementById("count").textContent)`, 8000), "the 1751 inventories: 2 162 records");
-    check(await js(`[...document.querySelectorAll(".facet h3")].some((h) => h.textContent.startsWith("Notaire"))`), "their finding aids are offered as notaries");
+    await js(`document.getElementById("fold-filters").click()`);   // (the messages of the adds may cover it)
+    check(await until(`[...document.querySelectorAll(".facet h3")].some((h) => h.textContent.startsWith("Notaire"))`), "their finding aids are offered as notaries");
+    await js(`document.getElementById("fold-filters").click()`);
     await click(".card .card-title");
     await until(`!document.getElementById("detail").hidden`);
     for (let i = 0; i < 5; i++) {
@@ -361,17 +405,19 @@ try {
     const inv = arvest.created_bodies.at(-1)?.manifestMedias?.[0]?.media ?? [];
     check(inv.length === 3 && /P003_L-medium\.jpg$/.test(inv[2].value), `with its three pages (${inv.length})`);
     check(arvest.patched.at(-1)?.metadata?.folder?.startsWith("PictorIA/Inventaires après décès"), "in the inventories' folder");
-    await click(".about p");
+    await click("#count");
     await click("#no-corpora");
     await js(`[...document.querySelectorAll(".corpus")].find((c) => /Lapie/.test(c.textContent)).querySelector("input").click()`);
     check(await until(`/2\u202f?\s?100|2100/.test(document.getElementById("count").textContent)`, 8000), "Lapie: 2 100 images, from the ranges the AN gave");
     await click(".card .card-title");
     check(await until(`/The image on the Archives nationales site/.test(document.querySelector(".detail-foot")?.textContent ?? "")`), "a Lapie image links to itself on the AN site");
-    await click(".about p");
+    await click("#count");
     await click("#no-corpora");
     await js(`[...document.querySelectorAll(".corpus")].find((c) => /Agriculture/.test(c.textContent)).querySelector("input").click()`);
     check(await until(`document.querySelectorAll(".card").length > 0`, 8000), "the films show, though they have no images online");
-    check(await js(`/Pas d'images en ligne/.test(document.querySelector(".about").textContent)`), "and the corpus says why");
+    await js(`[...document.querySelectorAll(".corpus")].find((c) => /Agriculture/.test(c.textContent)).querySelector(".info-btn").click()`);
+    check(await until(`/Pas d'images en ligne/.test(document.querySelector(".modal.info")?.textContent ?? "")`), "and its card says why");
+    await key("Escape", "Escape");
     await shot("14_films");
 
     check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);

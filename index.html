@@ -22,12 +22,14 @@
 </header>
 <main>
   <aside class="rail" aria-label="Corpora and filters">
-    <section class="rail-section">
-      <h2>Corpora <span class="spacer"></span><button type="button" class="linkbtn" id="all-corpora">All</button><button type="button" class="linkbtn" id="no-corpora">None</button></h2>
+    <section class="rail-section" id="corpora-section">
+      <h2><button type="button" class="fold" id="fold-corpora" aria-expanded="true" aria-controls="corpora"><span class="chev" aria-hidden="true"></span>Corpora <span class="fold-n" id="corpora-n"></span></button>
+        <span class="spacer"></span><button type="button" class="linkbtn" id="all-corpora">All</button><button type="button" class="linkbtn" id="no-corpora">None</button></h2>
       <div id="corpora"></div>
     </section>
     <section class="rail-section" id="filters-section">
-      <h2>Filters <span class="spacer"></span><button type="button" class="linkbtn" id="clear-filters" hidden>Clear all</button></h2>
+      <h2><button type="button" class="fold" id="fold-filters" aria-expanded="false" aria-controls="filters"><span class="chev" aria-hidden="true"></span>Filters <span class="fold-n" id="filters-n"></span></button>
+        <span class="spacer"></span><button type="button" class="linkbtn" id="clear-filters" hidden>Clear all</button></h2>
       <div id="filters"></div>
     </section>
     <section class="rail-section credit">
@@ -44,6 +46,10 @@
         <div class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input type="search" id="q" placeholder="Search the corpora ticked: names, places, call numbers…" autocomplete="off" spellcheck="false" aria-label="Search">
+        </div>
+        <div class="segmented" role="group" aria-label="View">
+          <button type="button" id="view-grid" data-tip="Images in a grid">Grid</button>
+          <button type="button" id="view-list" data-tip="A list: click a column's title to sort by it">List</button>
         </div>
         <button type="button" class="btn menu-btn" id="sort" aria-haspopup="menu"></button>
         <span class="count" id="count"></span>

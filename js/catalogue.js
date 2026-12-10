@@ -39,6 +39,19 @@ export const FACETS = [
     { id: "subject", label: "Subjects", values: (r) => r.s ?? [] },
 ];
 
+const text_cmp = (a, b) => String(a ?? "").localeCompare(String(b ?? ""), "fr", { numeric: true, sensitivity: "base" });
+
+/** The orders results can be shown in (the list's columns and the Sort menu). */
+export const SORTERS = {
+    order: { cmp: (a, b) => a.o - b.o },
+    date: { cmp: (a, b) => a.y[0] - b.y[0] || a.y[1] - b.y[1], missing: (r) => !r.y },
+    title: { cmp: (a, b) => text_cmp(a.t, b.t) },
+    call: { cmp: (a, b) => text_cmp(a.c, b.c), missing: (r) => !r.c },
+    corpus: { cmp: (a, b) => text_cmp(a.k, b.k) },
+    path: { cmp: (a, b) => text_cmp((a.p ?? []).join(" / "), (b.p ?? []).join(" / ")), missing: (r) => !r.p?.length },
+    images: { cmp: (a, b) => (a.m?.length ?? 0) - (b.m?.length ?? 0) },
+};
+
 export class Catalogue {
     constructor() {
         this.records = [];
@@ -74,7 +87,7 @@ export class Catalogue {
      *
      * @param {{ corpora: string[], text?: string, filters?: Record<string, string[]>,
      *           years?: [number|null, number|null], images_only?: boolean,
-     *           sort?: "order"|"date"|"title" }} q
+     *           sort?: keyof SORTERS, dir?: "asc"|"desc" }} q
      * @returns {{ items: object[], counts: Record<string, Map<string, number>>, total_in_corpora: number }}
      */
     query(q) {
@@ -117,10 +130,15 @@ export class Catalogue {
             if (!failed.length) items.push(r);
         }
 
-        const by_title = (a, b) => a.t.localeCompare(b.t, "fr", { numeric: true });
-        if (q.sort === "title") items.sort((a, b) => by_title(a, b) || a.o - b.o);
-        else if (q.sort === "date") items.sort((a, b) => (a.y?.[0] ?? 1e9) - (b.y?.[0] ?? 1e9) || a.o - b.o);
-        else items.sort((a, b) => a.o - b.o);
+        // Sorted by `sort`, in `dir` ("asc" | "desc"); ties keep archival order, and records
+        // without the value sorted on always come last.
+        const sorter = SORTERS[q.sort] ?? SORTERS.order;
+        const dir = q.dir === "desc" ? -1 : 1;
+        items.sort((a, b) => {
+            const ma = sorter.missing?.(a), mb = sorter.missing?.(b);
+            if (ma || mb) return ma && mb ? a.o - b.o : ma ? 1 : -1;
+            return dir * sorter.cmp(a, b) || a.o - b.o;
+        });
         return { items, counts, total_in_corpora };
     }
 

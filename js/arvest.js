@@ -14,7 +14,7 @@
 // (PATCH /manifest/updateJson).
 
 const TARGETS = {
-    live: { label: "arvest.app", api: "https://api.arvest.app", resources: "https://resource.arvest.app", app: "https://arvest.app" },
+    live: { label: "arvest.app", api: "https://api.arvest.app", resources: "https://resource.arvest.app", app: "https://workspace.arvest.app/playground" },
     local: { label: "local Arvest", api: "http://localhost:3100", resources: "http://localhost:9100", app: "http://localhost:3000" },
 };
 

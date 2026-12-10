@@ -2,7 +2,7 @@
 // in a grid, one opened in a card over the grid, and the visitor's Arvest account at the top.
 // Questions and messages are Arvest's dialogs (dialog.js: ask, tell), never the browser's;
 // menus and tips are drawn here too.
-import { Catalogue, FACETS, fold } from "./catalogue.js";
+import { Catalogue, FACETS, SORTERS, fold } from "./catalogue.js";
 import { Arvest, ArvestError, MAX_IMAGES, arvest_target, clip } from "./arvest.js";
 
 const PER_PAGE = 48;
@@ -13,6 +13,7 @@ const SORTS = [
     ["order", "Archival order"],
     ["date", "Date"],
     ["title", "Title"],
+    ["call", "Call number"],
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -45,6 +46,9 @@ const state = {
     years: [null, null],
     images_only: true,
     sort: "order",
+    dir: "asc",
+    view: "grid",        // "grid" | "list"
+    anchor: null,        // the last record clicked: Shift-click chooses from it to the one clicked
     page: 0,
     open: null,          // key of the record shown in the card
     image: 0,            // its image shown
@@ -52,6 +56,7 @@ const state = {
     expanded: new Set(), // facets showing all their values
     facet_find: {},      // facet id -> text typed in its find box
 };
+const folds = { corpora: true, filters: false };   // open on load: the corpora, not the filters
 const added = new Map();     // record key -> Arvest document id (this visit)
 let adding = null;           // { keys, done, step } while documents are being made
 
@@ -289,27 +294,79 @@ async function disconnect() {
 function draw_corpora() {
     const box = $("corpora");
     box.replaceChildren();
+    const open = folds.corpora;
+    const ticked = [...state.corpora].filter((id) => built[id]);
+    $("corpora-n").textContent = ticked.length ? `${ticked.length} ticked` : "";
+    $("fold-corpora").setAttribute("aria-expanded", String(open));
+    $("all-corpora").hidden = $("no-corpora").hidden = !open;
     const later = [];
     for (const c of config.corpora) {
         const here = built[c.id];
         if (!here) { later.push(c); continue; }
+        if (!open && !state.corpora.has(c.id)) continue;   // folded: only what is ticked
         const status = loading.get(c.id);
         const line = status === "loading" ? h("span", { class: "state" }, h("span", { class: "spinner" }), `Loading ${nf.format(here.kb)} KB…`)
             : status === "error" ? h("span", { class: "state warn" }, "Could not be loaded. ", h("button", { type: "button", class: "linkbtn", onclick: () => load_corpus(c.id) }, "Try again"))
             : here.missing ? h("span", { class: "state warn", "data-tip": `${here.missing} of its finding aids are still to be downloaded.` }, `${here.finding_aids} of ${here.finding_aids + here.missing} finding aids`)
             : status !== "ready" && here.kb >= BIG_KB ? h("span", { class: "state" }, `${nf.format(Math.round(here.kb / 1024))} MB to load when ticked`)
             : null;
-        box.append(h("label", { class: "corpus", "data-tip": c.about },
+        box.append(h("label", { class: "corpus" },
             h("input", { type: "checkbox", checked: state.corpora.has(c.id), "aria-label": c.title, onchange: (e) => toggle_corpus(c.id, e.target.checked) }),
             h("span", { class: "name" }, c.title),
             h("span", { class: "n" }, nf.format(here.records)),
+            info_button(c),
             line));
+    }
+    if (!open) {
+        if (!ticked.length) box.append(h("div", { class: "folded-note" }, "No corpus ticked."));
+        return;
     }
     if (!later.length) return;
     box.append(h("div", { class: "later" }, h("h3", {}, "Not available here yet"),
-        later.map((c) => h("div", { class: "later-row", "data-tip": c.why ?? "Its finding aids are still to be downloaded." },
-            c.link ? h("a", { href: c.link, target: "_blank", rel: "noopener" }, `${c.title} ↗`) : h("span", {}, c.title),
-            h("span", { class: "n" }, c.views)))));
+        later.map((c) => h("div", { class: "later-row" },
+            c.link ? h("a", { class: "name", href: c.link, target: "_blank", rel: "noopener" }, `${c.title} ↗`) : h("span", { class: "name" }, c.title),
+            h("span", { class: "n" }, c.views),
+            info_button(c)))));
+}
+
+function info_button(c) {
+    return h("button", { type: "button", class: "info-btn", "aria-label": `About ${c.title}`, "data-tip": "About this corpus",
+        onclick: (e) => { e.preventDefault(); e.stopPropagation(); corpus_info(c); } }, "i");
+}
+
+/** A card over the page (Arvest's dialog look): Esc, a click outside or Close shut it. */
+function open_card(title, body, { wide = false } = {}) {
+    const before = document.activeElement;
+    const close_btn = h("button", { type: "button", class: "btn" }, "Close");
+    const card = h("div", { class: "modal" + (wide ? " info" : ""), role: "dialog", "aria-modal": "true", "aria-label": title },
+        h("h2", {}, title), ...body, h("div", { class: "modal-buttons" }, close_btn));
+    const back = h("div", { class: "modal-back" }, card);
+    const close = () => { document.removeEventListener("keydown", keys, true); back.remove(); before?.focus?.(); };
+    const keys = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+    close_btn.onclick = close;
+    back.addEventListener("pointerdown", (e) => { if (e.target === back) close(); });
+    document.addEventListener("keydown", keys, true);
+    document.body.append(back);
+    close_btn.focus();
+    return close;
+}
+
+/** What a corpus is, from the Archives nationales' description of the hackathon's corpora. */
+function corpus_info(c) {
+    const here = built[c.id];
+    const aids = catalogue.loaded.get(c.id)?.finding_aids ?? c.irs.map((ir) => ({ id: ir.id, title: ir.title }));
+    const facts = [c.typology, `${c.views} views`, here ? `${nf.format(here.records)} records here` : null].filter(Boolean).join(" · ");
+    open_card(c.title, [
+        h("div", { class: "facts" }, facts),
+        h("p", {}, c.about),
+        h("p", { class: "ai" }, h("b", {}, "PictorIA: "), c.ai),
+        c.no_images ? h("p", {}, h("b", {}, "Note: "), c.no_images) : null,
+        !here && c.why ? h("p", {}, h("b", {}, "Not here yet: "), c.why) : null,
+        c.link ? h("p", {}, h("a", { href: c.link, target: "_blank", rel: "noopener" }, "Open it on its site ↗")) : null,
+        aids.length ? h("div", { class: "aids" },
+            h("div", { class: "facts" }, aids.length > 1 ? `${nf.format(aids.length)} finding aids` : "Finding aid"),
+            ...aids.map((fa) => h("a", { href: aid_url(fa.id), target: "_blank", rel: "noopener" }, `${fa.id} · ${fa.title}`))) : null,
+    ].filter(Boolean), { wide: true });
 }
 
 async function load_corpus(id) {
@@ -375,8 +432,21 @@ function draw_filters(result) {
     box.replaceChildren();
     const ready = [...state.corpora].filter((id) => loading.get(id) === "ready");
     const single = ready.length === 1 ? corpus_of(ready[0]) : null;
-    const any_filter = Object.values(state.filters).some((v) => v?.length) || state.years.some((y) => y != null) || !state.images_only;
-    $("clear-filters").hidden = !any_filter;
+    const chosen_n = Object.values(state.filters).reduce((n, v) => n + (v?.length ?? 0), 0) + (state.years.some((y) => y != null) ? 1 : 0) + (state.images_only ? 0 : 1);
+    $("clear-filters").hidden = !chosen_n;
+    $("filters-n").textContent = chosen_n ? `${chosen_n} chosen` : "";
+    $("fold-filters").setAttribute("aria-expanded", String(folds.filters));
+    if (!folds.filters) {
+        // Folded: only what is chosen, each removable.
+        const row = (k, v, remove) => h("div", { class: "chosen-row" }, h("span", { class: "k" }, `${k}:`), h("span", { class: "v", "data-tip": v.length > 30 ? v : null }, v),
+            h("button", { type: "button", class: "iconbtn", "aria-label": `Remove ${v}`, onclick: remove }, "×"));
+        for (const f of FACETS) for (const v of state.filters[f.id] ?? []) box.append(row(facet_label(f, single), value_label(f.id, v), () => toggle_value(f.id, v)));
+        const [from, to] = state.years;
+        if (from != null || to != null) box.append(row("Dates", `${from ?? "…"} – ${to ?? "…"}`, () => { state.years = [null, null]; refresh(); }));
+        if (!state.images_only) box.append(row("Images", "with or without", () => { state.images_only = true; refresh(); }));
+        if (!chosen_n) box.append(h("div", { class: "folded-note" }, "No filter chosen: open to filter by place, date, ", single?.levels?.[0]?.toLowerCase() ?? "level", "…"));
+        return;
+    }
 
     // Dates
     const span = catalogue.year_span(ready);
@@ -456,7 +526,7 @@ let last_result = null;
 
 function refresh() {
     const ready = [...state.corpora].filter((id) => loading.get(id) === "ready");
-    last_result = catalogue.query({ corpora: ready, text: state.text, filters: state.filters, years: state.years, images_only: state.images_only, sort: state.sort });
+    last_result = catalogue.query({ corpora: ready, text: state.text, filters: state.filters, years: state.years, images_only: state.images_only, sort: state.sort, dir: state.dir });
     const pages = Math.max(1, Math.ceil(last_result.items.length / PER_PAGE));
     if (state.page >= pages) state.page = pages - 1;
     draw_filters(last_result);
@@ -490,15 +560,6 @@ function draw_results() {
         ? h("span", {}, h("b", {}, nf.format(items.length)), ` of ${nf.format(last_result.total_in_corpora)} documents`)
         : "");
 
-    if (ready.length === 1) {
-        const c = corpus_of(ready[0]);
-        box.append(h("section", { class: "about" },
-            h("h2", {}, c.title),
-            h("div", { class: "facts" }, `${c.typology} · ${c.views} views`, ...about_aids(c)),
-            h("p", {}, c.about),
-            h("p", { class: "ai" }, h("b", {}, "PictorIA: "), c.ai),
-            c.no_images ? h("p", {}, h("b", {}, "Note: "), c.no_images) : null));
-    }
     if (!state.corpora.size) {
         box.append(h("div", { class: "empty" }, h("h2", {}, "Tick a corpus"), h("p", {}, "Its documents show here, to browse; the search and the filters narrow them.")));
         return;
@@ -513,23 +574,8 @@ function draw_results() {
         return;
     }
     const start = state.page * PER_PAGE;
-    const grid = h("div", { class: "grid", role: "list" });
-    for (const r of items.slice(start, start + PER_PAGE)) {
-        const picked = state.picked.has(r.key);
-        const card = h("article", { class: "card" + (state.open === r.key ? " open" : "") + (picked ? " picked" : ""), role: "listitem", tabindex: "0",
-            onclick: (e) => { if (!e.target.closest(".card-sel")) open_record(r.key); },
-            onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
-            thumb(r),
-            h("label", { class: "card-sel", "data-tip": "Choose it, to add several to Arvest at once" },
-                h("input", { type: "checkbox", checked: picked, "aria-label": `Choose ${r.t}`, onchange: (e) => pick(r.key, e.target.checked) })),
-            added.has(r.key) ? h("span", { class: "added" }, "In Arvest") : null,
-            h("div", { class: "card-body" },
-                h("div", { class: "card-title" }, r.t),
-                h("div", { class: "card-meta" }, [r.d, r.c].filter(Boolean).join(" · ") || " "),
-                ready.length > 1 ? h("div", { class: "card-corpus" }, corpus_of(r.k)?.title) : null));
-        grid.append(card);
-    }
-    box.append(grid);
+    const shown = items.slice(start, start + PER_PAGE);
+    box.append(state.view === "list" ? list_view(shown, ready.length > 1) : grid_view(shown, ready.length > 1));
     const pages = Math.ceil(items.length / PER_PAGE);
     if (pages > 1) {
         const go = (p) => { state.page = p; draw_results(); $("results").scrollTop = 0; };
@@ -539,6 +585,109 @@ function draw_results() {
             h("button", { type: "button", class: "btn small", disabled: state.page >= pages - 1, onclick: () => go(state.page + 1) }, "Next ›")));
     }
     box.scrollTop = scroll_top;
+}
+
+function grid_view(shown, several) {
+    const grid = h("div", { class: "grid", role: "list" });
+    for (const r of shown) {
+        const picked = state.picked.has(r.key);
+        grid.append(h("article", { class: "card" + (state.open === r.key ? " open" : "") + (picked ? " picked" : ""), role: "listitem", tabindex: "0",
+            onclick: (e) => { if (!e.target.closest(".card-sel")) item_click(e, r); },
+            onmousedown: (e) => { if (e.shiftKey) e.preventDefault(); },
+            onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
+            thumb(r),
+            h("label", { class: "card-sel", "data-tip": "Choose it, to add several to Arvest at once (or ⌘/Ctrl-click the card; Shift-click: all from the last one)" },
+                h("input", { type: "checkbox", checked: picked, "aria-label": `Choose ${r.t}`, onclick: (e) => box_click(e, r) })),
+            added.has(r.key) ? h("span", { class: "added" }, "In Arvest") : null,
+            h("div", { class: "card-body" },
+                h("div", { class: "card-title" }, r.t),
+                h("div", { class: "card-meta" }, [r.d, r.c].filter(Boolean).join(" · ") || " "),
+                several ? h("div", { class: "card-corpus" }, corpus_of(r.k)?.title) : null)));
+    }
+    return grid;
+}
+
+// The list's columns: [sort key or null, title, cell]. A click on a title sorts by it; again, the other way.
+function list_view(shown, several) {
+    const single = !several ? corpus_of([...state.corpora].find((id) => loading.get(id) === "ready")) : null;
+    const columns = [
+        ["title", "Title", "t", (r) => [r.t, added.has(r.key) ? h("span", { class: "added" }, "In Arvest") : null]],
+        ["date", "Date", "d", (r) => r.d ?? ""],
+        ["call", "Call number", "c", (r) => r.c ?? ""],
+        several ? ["corpus", "Corpus", "k", (r) => corpus_of(r.k)?.title ?? ""] : null,
+        ["path", single?.levels?.length ? single.levels.slice(0, 2).join(" › ") : "Classification", "p", (r) => (r.p ?? []).join(" › ")],
+        ["images", "Images", "n", (r) => (r.m?.length ? (paged(r) && !known(r).ended ? `${known(r).count}+` : String(known(r).count || r.m.length)) : "–")],
+    ].filter(Boolean);
+    const head = h("tr", {},
+        h("th", { class: "sel plain" }, h("input", { type: "checkbox", "aria-label": "Choose all on this page", "data-tip": "Choose all on this page",
+            checked: shown.length > 0 && shown.every((r) => state.picked.has(r.key)),
+            onclick: (e) => { const all = shown.every((r) => state.picked.has(r.key)); pick_many(shown.map((r) => r.key), !all); } })),
+        h("th", { class: "mini plain" }, ""),
+        ...columns.map(([key, label, cls]) => h("th", { class: cls, "aria-sort": state.sort === key ? (state.dir === "desc" ? "descending" : "ascending") : null },
+            h("button", { type: "button", class: "sorter", onclick: () => set_sort(key, state.sort === key ? (state.dir === "asc" ? "desc" : "asc") : "asc") },
+                label, state.sort === key ? h("span", { class: "arrow" }, state.dir === "desc" ? "▼" : "▲") : null))));
+    const body = h("tbody", {});
+    for (const r of shown) {
+        const picked = state.picked.has(r.key);
+        body.append(h("tr", { class: "lrow" + (state.open === r.key ? " open" : "") + (picked ? " picked" : ""), tabindex: "0",
+            onclick: (e) => { if (!e.target.closest(".sel")) item_click(e, r); },
+            onmousedown: (e) => { if (e.shiftKey) e.preventDefault(); },
+            onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
+            h("td", { class: "sel" }, h("input", { type: "checkbox", checked: picked, "aria-label": `Choose ${r.t}`, onclick: (e) => box_click(e, r) })),
+            h("td", { class: "mini" }, thumb(r)),
+            ...columns.map(([, , cls, cell]) => h("td", { class: cls }, cell(r)))));
+    }
+    return h("div", { class: "list-wrap" }, h("table", { class: "list" }, h("thead", {}, head), body));
+}
+
+function set_sort(key, dir = "asc") {
+    state.sort = key;
+    state.dir = dir;
+    state.page = 0;
+    save_prefs();
+    draw_sort();
+    refresh();
+}
+
+function set_view(view) {
+    state.view = view;
+    save_prefs();
+    draw_sort();
+    draw_results();
+}
+
+/** A click on a card or a row: open it; ⌘/Ctrl: choose it or not; Shift: choose all from the last one clicked. */
+function item_click(e, r) {
+    if (e.metaKey || e.ctrlKey) {
+        pick_many([r.key], !state.picked.has(r.key));
+        state.anchor = r.key;
+    } else if (e.shiftKey) {
+        choose_range(r);
+    } else {
+        state.anchor = r.key;
+        open_record(r.key);
+    }
+}
+
+/** Its checkbox: on or off; with Shift, all from the last one clicked. */
+function box_click(e, r) {
+    e.stopPropagation();
+    if (e.shiftKey && state.anchor && state.anchor !== r.key) {
+        e.preventDefault();
+        choose_range(r);
+        return;
+    }
+    pick_many([r.key], e.currentTarget.checked);
+    state.anchor = r.key;
+}
+
+function choose_range(r) {
+    const items = last_result.items;
+    const from = items.findIndex((x) => x.key === state.anchor);
+    const to = items.findIndex((x) => x.key === r.key);
+    if (from < 0) { pick_many([r.key], true); state.anchor = r.key; return; }
+    const [a, b] = from < to ? [from, to] : [to, from];
+    pick_many(items.slice(a, b + 1).map((x) => x.key), true);
 }
 
 /** The finding aids of a corpus, in its header: each linked, or a count when there are many. */
@@ -644,13 +793,14 @@ function draw_detail() {
 
 // ------------------------------------------------------------------ choosing and adding
 
-function pick(key, on) {
-    if (on && state.picked.size >= MAX_BATCH) {
-        tell(`At most ${MAX_BATCH} documents at a time: add these first.`);
-        draw_results();
-        return;
-    }
-    if (on) state.picked.add(key); else state.picked.delete(key);
+/** Choose (or not) these records, at most MAX_BATCH in all. */
+function pick_many(keys, on) {
+    if (on) {
+        const room = MAX_BATCH - state.picked.size;
+        const fresh = keys.filter((k) => !state.picked.has(k));
+        if (fresh.length > room) tell(`At most ${MAX_BATCH} documents at a time: ${room > 0 ? `${room} more were chosen` : "none more were chosen"}. Add these first.`);
+        fresh.slice(0, Math.max(0, room)).forEach((k) => state.picked.add(k));
+    } else keys.forEach((k) => state.picked.delete(k));
     draw_results();
     draw_selbar();
 }
@@ -811,15 +961,19 @@ function rail_splitter() {
 // ------------------------------------------------------------------ preferences, start
 
 function save_prefs() {
-    try { localStorage.setItem("pictoria-prefs", JSON.stringify({ corpora: [...state.corpora], sort: state.sort })); } catch (e) { /* private mode */ }
+    try { localStorage.setItem("pictoria-prefs", JSON.stringify({ corpora: [...state.corpora], sort: state.sort, dir: state.dir, view: state.view })); } catch (e) { /* private mode */ }
 }
 
 function read_prefs() {
     try { return JSON.parse(localStorage.getItem("pictoria-prefs") ?? "null"); } catch (e) { return null; }
 }
 
+const SORT_LABELS = { ...Object.fromEntries(SORTS), corpus: "Corpus", path: "Classification", images: "Images" };
+
 function draw_sort() {
-    $("sort").textContent = `Sort: ${SORTS.find(([v]) => v === state.sort)[1]}`;
+    $("sort").textContent = `Sort: ${SORT_LABELS[state.sort] ?? "Archival order"}${state.sort !== "order" ? (state.dir === "desc" ? " ▼" : " ▲") : ""}`;
+    $("view-grid").setAttribute("aria-pressed", String(state.view === "grid"));
+    $("view-list").setAttribute("aria-pressed", String(state.view === "list"));
 }
 
 async function start() {
@@ -838,7 +992,9 @@ async function start() {
     const asked = (new URLSearchParams(location.search).get("corpus") ?? "").split(",").filter((id) => built[id]);
     const wanted = asked.length ? asked : prefs?.corpora?.filter((id) => built[id]) ?? [];
     state.corpora = new Set(wanted.length ? wanted : Object.keys(built).filter((id) => built[id].kb < BIG_KB));
-    state.sort = SORTS.some(([v]) => v === prefs?.sort) ? prefs.sort : "order";
+    state.sort = prefs?.sort in SORTERS ? prefs.sort : "order";
+    state.dir = prefs?.dir === "desc" ? "desc" : "asc";
+    state.view = prefs?.view === "list" ? "list" : "grid";
     draw_sort();
     draw_corpora();
     refresh();
@@ -850,7 +1006,11 @@ async function start() {
         clearTimeout(typing);
         typing = setTimeout(() => { state.text = e.target.value; state.page = 0; refresh(); }, 150);
     });
-    $("sort").addEventListener("click", (e) => open_menu(e.currentTarget, SORTS, state.sort, (v) => { state.sort = v; state.page = 0; save_prefs(); draw_sort(); refresh(); }));
+    $("sort").addEventListener("click", (e) => open_menu(e.currentTarget, SORTS, state.sort, (v) => set_sort(v, "asc")));
+    $("view-grid").addEventListener("click", () => set_view("grid"));
+    $("view-list").addEventListener("click", () => set_view("list"));
+    $("fold-corpora").addEventListener("click", () => { folds.corpora = !folds.corpora; draw_corpora(); });
+    $("fold-filters").addEventListener("click", () => { folds.filters = !folds.filters; draw_filters(last_result); });
     $("all-corpora").addEventListener("click", () => Object.keys(built).forEach((id) => { if (!state.corpora.has(id)) toggle_corpus(id, true); }));
     $("no-corpora").addEventListener("click", () => { state.corpora.clear(); state.filters = {}; save_prefs(); draw_corpora(); refresh(); });
     $("clear-filters").addEventListener("click", () => { state.filters = {}; state.years = [null, null]; state.images_only = true; state.page = 0; refresh(); });
@@ -858,7 +1018,7 @@ async function start() {
     // in a dialog, a menu, a message or the selection bar it does nothing to the card.
     document.addEventListener("click", (e) => {
         if (!state.open || !e.isTrusted) return;
-        if (e.target.closest(".detail, .card, .modal-back, .adlg-back, .menu, .toast, #selbar, .splitter")) return;
+        if (e.target.closest(".detail, .card, .lrow, .list thead, .modal-back, .adlg-back, .menu, .toast, #selbar, .splitter")) return;
         if (!document.contains(e.target)) return;   // a button redrawn by its own click
         state.open = null;
         draw_detail();
@@ -866,6 +1026,7 @@ async function start() {
     });
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && state.open && !document.querySelector(".modal-back,.adlg-back,.menu")) { state.open = null; draw_detail(); draw_results(); }
+        if (e.key === "Escape" && !state.open && state.picked.size && !document.querySelector(".modal-back,.adlg-back,.menu")) { state.picked.clear(); draw_results(); draw_selbar(); }
         if (e.key === "/" && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); $("q").focus(); }
     });
 }

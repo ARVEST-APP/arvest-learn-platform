@@ -56,6 +56,9 @@ test("sorting and keys", () => {
     const c = sample();
     assert.deepEqual(c.query({ corpora: ["photos"], sort: "title" }).items.map((r) => r.i), ["a", "b", "c", "d"]);
     assert.deepEqual(c.query({ corpora: ["photos"], sort: "date" }).items.map((r) => r.i), ["c", "a", "b", "d"]);
+    // Descending; records without the value stay last either way.
+    assert.deepEqual(c.query({ corpora: ["photos"], sort: "date", dir: "desc" }).items.map((r) => r.i), ["b", "a", "c", "d"]);
+    assert.deepEqual(c.query({ corpora: ["photos"], sort: "title", dir: "desc" }).items.map((r) => r.i), ["d", "c", "b", "a"]);
     const keys = c.records.map((r) => r.key);
     assert.equal(new Set(keys).size, keys.length);
     c.add("photos", { records: [rec("z")] });   // twice: ignored
