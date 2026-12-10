@@ -31,10 +31,11 @@ Unofficial: made with Arvest for the hackathon, not by the Archives nationales.
 
 ```bash
 python3 -I tools/build_data.py                         # sources/ead/*.xml -> data/corpus/
-python3 -I -m http.server 3025 --bind 127.0.0.1        # then http://localhost:3025/
+python3 -I -m http.server 3030 --bind 127.0.0.1        # then http://localhost:3030/ (not the file itself:
+                                                       # browsers load no modules from file://)
 ```
 
-`http://localhost:3025/?arvest=local` works with the Arvest run on this computer
+`http://localhost:3030/?arvest=local` works with the Arvest run on this computer
 (localhost:3100) instead of arvest.app (only on a page served from localhost).
 
 ## Checks
