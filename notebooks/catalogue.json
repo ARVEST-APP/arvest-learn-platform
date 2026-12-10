@@ -85,7 +85,7 @@
    "media": "Images · Video · Audio",
    "level": "Beginner",
    "minutes": 10,
-   "needs": "An Arvest account, a few files (images, videos, sounds)",
+   "needs": "An Arvest account; a few files (images, videos, sounds), or example photographs",
    "steps": [
     "Choose the files to upload",
     "Connect to Arvest",
@@ -109,7 +109,7 @@
     "task": "Ajouter des contenus",
     "media": "Images · Vidéo · Son",
     "level": "Débutant",
-    "needs": "Un compte Arvest, quelques fichiers (images, vidéos, sons)"
+    "needs": "Un compte Arvest ; quelques fichiers (images, vidéos, sons), ou des photographies d'exemple"
    }
   },
   {
@@ -196,7 +196,7 @@
    "media": "Images · IIIF manifests",
    "level": "Intermediate",
    "minutes": 20,
-   "needs": "An Arvest account with a few image documents",
+   "needs": "An Arvest account (your image documents, or Arvest Learn's examples)",
    "steps": [
     "Connect and choose images",
     "Read their size",
@@ -222,7 +222,7 @@
     "task": "Ajouter des contenus",
     "media": "Images · Manifestes IIIF",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec quelques documents image"
+    "needs": "Un compte Arvest (vos documents image, ou les exemples d'Arvest Learn)"
    }
   },
   {
@@ -274,7 +274,7 @@
    "media": "Video",
    "level": "Intermediate",
    "minutes": 15,
-   "needs": "An Arvest account with a video document (uploaded to Arvest, or a link to a file or a PeerTube video: not YouTube, whose terms forbid downloading)",
+   "needs": "An Arvest account (your video documents, uploaded to Arvest or linked from PeerTube, not YouTube; or Arvest Learn's examples)",
    "steps": [
     "Choose a video",
     "Detect its shots",
@@ -298,7 +298,7 @@
     "task": "Segmenter",
     "media": "Vidéo",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec un document vidéo (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube : pas YouTube, dont les conditions interdisent le téléchargement)"
+    "needs": "Un compte Arvest (vos documents vidéo, téléversés dans Arvest ou liés depuis PeerTube, pas YouTube ; ou les exemples d'Arvest Learn)"
    }
   },
   {
@@ -311,7 +311,7 @@
    "media": "Video",
    "level": "Advanced",
    "minutes": 30,
-   "needs": "An Arvest account with video documents (uploaded to Arvest, or links to files or PeerTube videos)",
+   "needs": "An Arvest account (your video documents, or Arvest Learn's examples)",
    "steps": [
     "Choose videos",
     "Take their frames",
@@ -337,7 +337,7 @@
     "task": "Comparer et regrouper",
     "media": "Vidéo",
     "level": "Avancé",
-    "needs": "Un compte Arvest avec des documents vidéo (téléversés dans Arvest, ou des liens vers des fichiers ou des vidéos PeerTube)"
+    "needs": "Un compte Arvest (vos documents vidéo, ou les exemples d'Arvest Learn)"
    }
   },
   {
@@ -350,7 +350,7 @@
    "media": "Video · Audio",
    "level": "Intermediate",
    "minutes": 20,
-   "needs": "An Arvest account with a video or a sound document (uploaded to Arvest, or a link to a file or a PeerTube video)",
+   "needs": "An Arvest account (your video or sound documents, or Arvest Learn's examples)",
    "steps": [
     "Choose the model of the language spoken",
     "Choose a video",
@@ -376,7 +376,7 @@
     "task": "Transcrire",
     "media": "Vidéo · Son",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec un document vidéo ou son (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube)"
+    "needs": "Un compte Arvest (vos documents vidéo ou son, ou les exemples d'Arvest Learn)"
    }
   },
   {
@@ -389,7 +389,7 @@
    "media": "Metadata",
    "level": "Intermediate",
    "minutes": 20,
-   "needs": "An Arvest account with documents (for instance a corpus added from Arvest Learn: their manifests carry Lieux, Personnes, Sujets…)",
+   "needs": "An Arvest account (your documents, for instance a corpus added from Arvest Learn; or its examples)",
    "steps": [
     "Choose documents",
     "Build the network: documents, folders, metadata values",
@@ -413,7 +413,7 @@
     "task": "Réseau",
     "media": "Métadonnées",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec des documents (par exemple un corpus ajouté depuis Arvest Learn : leurs manifestes portent Lieux, Personnes, Sujets…)"
+    "needs": "Un compte Arvest (vos documents, par exemple un corpus ajouté depuis Arvest Learn ; ou ses exemples)"
    }
   },
   {
