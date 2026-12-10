@@ -1,0 +1,244 @@
+"""
+Runs Arvest Learn's notebooks against a local Arvest (localhost:3100) and a mock PeerTube, with
+no connection leaving this computer (any other is refused, and listed at the end).
+
+    .venv/bin/python tests/notebooks_local.py [notebook-id ...]
+
+Needs: the local Arvest up (arvest-env status: local), its test account
+(~/.config/arvest-local/test-account), arvest-api next to this repository (its tests/mock_peertube.py),
+and the models already cached (dvt, CLIP; HF_HUB_OFFLINE). The speech notebook needs a Vosk model
+download and the FSA one the Library of Congress: both are skipped. Everything made is removed.
+"""
+
+import json
+import os
+import pathlib
+import shutil
+import socket
+import sys
+import tempfile
+import time
+import traceback
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+API = ROOT.parent / "arvest-api"
+sys.path.insert(0, str(API / "tests"))
+
+os.environ.update({"ARVEST_SERVER": "local", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "MPLBACKEND": "Agg",
+                   "LOCAL_DATA": "", "PYTHONWARNINGS": "ignore"})
+
+# ---- nothing leaves this computer: every connection is checked ------------------------------
+blocked = []
+_connect = socket.socket.connect
+
+
+def guarded_connect(self, address):
+    host = address[0] if isinstance(address, tuple) else address
+    if isinstance(host, str) and host not in ("127.0.0.1", "::1", "localhost") and not host.startswith("/"):
+        blocked.append(str(address))
+        raise ConnectionRefusedError(f"BLOCKED by the check: {address}")
+    return _connect(self, address)
+
+
+socket.socket.connect = guarded_connect
+
+import requests  # noqa: E402
+from urllib.parse import urlparse, urlunparse  # noqa: E402
+
+_send = requests.Session.request
+
+
+def rewrite(self, method, url, *a, **k):   # the mock PeerTube, as Arvest's container names it
+    u = urlparse(url)
+    if u.hostname == "host.lima.internal":
+        url = urlunparse(u._replace(netloc=u.netloc.replace("host.lima.internal", "127.0.0.1")))
+    return _send(self, method, url, *a, **k)
+
+
+requests.Session.request = rewrite
+
+import arvestapi  # noqa: E402
+from mock_peertube import make_server  # noqa: E402
+
+SKIP = {"fsa-colour-palettes": "downloads from the Library of Congress",
+        "pictoria-lapie-places": "same code as photos-objects", "pictoria-emigres-similar": "needs a page of images per dossier"}
+
+
+def account():
+    kv = dict(l.split("=", 1) for l in open(os.path.expanduser("~/.config/arvest-local/test-account")).read().split() if "=" in l)
+    return kv["mail"], kv["password"]
+
+
+def cells(path):
+    nb = json.load(open(path))
+    return [("".join(c["source"]) if isinstance(c["source"], list) else c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+
+
+def run(nb_id, path, env, edits=(), after=None):
+    """Runs a notebook's code cells in order, in one namespace. Returns (ok, the error)."""
+    work = tempfile.mkdtemp(prefix=f"nb-{nb_id}-")
+    here = os.getcwd()
+    os.chdir(work)
+    if after:
+        after(work)
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    def _no_install(cmd, **k):
+        raise RuntimeError("would install: " + " ".join(cmd[-3:]))
+    ns = {"__name__": "__main__", "_no_install": _no_install}
+    try:
+        for n, src in enumerate(cells(path), 1):
+            for a, b in edits:
+                if a.startswith("CELL:") and a[5:] in src:   # the whole cell replaced
+                    src = b
+                else:
+                    src = src.replace(a, b)
+            if "need(" in src:   # installs nothing: everything must already be in the environment
+                src = src.replace("subprocess.run([sys.executable", "_no_install([sys.executable")
+            try:
+                exec(compile(src, f"{nb_id} cell {n}", "exec"), ns)
+            except SystemExit as e:
+                return False, f"cell {n}: SystemExit {e}", ns
+            except Exception:
+                return False, f"cell {n}:\n" + traceback.format_exc(limit=6), ns
+        return True, "", ns
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        os.chdir(here)
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def main(only):
+    import cv2
+    import numpy as np
+    mail, password = account()
+    pt = make_server()
+    ar = arvestapi.Arvest(mail, password)
+    assert ar.connected and ar._servers["api"].startswith("http://localhost"), "not the local Arvest"
+    base = {"ARVEST_EMAIL": mail, "ARVEST_PASSWORD": password}
+    before = {d.id for d in ar.get_documents()}
+    seed = []
+    tmp = tempfile.mkdtemp(prefix="nb-seed-")
+    results = []
+    try:
+        # -- the account's documents, as a participant's might be -------------------------------
+        rng = np.random.default_rng(0)
+        for i in range(6):
+            p = os.path.join(tmp, f"photo-{i}.jpg")
+            img = np.full((240, 320, 3), rng.integers(0, 255, 3), np.uint8)
+            cv2.circle(img, (int(rng.integers(40, 280)), 120), 50, tuple(int(x) for x in rng.integers(0, 255, 3)), -1)
+            cv2.imwrite(p, img)
+            seed.append(ar.add_document(p, title=f"Seed photo {i}", folder="Seed/Photos", data={"Lieux": ["Paris", "Lyon"][i % 2]}))
+        seed.append(ar.add_document(f"{pt.origin}/w/vid480", title="Seed rehearsal (PeerTube)", folder="Seed/Videos"))
+        cad = json.load(open(ROOT / "data/collections/pictoria/corpus/cadastre.json"))["records"]
+        rec = next(r for r in cad if "boutique" in (r.get("t", "") + r.get("n", "")).lower())
+        an = {"@context": "http://iiif.io/api/presentation/3/context.json", "id": "https://placeholder.org/m.json", "type": "Manifest",
+              "label": {"fr": [rec["t"][:100]]},
+              "homepage": [{"id": f"https://www.siv.archives-nationales.culture.gouv.fr/siv/UD/{rec['a']}/{rec['i']}", "type": "Text"}],
+              "items": [arvestapi.iiif.pages(arvestapi.iiif.new_manifest("x", f"{pt.origin}/img/FRAN_0001_0001_L-medium.jpg",
+                                                                          {"type": "Image", "format": "image/jpeg", "width": 160, "height": 90}))[0]]}
+        seed.append(ar.upload_document(an, title=rec["t"][:100], folder="PictorIA/Plans cadastraux (Paris)"))
+        assert all(seed), "the seed documents"
+        print(f"seed: {len(seed)} documents\n")
+
+        def my_files(work):
+            os.makedirs("my_files")
+            shutil.copy(os.path.join(tmp, "photo-0.jpg"), "my_files/upload one.jpg")
+
+        def my_photos(work):
+            os.makedirs("my_photos")
+            for i in range(3):
+                shutil.copy(os.path.join(tmp, f"photo-{i}.jpg"), f"my_photos/FRAN_0001_000{i}_L-medium.jpg")
+
+        local_data = {"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}
+        plan = {
+            "connect-and-explore": dict(env={"ARVEST_PICK": "seed rehearsal"}),
+            "upload-media": dict(after=my_files),
+            "link-online-media": dict(edits=[("ONLINE_MEDIA = [", f'ONLINE_MEDIA = ["{pt.origin}/w/vid480", "{pt.origin}/img/a.jpg"]\n_ = [')]),
+            "link-online-manifests": dict(edits=[("ONLINE_MANIFESTS = [", f'ONLINE_MANIFESTS = ["{pt.origin}/iiif/ms1.json", "{pt.origin}/iiif/ms2.json"]\n_ = [')]),
+            "create-image-manifest": dict(env={"ARVEST_PICK": "seed photo 1"}),
+            "image-embeddings-projection": dict(env={"ARVEST_PICK": "seed photo"}, edits=[("USE_EXAMPLE = True", "USE_EXAMPLE = False")]),
+            "video-shot-decomposition": dict(env={"ARVEST_PICK": "seed rehearsal"}),
+            "video-frames-clustering": dict(env={"ARVEST_PICK": "seed rehearsal"}, edits=[("EVERY = 2", "EVERY = 0.2"), ("GROUPS = 6", "GROUPS = 3")]),
+            "network-from-metadata": dict(env={"ARVEST_PICK": "seed photo"}),
+            # no Vosk model here, and the mock video has no sound: fixed words stand for the recognition
+            "speech-recognition": dict(env={"ARVEST_PICK": "seed rehearsal"}, edits=[
+                ("CELL:model = vosk.Model", "MODEL = \"vosk-model-small-fr-0.22\"\nmodel = None"),
+                ("CELL:wav = os.path.splitext(video_path)", "wav = None"),
+                ("CELL:recognizer = vosk.KaldiRecognizer", "words = [{'word': w, 'start': s, 'end': s + 0.3, 'conf': 0.9} for w, s in "
+                 "[('bonjour', 0.1), ('à', 0.5), ('tous', 0.8), ('on', 2.5), ('reprend', 2.8)]]"),
+                ('if not shutil.which("ffmpeg")', "if False"),
+            ]),
+            "pictoria-cadastre-mentions": dict(env=local_data),
+            "pictoria-iad-people": dict(env=local_data),
+            "pictoria-ecclesiastiques-fields": dict(env=local_data),
+            "pictoria-photos-objects": dict(env=local_data, after=my_photos),
+            "pictoria-films-descriptions": dict(env=local_data),
+        }
+        catalogue = json.load(open(ROOT / "notebooks/catalogue.json"))
+        entries = catalogue["notebooks"] if isinstance(catalogue, dict) else catalogue
+        checks = {
+            "upload-media": lambda: any(d.title == "upload one.jpg" and d.data.get("subject") == "workshop" for d in ar.get_documents()),
+            "link-online-media": lambda: sum(1 for d in ar.get_documents(folder="Arvest Learn") if d.data.get("rights")) == 2,
+            "link-online-manifests": lambda: {d.title for d in ar.get_documents(folder="Arvest Learn")} >= {"Library manuscript ms1", "Library manuscript ms2"},
+            "create-image-manifest": lambda: sum(1 for d in ar.get_documents() if "manifest)" in d.title) == 2,
+            "image-embeddings-projection": lambda: len(next(d for d in ar.get_documents() if d.title == "Projection by likeness").annotations()) == 6,
+            "video-shot-decomposition": lambda: (lambda d: d.kind == "video" and d.annotations() and all(a.get("arvest:status") == "proposed" for a in d.annotations()))(
+                next(d for d in ar.get_documents() if d.title.endswith("(shots)"))),
+            "video-frames-clustering": lambda: all(a["body"][-1].get("purpose") == "linking" for a in next(d for d in ar.get_documents() if d.title == "Frames by likeness").annotations()),
+            "speech-recognition": lambda: [a["body"][0]["value"] for a in next(d for d in ar.get_documents() if d.title.endswith("(speech)")).annotations()]
+                == ["bonjour à tous", "on reprend"],
+            "network-from-metadata": lambda: any(d.title.startswith("Network of documents") and len(d.annotations()) >= 6 for d in ar.get_documents()),
+            "pictoria-cadastre-mentions": lambda: "boutique" in ar.get_manifest(seed[-1].id).data.get("Mentions (liste fermée)", ""),
+            "pictoria-photos-objects": lambda: True,
+        }
+        for e in entries:
+            nb_id = e["id"]
+            if only and nb_id not in only:
+                continue
+            if nb_id in SKIP or nb_id not in plan:
+                print(f"SKIP  {nb_id}: {SKIP.get(nb_id, 'not planned')}")
+                continue
+            cfg = plan[nb_id]
+            t0 = time.time()
+            ok, err, ns = run(nb_id, ROOT / e["path"], {**base, **cfg.get("env", {})}, cfg.get("edits", ()), cfg.get("after"))
+            if ok and nb_id in checks:
+                try:
+                    ok = bool(checks[nb_id]())
+                    err = "" if ok else "its result in Arvest is not as expected"
+                except Exception:
+                    ok, err = False, "checking its result: " + traceback.format_exc(limit=3)
+            if ok and "clean_up" in ns:   # its own clean-up step finds what it made
+                made = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
+                ns["clean_up"](ns["ar"], really=True)
+                left = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
+                if left["documents"] or left["media"]:
+                    ok, err = False, f"clean-up left {len(left['documents'])} documents, {len(left['media'])} media"
+                elif nb_id in checks and nb_id not in ("pictoria-cadastre-mentions", "pictoria-photos-objects") and not made["documents"]:
+                    ok, err = False, "nothing it made was marked"
+            results.append((ok, nb_id))
+            print(f"{'PASS' if ok else 'FAIL'}  {nb_id}  ({time.time() - t0:.0f} s)" + (f"\n{err}" if err else ""))
+    finally:
+        for d in seed:
+            if d:
+                d.remove()
+        for m in ar.get_medias() or []:   # the seed's media, and anything a failed run left
+            if m.title.startswith("Seed") or m.title.startswith("photo-") or m._meta.get("arvest_learn"):
+                m.remove()
+        for d in ar.get_documents() or []:
+            if d.id not in before:
+                print("  left over, removed:", d.title)
+                d.remove()
+        pt.shutdown()
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"\n{sum(ok for ok, _ in results)} passed, {sum(not ok for ok, _ in results)} failed")
+    print("No connection left this computer." if not blocked else "BLOCKED: " + ", ".join(sorted(set(blocked))))
+    return 0 if results and all(ok for ok, _ in results) and not blocked else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(set(sys.argv[1:])))

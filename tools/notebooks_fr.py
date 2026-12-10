@@ -55,6 +55,14 @@ TERMS = {
         "Un compte Arvest ; des images dans vos documents Arvest, ou l'exemple (photographies couleur de la FSA)",
     "Images saved from Arvest Learn (pages of several dossiers); an Arvest account for the last step":
         "Des images enregistrées depuis Arvest Learn (pages de plusieurs dossiers) ; un compte Arvest pour la dernière étape",
+    "An Arvest account, a few files (images, videos, sounds)": "Un compte Arvest, quelques fichiers (images, vidéos, sons)",
+    "An Arvest account with a few image documents": "Un compte Arvest avec quelques documents image",
+    "An Arvest account with a video document (uploaded to Arvest, or a link to a file or a PeerTube video: not YouTube, whose terms forbid downloading)":
+        "Un compte Arvest avec un document vidéo (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube : pas YouTube, dont les conditions interdisent le téléchargement)",
+    "An Arvest account with video documents (uploaded to Arvest, or links to files or PeerTube videos)":
+        "Un compte Arvest avec des documents vidéo (téléversés dans Arvest, ou des liens vers des fichiers ou des vidéos PeerTube)",
+    "An Arvest account with a video or a sound document (uploaded to Arvest, or a link to a file or a PeerTube video)":
+        "Un compte Arvest avec un document vidéo ou son (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube)",
     "Nothing": "Rien",
     "Nothing to start (the images are free to use); an Arvest account for the last step":
         "Rien pour commencer (les images sont libres d'utilisation) ; un compte Arvest pour la dernière étape",
@@ -66,27 +74,27 @@ TERMS = {
 NOTEBOOKS = {
     "connect-and-explore": {
         "title": "Se connecter à Arvest et faire le tour",
-        "about": "Vous connecter à votre compte Arvest depuis Python, lister vos documents et vos médias, voir les dossiers où vous les rangez et lire le manifeste IIIF d'un document : les premières étapes de tous les autres notebooks.",
-        "steps": ["Se connecter à Arvest", "Lister vos documents et leurs dossiers", "Lister vos médias", "Lire le manifeste d'un document", "L'ouvrir dans Arvest"],
+        "about": "Vous connecter à votre compte Arvest depuis Python, voir vos documents par dossier et par nature, en choisir un et lire son manifeste IIIF : les premières étapes de tous les autres notebooks.",
+        "steps": ["Se connecter à Arvest", "Vos documents et leurs dossiers", "Choisir un document", "Lire son manifeste", "L'ouvrir dans Arvest"],
     },
     "upload-media": {
-        "title": "Téléverser des médias depuis votre ordinateur",
-        "about": "Envoyer un lot de fichiers image dans vos médias Arvest, donner à chacun un titre et une description, et renseigner leurs métadonnées.",
-        "steps": ["Choisir les fichiers à téléverser", "Se connecter à Arvest", "Les téléverser", "Renseigner leurs métadonnées"],
+        "title": "Téléverser des fichiers depuis votre ordinateur",
+        "about": "Envoyer un lot d'images, de vidéos ou de sons dans Arvest : chacun devient un document, dans un dossier, avec une description et des données que vous choisissez.",
+        "steps": ["Choisir les fichiers à téléverser", "Se connecter à Arvest", "En faire des documents", "Leur donner des données"],
     },
     "link-online-media": {
         "title": "Lier des médias déjà en ligne",
-        "about": "Ajouter à vos médias Arvest des images, des vidéos (YouTube, PeerTube) et des sons déjà sur le web, sans les télécharger.",
-        "steps": ["Lister les adresses", "Se connecter à Arvest", "Les lier", "Renseigner leurs métadonnées"],
+        "about": "Faire des documents d'images, de vidéos (YouTube, PeerTube) et de sons déjà sur le web, sans les télécharger.",
+        "steps": ["Lister les adresses", "Se connecter à Arvest", "En faire des documents", "Leur donner des données"],
     },
     "link-online-manifests": {
         "title": "Ajouter des manifestes IIIF de bibliothèques et de musées",
-        "about": "Beaucoup de bibliothèques, de services d'archives et de musées publient leurs documents sous forme de manifestes IIIF. Ajoutez-en à vos documents Arvest, puis organisez-les avec des métadonnées.",
-        "steps": ["Lister les manifestes", "Se connecter à Arvest", "Les ajouter", "Renseigner leurs métadonnées"],
+        "about": "Beaucoup de bibliothèques, de services d'archives et de musées publient leurs documents sous forme de manifestes IIIF. Ajoutez-en à vos documents Arvest, puis organisez-les avec un dossier et des données.",
+        "steps": ["Lister les manifestes", "Se connecter à Arvest", "Les ajouter", "Leur donner des données"],
     },
     "create-image-manifest": {
         "title": "Créer un manifeste IIIF à partir d'une image",
-        "about": "Construire pas à pas un manifeste IIIF autour d'images de vos médias Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
+        "about": "Construire pas à pas un manifeste IIIF autour d'images de vos documents Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
         "steps": ["Se connecter et choisir des images", "Lire leur taille", "Construire le manifeste : canevas, page d'annotations, annotation de peinture, vignette", "Le téléverser et l'ouvrir", "La version rapide"],
     },
     "image-embeddings-projection": {
@@ -97,7 +105,7 @@ NOTEBOOKS = {
     "video-shot-decomposition": {
         "title": "Découper une vidéo en plans",
         "about": "Trouver avec un modèle où les plans d'une vidéo changent, puis en faire des annotations minutées sur la vidéo dans Arvest : une table des matières pour sauter de plan en plan.",
-        "steps": ["Choisir une vidéo", "Détecter ses plans", "Annoter la vidéo avec eux", "L'ouvrir dans Arvest"],
+        "steps": ["Choisir une vidéo", "Détecter ses plans", "En annoter une copie de la vidéo", "L'ouvrir dans Arvest"],
     },
     "video-frames-clustering": {
         "title": "Regrouper les images de vidéos",
@@ -106,8 +114,8 @@ NOTEBOOKS = {
     },
     "speech-recognition": {
         "title": "Transcrire ce qui est dit dans une vidéo",
-        "about": "Reconnaître les mots prononcés dans une vidéo ou un son avec Vosk, un modèle de reconnaissance vocale qui tourne dans le notebook, et placer chaque mot sur la ligne de temps de la vidéo dans Arvest.",
-        "steps": ["Choisir le modèle de la langue parlée", "Choisir une vidéo", "Préparer son son", "Reconnaître les mots", "Annoter la vidéo avec eux"],
+        "about": "Reconnaître les mots prononcés dans une vidéo ou un son avec Vosk, un modèle de reconnaissance vocale qui tourne dans le notebook, et placer ce qui est dit, phrase par phrase, sur la ligne de temps de la vidéo dans Arvest.",
+        "steps": ["Choisir le modèle de la langue parlée", "Choisir une vidéo", "Préparer son son", "Reconnaître les mots", "En annoter une copie de la vidéo"],
     },
     "network-from-metadata": {
         "title": "Dessiner un réseau à partir de vos documents",
@@ -152,6 +160,6 @@ NOTEBOOKS = {
     "fsa-colour-palettes": {
         "title": "Photographies couleur de la FSA : palettes par année et par lieu",
         "about": "Les diapositives couleur de la FSA et de l'OWI (1939-1944) comptent parmi les premières photographies documentaires en couleur des États-Unis. Mesurer la palette de chacune, puis comparer les palettes par année et par État.",
-        "steps": ["Charger le corpus", "Télécharger les images (en douceur)", "Mesurer chaque palette", "Comparer par année et par État", "Ajouter les palettes à vos documents Arvest"],
+        "steps": ["Charger le corpus", "Télécharger les images (en douceur)", "Mesurer chaque palette", "Comparer par année et par État", "Ajouter les palettes aux données de vos documents Arvest"],
     },
 }

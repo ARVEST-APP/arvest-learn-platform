@@ -110,208 +110,88 @@ class Notebook:
 
 # ------------------------------------------------------------------ shared code
 
-def helpers(tag):
+def helpers(nb):
     """The Arvest helpers every notebook that talks to Arvest defines in its setup."""
-    return dedent(f'''
+    folder = nb.title.split(":")[0].replace("/", "-")
+    return dedent(f"""
     # ---- Arvest helpers (the same in every Arvest Learn notebook) ----
     import os, re, json, getpass, time, requests
     import arvestapi
+    from arvestapi import iiif
+    from arvestapi.widgets import pick_documents, show
     from tqdm.auto import tqdm
 
-    # The online Arvest. (To try a notebook against another Arvest, set these in the environment.)
-    ARVEST = {{
-        "api": os.environ.get("ARVEST_API", "https://api.arvest.app"),
-        "resources": os.environ.get("ARVEST_RESOURCES", "https://resource.arvest.app"),
-        "workspace": os.environ.get("ARVEST_WORKSPACE", "https://workspace.arvest.app"),
-    }}
-    NOTEBOOK_TAG = "arvest-learn:{tag}"   # marks what this notebook makes, for its clean-up step
+    NOTEBOOK = "arvest-learn:{nb.id}"
+    RESULTS = "Arvest Learn/{folder}"     # the folder of your Arvest documents where its results go
+    MARK = {{"arvest_learn": NOTEBOOK}}      # marks what it makes, for the clean-up step
 
     def connect():
-        """Logs in to Arvest: your email, then your password (typed hidden, kept only while the notebook runs)."""
+        \"\"\"Logs in to Arvest: your email, then your password (typed hidden, kept only while the notebook runs).\"\"\"
         email = os.environ.get("ARVEST_EMAIL") or input("Arvest email: ").strip()
         password = os.environ.get("ARVEST_PASSWORD") or getpass.getpass("Arvest password: ")
-        ar = arvestapi.Arvest(email, password, arvest_prefix=ARVEST["api"])
-        if not getattr(ar, "profile", None):
+        ar = arvestapi.Arvest(email, password)
+        if not ar.connected:
             raise SystemExit("Arvest did not accept this email and password: run the cell again.")
         print(f"👍 Connected to Arvest as {{ar.profile.name}}")
         return ar
 
-    def _here(item):
-        item._arvest_resource_prefix = ARVEST["resources"]
-        item._arvest_workspace_prefix = ARVEST["workspace"]
-        return item
-
-    def folder_of(item):
-        """The item's folder in your Arvest documents ("PictorIA/Plans cadastraux…"), or ""."""
-        return ((getattr(item, "metadata", None) or {{}}).get("folder") or "") if isinstance(getattr(item, "metadata", None), dict) else ""
-
-    def my_manifests(ar, folder=None):
-        """Your documents (IIIF manifests); with `folder`, only those in it or in its subfolders."""
-        items = [_here(m) for m in ar.get_manifests()]
-        return [m for m in items if folder_of(m).startswith(folder)] if folder else items
-
-    def my_media(ar):
-        """Your media (images, videos, sounds uploaded or linked)."""
-        return [_here(m) for m in ar.get_medias()]
-
-    def choose(items, label=lambda x: x.title, what="documents", answer=None):
-        """Numbers the items and asks which to use: "1,3,5-8", "all", or words of their titles."""
-        if not items:
-            print(f"No {{what}} found.")
-            return []
-        for n, it in enumerate(items, 1):
-            print(f"{{n:>4}}  {{label(it)}}")
-        if answer is None:
-            answer = input(f"\\nWhich {{what}}? (1,3,5-8 · all · or words of a title) ").strip()
-        if answer.lower() in ("", "all", "*"):
-            picked = list(items)
-        elif re.fullmatch(r"[\\d,\\s-]+", answer):
-            chosen = set()
-            for part in answer.split(","):
-                a, _, b = part.strip().partition("-")
-                if a:
-                    chosen.update(range(int(a), int(b or a) + 1))
-            picked = [items[i - 1] for i in sorted(chosen) if 0 < i <= len(items)]
-        else:
-            words = answer.lower().split()
-            picked = [it for it in items if all(w in label(it).lower() for w in words)]
-        print(f"\\n✔ {{len(picked)}} {{what}} chosen")
-        return picked
-
-    def upload_manifest(ar, path):
-        """Uploads a manifest file to your documents; Arvest then gives it its own address (its id)."""
-        manifest = ar.add_manifest(path=path)
-        if manifest is None:
-            raise RuntimeError(f"Arvest did not take {{path}}")
-        _here(manifest).update_id(manifest.get_full_url())
-        return manifest
-
-    def tag(item, title=None, description=None):
-        """Titles what this notebook made and marks it, so the clean-up step finds it again."""
-        if title:
-            item.update_title(title[:250])
-        if description:
-            item.update_description(description[:250])
-        meta = item.get_metadata() or {{}}
-        meta["identifier"], meta["creator"] = NOTEBOOK_TAG, "Arvest Learn notebook"
-        item.update_metadata(meta)
-        return _here(item)
-
     def clean_up(ar, really=False):
-        """Lists what this notebook made in your Arvest; with really=True, removes it."""
-        mine = [m for m in my_manifests(ar) + my_media(ar) if (m.get_metadata() or {{}}).get("identifier") == NOTEBOOK_TAG]
-        for m in mine:
-            print(" ·", m.title)
+        \"\"\"Lists what this notebook made in your Arvest (documents, and the files behind them); with really=True, removes it.\"\"\"
+        made = ar.marked("arvest_learn", NOTEBOOK)
+        for d in made["documents"]:
+            print(" ·", d.title)
         if really:
-            for m in mine:
-                m.remove()
-        print(f"{{len(mine)}} items {{'removed' if really else 'made by this notebook (set REMOVE = True to remove them)'}}")
-
-    # Sites that ask programs not to download from them: their files are uploaded by hand instead.
-    NO_ROBOTS = ("siv.archives-nationales.culture.gouv.fr",)
+            for item in made["documents"] + made["media"]:
+                item.remove()
+        print(f"{{len(made['documents'])}} documents {{'removed' if really else 'made by this notebook (set REMOVE = True to remove them)'}}")
 
     def download(url, folder="_downloads", name=None):
-        """Downloads a file once (later calls reuse it); returns its path."""
-        if any(host in url for host in NO_ROBOTS):
-            raise ValueError(f"{{url}}: this site asks programs not to download from it. Save the file by hand and upload it.")
-        os.makedirs(folder, exist_ok=True)
-        path = os.path.join(folder, name or (re.sub(r"[^\\w.-]", "_", url.split("?")[0].split("#")[0].rstrip("/").split("/")[-1]) or "file"))
-        if not os.path.exists(path):
-            with requests.get(url, stream=True, timeout=120, headers={{"User-Agent": "Arvest Learn notebook"}}) as r:
-                r.raise_for_status()
-                with open(path, "wb") as f:
-                    for chunk in r.iter_content(1 << 16):
-                        f.write(chunk)
-        return path
+        \"\"\"Downloads a file once (later calls reuse it). A PeerTube page gives its video's file.\"\"\"
+        return arvestapi.sources.download(url, folder=folder, name=name)
+
+    def save_result(ar, path, title, annotations=(), description="Made by an Arvest Learn notebook.", data=None):
+        \"\"\"A result image (a map, a network) as a document of your Arvest, in RESULTS, with its annotations.\"\"\"
+        doc = ar.add_document(path, title=title, description=description, folder=RESULTS, data=data, mark=MARK, annotations=list(annotations))
+        if doc is None:
+            raise SystemExit("Arvest did not take the result: see the message above.")
+        print(f"👍 {{title}}: in your documents, folder {{RESULTS}}")
+        show(doc)
+        return doc
 
     def slugify(s):
         return re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")[:80] or "item"
-
-    def painted(manifest_json):
-        """What the first canvas shows: its media's {{"id", "type", "format", "width", "height", "duration"}}."""
-        try:
-            return manifest_json["items"][0]["items"][0]["items"][0]["body"]
-        except (KeyError, IndexError, TypeError):
-            return {{}}
-    ''')
+    """)
 
 
-# What a notebook needs: need() installs only what is missing, into the notebook's own Python
-# (Colab, or a local environment: tools/setup_notebooks_env.sh).
-NEED = '''
-import importlib.util, subprocess, sys
+# What a notebook needs: need() installs only what is missing (or older than asked), into the
+# notebook's own Python (Colab, or a local environment: tools/setup_notebooks_env.sh).
+NEED = """
+import importlib.util, importlib.metadata, re, subprocess, sys
 def need(*packages):
-    """Installs the packages (module, pip name) this Python does not have yet."""
-    missing = [spec for module, spec in packages if importlib.util.find_spec(module) is None]
+    \"\"\"Installs the packages (module, pip name[, least version]) this Python lacks, or has older.\"\"\"
+    def old(module, least):
+        try:
+            have = [int(x) for x in re.findall(r"\\d+", importlib.metadata.version(module))[:3]]
+        except importlib.metadata.PackageNotFoundError:
+            return True
+        return have < [int(x) for x in least.split(".")]
+    missing = [p[1] for p in packages if importlib.util.find_spec(p[0]) is None or (len(p) > 2 and old(p[0], p[2]))]
     if missing:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", *missing], check=True)
-'''
-PIP_ARVEST = 'need(("arvestapi", "git+https://github.com/ARVEST-APP/arvest-api.git"), ("tqdm", "tqdm"), ("requests", "requests"))'
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "--disable-pip-version-check", *missing], check=True)
+"""
+PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
 PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
 
-# IIIF manifests as plain dictionaries: what Arvest reads, with nothing else to install.
-MANIFESTS = '''
-# ---- IIIF manifests, as plain dictionaries ----
+# Manifests: arvestapi.iiif builds them and their annotations, as Arvest writes them.
+MANIFESTS = """
 import mimetypes
-PLACEHOLDER = "https://placeholder.org"   # Arvest gives a manifest its real address when it is uploaded (upload_manifest)
-
-def file_info(path):
-    """A media file's IIIF type, format, size (and a video's duration)."""
-    mime = mimetypes.guess_type(path)[0] or ""
-    if mime.startswith("image"):
-        from PIL import Image
-        with Image.open(path) as im:
-            return {"type": "Image", "format": mime, "width": im.width, "height": im.height}
-    if mime.startswith("video"):
-        import cv2
-        cap = cv2.VideoCapture(path)
-        fps = cap.get(cv2.CAP_PROP_FPS) or 25
-        info = {"type": "Video", "format": mime, "width": int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
-                "height": int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), "duration": round(cap.get(cv2.CAP_PROP_FRAME_COUNT) / fps, 3)}
-        cap.release()
-        return info
-    raise ValueError(f"{path}: not an image or a video")
-
-def manifest_for(media_item, path, label=None):
-    """A manifest showing one of your Arvest media (`path`: the file, downloaded or uploaded, to measure it)."""
-    label = label or media_item.title
-    info = file_info(path)
-    canvas_id = f"{PLACEHOLDER}/canvas/1"
-    canvas = {"id": canvas_id, "type": "Canvas", "label": {"none": [label]},
-              **{k: info[k] for k in ("width", "height", "duration") if k in info},
-              "items": [{"id": f"{canvas_id}/page/1", "type": "AnnotationPage", "items": [{
-                  "id": f"{canvas_id}/page/1/1", "type": "Annotation", "motivation": "painting", "target": canvas_id,
-                  "body": {"id": media_item.get_full_url(), **info}}]}]}
-    manifest = {"@context": "http://iiif.io/api/presentation/3/context.json", "id": f"{PLACEHOLDER}/manifest.json",
-                "type": "Manifest", "label": {"none": [label]}, "items": [canvas]}
-    if getattr(media_item, "thumbnail_url", None):
-        manifest["thumbnail"] = canvas["thumbnail"] = [{"id": media_item.thumbnail_url, "type": "Image", "format": "image/webp"}]
-    return manifest
-
-def annotate(manifest, html, xywh=None, t=None, link=None, motivation="commenting"):
-    """Adds a text annotation to the first canvas: on a region (xywh: {"x","y","w","h"}), a moment
-    (t: (start, end) in seconds), or both. `link`: a document's address; in Arvest, the annotation opens it."""
-    canvas = manifest["items"][0]
-    page = canvas.setdefault("annotations", [{"id": f"{canvas['id']}/annotations/1", "type": "AnnotationPage", "items": []}])[0]
-    n = len(page["items"]) + 1
-    where = ([f"xywh={xywh['x']},{xywh['y']},{xywh['w']},{xywh['h']}"] if xywh else []) + ([f"t={t[0]},{t[1]}"] if t else [])
-    page["items"].append({
-        "id": f"{canvas['id']}/annotation/{n}" + (f"#{link}" if link else ""),   # Arvest's convention for a linked document
-        "type": "Annotation", "motivation": motivation,
-        "target": canvas["id"] + ("#" + "&".join(where) if where else ""),
-        "body": {"type": "TextualBody", "format": "text/html", "value": html}})
-    return manifest
-
-def save_manifest(manifest, path):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, ensure_ascii=False, indent=2)
-    return path
-'''
+from arvestapi.iiif import file_info, new_manifest, annotation, add_annotations, painted
+"""
 
 
 def setup(nb, pips=(), imports="", note=""):
     nb.md(f"## Setup\n\nRun this cell first: it installs what the notebook needs and defines a few helpers (its code is folded: double-click it to see it). {note}".strip())
-    lines = ['print("Installing what is missing…")', dedent(NEED), PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb.id) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
+    lines = ['print("Installing what is missing…")', dedent(NEED), PIP_ARVEST if nb.uses_arvest else "", *pips, "", helpers(nb) if nb.uses_arvest else "", dedent(imports), 'print("👍 Ready")']
     nb.code("\n".join(l for l in lines if l is not None), title="⚙️ Setup: run me first")
 
 
@@ -320,11 +200,19 @@ def connect_step(nb, text=""):
     nb.code("ar = connect()")
 
 
+def pick_step(nb, title, text, kind=None, multiple=True, folder=None, what="documents", var="picker"):
+    """A step that shows the document picker; the next cell reads what was chosen."""
+    nb.step(title, dedent(text) + "\n\nTick them in the list (a folder menu, kinds and a search help), **then run the next cell**. Without widgets, the cell asks in words instead.")
+    args = [f'kind={kind!r}' if kind else None, f'folder={folder!r}' if folder else None,
+            "multiple=False" if not multiple else None, f'what={what!r}' if what != "documents" else None]
+    nb.code(f"{var} = pick_documents(ar" + "".join(f", {a}" for a in args if a) + f")\n{var}")
+
+
 def cleanup_step(nb, also_local="_downloads"):
     nb.md(f"""
 ## Clean up
 
-What this notebook made in your Arvest is marked, so it can be found again: the cell lists it, and removes it when you set `REMOVE = True`. ⚠️ There is no going back.
+What this notebook made in your Arvest is marked, so it can be found again: the cell lists it, and removes it (with the files behind it) when you set `REMOVE = True`. ⚠️ There is no going back. Values it added to your own documents' Data stay.
 """)
     nb.code(f'''
 REMOVE = False
@@ -356,55 +244,49 @@ def site_nb(id):
 # ================================================================== Arvest basics
 
 nb = notebook(id="connect-and-explore", section="arvest", title="Connect to Arvest and look around",
-    lead="Log in to your Arvest account from Python, list your documents and media, see the folders you keep them in, and read a document's IIIF manifest: the first steps of every other notebook.",
+    lead="Log in to your Arvest account from Python, see your documents by folder and by kind, choose one and read its IIIF manifest: the first steps of every other notebook.",
     schema="account", task="Get started", media="Any", level="Beginner", minutes=10,
     needs="An Arvest account ([arvest.app](https://arvest.app))",
-    steps=["Connect to Arvest", "List your documents and their folders", "List your media", "Read a document's manifest", "Open it in Arvest"])
+    steps=["Connect to Arvest", "Your documents and their folders", "Choose a document", "Read its manifest", "Open it in Arvest"])
 setup(nb, imports="import collections")
 connect_step(nb)
 nb.step("Your documents and their folders", """
-A *document* in Arvest is a IIIF manifest: a small JSON file that brings together media (images, a video, a sound), their metadata and annotations. Here are yours, counted by folder (documents added from Arvest Learn go into a folder per corpus).
+A *document* in Arvest is a IIIF manifest: a small JSON file that brings together media (images, a video, a sound), their metadata and annotations. Here are yours, counted by folder (documents added from Arvest Learn go into a folder per corpus). `ar.get_documents(folder=…)` gives those of one folder.
 """)
 nb.code('''
-docs = my_manifests(ar)
+docs = ar.get_documents()
 print(f"{len(docs)} documents\\n")
-by_folder = collections.Counter(folder_of(d) or "(no folder)" for d in docs)
-for folder, n in sorted(by_folder.items()):
+for folder, n in sorted(collections.Counter(d.folder or "(no folder)" for d in docs).items()):
     print(f"{n:>5}  {folder}")
 ''')
-nb.step("Your media", "Media are the files themselves (uploaded, or linked from the web), from which documents are made.")
+pick_step(nb, "Choose a document", "One of your documents, to look inside.", multiple=False, what="document")
+nb.step("Read its manifest", "`get_content()` returns the manifest as a Python dict: its title, its metadata, its pages. `kind` says what it shows; `painted()` what its first page shows (for a video uploaded to Arvest, its PeerTube page); `data` its values in Arvest's Data tab.")
 nb.code('''
-media = my_media(ar)
-print(f"{len(media)} media")
-for m in media[:20]:
-    print(" ·", m.title, "→", m.get_full_url())
-''')
-nb.step("Read a document", "Choose one: the cell prints its title, its metadata and what its first page shows. `get_content()` returns the manifest as a Python dict.")
-nb.code('''
-doc = choose(docs, what="document")[0]
+doc = picker.document
 content = doc.get_content()
-print("\\nTitle:", content.get("label"))
-for entry in content.get("metadata", []):
-    label = next(iter(entry["label"].values()))[0]
-    value = next(iter(entry["value"].values()))[0]
-    print(f"  {label}: {value[:120]}")
-print("\\nIts first page shows:", painted(content).get("id"))
+print("Title:", iiif.label_of(content.get("label")))
+print("Kind:", doc.kind, "·", len(doc.pages()), "page(s)")
+for entry in content.get("metadata", [])[:12]:
+    print(f"  {iiif.label_of(entry.get('label'))}: {iiif.label_of(entry.get('value'))[:120]}")
+print("Its first page shows:", doc.media_url())
+print("Its data:", doc.data or "(none)")
+print("Annotations kept in it:", len(doc.annotations()))
 ''')
-nb.step("Open it in Arvest", "Each document has a direct address for viewing; your documents are all in your workspace.")
-nb.code(f'''
-print("This document:", doc.get_preview_url())
-print("Your documents:", "{WORKSPACE}")
+nb.step("Open it in Arvest", "Each document has its own page, open to anyone who has its address.")
+nb.code('''
+show(doc)
+print("Your documents:", ar._servers["viewer"] + "/documents")
 ''')
-next_md(nb, [("Upload media from your computer", site_nb("upload-media")), ("Link to online media", site_nb("link-online-media"))])
+next_md(nb, [("Upload files from your computer", site_nb("upload-media")), ("Link to online media", site_nb("link-online-media"))])
 
 # ------------------------------------------------------------------
-nb = notebook(id="upload-media", section="arvest", title="Upload media from your computer",
-    lead="Send a batch of image files to your Arvest media, give each a title and a description, and set their metadata.",
-    schema="upload", task="Add content", media="Images", level="Beginner", minutes=10,
-    needs="An Arvest account, a few image files",
-    steps=["Choose the files to upload", "Connect to Arvest", "Upload them", "Set their metadata"])
+nb = notebook(id="upload-media", section="arvest", title="Upload files from your computer",
+    lead="Send a batch of images, videos or sounds to Arvest: each becomes a document, in a folder, with a description and data values you choose.",
+    schema="upload", task="Add content", media="Images · Video · Audio", level="Beginner", minutes=10,
+    needs="An Arvest account, a few files (images, videos, sounds)",
+    steps=["Choose the files to upload", "Connect to Arvest", "Upload them as documents", "Give them data values"])
 setup(nb)
-nb.step("Choose your files", "The cell opens a file picker: choose images (JPEG, PNG, WebP) from your computer. They are copied into this session, in `my_files/`.")
+nb.step("Choose your files", "The cell opens a file picker: choose images (JPEG, PNG, WebP), videos (MP4, WebM, MOV) or sounds (MP3, WAV, M4A) from your computer. They are copied into this session, in `my_files/`.")
 nb.code('''
 FOLDER = "my_files"
 os.makedirs(FOLDER, exist_ok=True)
@@ -415,43 +297,40 @@ try:
 except ImportError:
     print(f"Not in Colab: put your files in {FOLDER}/")
 
-ACCEPTED = (".jpg", ".jpeg", ".png", ".webp")
+ACCEPTED = (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm", ".mov", ".m4v", ".mp3", ".wav", ".m4a", ".ogg")
 paths = sorted(os.path.join(FOLDER, f) for f in os.listdir(FOLDER) if f.lower().endswith(ACCEPTED))
-print(f"🔍 {len(paths)} images ready to upload")
+print(f"🔍 {len(paths)} files ready to upload")
 ''')
 connect_step(nb)
-nb.step("Upload them", "`add_media(path=…)` sends a file to your Arvest media and returns it; `tag()` gives it a title and description, and marks it as made by this notebook.")
+nb.step("Upload them as documents", "`add_document()` does what Arvest's own upload does: the file goes to Arvest, and a document is made to show it. They go in the folder `UPLOAD_FOLDER` of your documents.")
 nb.code('''
+UPLOAD_FOLDER = RESULTS + "/Uploads"
 uploaded = []
 for path in tqdm(paths, desc="Uploading"):
-    media_item = ar.add_media(path=path)
-    tag(media_item, title=os.path.basename(path), description="Uploaded from a notebook (Arvest Learn).")
-    uploaded.append(media_item)
-
-print(f"👏 {len(uploaded)} media in Arvest:")
-for m in uploaded:
-    print(" ·", m.get_full_url())
+    doc = ar.add_document(path, title=os.path.basename(path), description="Uploaded from a notebook (Arvest Learn).",
+                          folder=UPLOAD_FOLDER, mark=MARK)
+    if doc:
+        uploaded.append(doc)
+print(f"👏 {len(uploaded)} documents in Arvest, in {UPLOAD_FOLDER}")
+show(uploaded)
 ''')
-nb.step("Set their metadata", """
-Media have metadata fields (Dublin Core: creator, date, subject, rights…). `get_metadata()` returns them as a dict, `update_metadata()` saves it. Change the values below to yours.
+nb.step("Give them data values", """
+A document's **data** (the *Data* tab of its information in Arvest) are values of your own: a year, a place, a subject, a list of names. Arvest's Documents page filters and sorts by them, and its graph view plots them. Change the values below to yours.
 """)
 nb.code('''
-for media_item in tqdm(uploaded, desc="Metadata"):
-    meta = media_item.get_metadata()
-    meta["subject"] = "workshop"
-    meta["rights"] = "© the photographer"
-    media_item.update_metadata(meta)
-print(f"👍 Done: see them in your media, {ARVEST['workspace']}")
+for doc in tqdm(uploaded, desc="Data"):
+    doc.set_data({"subject": "workshop", "year": 2026, "rights": "© the photographer"})
+print("👍 Done: in Arvest, open a document's information › Data")
 ''')
 cleanup_step(nb, "my_files")
 next_md(nb, [("Create a IIIF manifest from your images", site_nb("create-image-manifest"))])
 
 # ------------------------------------------------------------------
 nb = notebook(id="link-online-media", section="arvest", title="Link to media that are online",
-    lead="Add images, videos (YouTube, PeerTube) and sounds that are already on the web to your Arvest media, without downloading them.",
+    lead="Make documents of images, videos (YouTube, PeerTube) and sounds that are already on the web, without downloading them.",
     schema="link-media", task="Add content", media="Images · Video", level="Beginner", minutes=5,
     needs="An Arvest account, addresses of online media you may use",
-    steps=["List the addresses", "Connect to Arvest", "Link them", "Set their metadata"])
+    steps=["List the addresses", "Connect to Arvest", "Make documents of them", "Give them data values"])
 setup(nb)
 nb.step("List the addresses", """
 Direct addresses of files (an image's `.jpg`), or of videos on YouTube or PeerTube. Only media you are allowed to use: the examples are FSA colour photographs of the Library of Congress (no known restrictions on publication).
@@ -465,22 +344,20 @@ ONLINE_MEDIA = [
 print(f"{len(ONLINE_MEDIA)} addresses")
 ''')
 connect_step(nb)
-nb.step("Link them", "`add_media(path=<address>)` with an address instead of a file links the media: Arvest keeps the address and makes a thumbnail.")
+nb.step("Make documents of them", "`add_document(<address>)` links the media (Arvest keeps the address and makes a thumbnail) and makes a document showing it.")
 nb.code('''
 linked = []
 for url in tqdm(ONLINE_MEDIA, desc="Linking"):
-    media_item = ar.add_media(path=url)
-    tag(media_item, title=url.split("/")[-1], description=f"Linked from {url}")
-    linked.append(media_item)
-print(f"👏 {len(linked)} media linked")
+    doc = ar.add_document(url, title=url.split("/")[-1], description=f"Linked from {url}", folder=RESULTS, mark=MARK)
+    if doc:
+        linked.append(doc)
+print(f"👏 {len(linked)} documents")
+show(linked)
 ''')
-nb.step("Set their metadata", "As for uploaded media: here, the source.")
+nb.step("Give them data values", "Values in each document's *Data* tab: here, where it comes from and on which terms.")
 nb.code('''
-for media_item, url in zip(linked, ONLINE_MEDIA):
-    meta = media_item.get_metadata()
-    meta["source"] = url
-    meta["rights"] = "Library of Congress: no known restrictions on publication"
-    media_item.update_metadata(meta)
+for doc, url in zip(linked, ONLINE_MEDIA):
+    doc.set_data({"source": url, "rights": "Library of Congress: no known restrictions on publication"})
 print("👍 Done")
 ''')
 cleanup_step(nb)
@@ -488,10 +365,10 @@ next_md(nb, [("Link to online IIIF manifests", site_nb("link-online-manifests"))
 
 # ------------------------------------------------------------------
 nb = notebook(id="link-online-manifests", section="arvest", title="Add IIIF manifests from libraries and museums",
-    lead="Many libraries, archives and museums publish their documents as IIIF manifests. Add some to your Arvest documents, then organise them with metadata.",
+    lead="Many libraries, archives and museums publish their documents as IIIF manifests. Add some to your Arvest documents, then organise them with a folder and data values.",
     schema="link-manifest", task="Add content", media="IIIF manifests", level="Beginner", minutes=5,
     needs="An Arvest account, addresses of IIIF manifests",
-    steps=["List the manifests", "Connect to Arvest", "Add them", "Set their metadata"])
+    steps=["List the manifests", "Connect to Arvest", "Add them", "Give them data values"])
 setup(nb)
 nb.step("List the manifests", "The address of each manifest (it usually ends in `manifest.json` or `/manifest`). Look for the IIIF logo on a library's page.")
 nb.code('''
@@ -502,25 +379,16 @@ ONLINE_MANIFESTS = [
 ]
 ''')
 connect_step(nb)
-nb.step("Add them", "`add_manifest(path=<address>)` links a manifest: it stays where it is published, and opens in Arvest.")
+nb.step("Add them", "`link_document(<address>)` links a manifest: it stays where it is published (its images keep coming from the library), and opens in Arvest. Its title is the manifest's own.")
 nb.code('''
-added = []
-for url in tqdm(ONLINE_MANIFESTS, desc="Adding"):
-    manifest = ar.add_manifest(path=url)
-    label = (requests.get(url, timeout=60).json().get("label") or url)
-    label = next(iter(label.values()))[0] if isinstance(label, dict) else (label[0] if isinstance(label, list) else label)
-    tag(manifest, title=str(label), description=f"Linked from {url}")
-    added.append(manifest)
-print(f"👏 {len(added)} manifests added")
-for m in added:
-    print(" ·", m.title, "→", m.get_preview_url())
+added = [d for d in (ar.link_document(url, folder=RESULTS, mark=MARK) for url in tqdm(ONLINE_MANIFESTS, desc="Adding")) if d]
+print(f"👏 {len(added)} documents added")
+show(added)
 ''')
-nb.step("Set their metadata", "This is the Arvest item's metadata (to find and sort your documents), not the manifest's own, which stays as its library made it.")
+nb.step("Give them data values", "Values in each document's *Data* tab (to find, sort and plot your documents), not the manifest's own metadata, which stays as its library made it.")
 nb.code('''
-for manifest in added:
-    meta = manifest.get_metadata()
-    meta["subject"] = "manuscripts"
-    manifest.update_metadata(meta)
+for doc in added:
+    doc.set_data({"subject": "manuscripts", "pages": len(doc.pages())})
 print("👍 Done")
 ''')
 cleanup_step(nb)
@@ -528,28 +396,24 @@ next_md(nb, [("Draw a network from your documents", site_nb("network-from-metada
 
 # ------------------------------------------------------------------
 nb = notebook(id="create-image-manifest", section="arvest", title="Create a IIIF manifest from an image",
-    lead="Build a IIIF manifest step by step around images of your Arvest media, with the iiif-prezi3 package, then upload it and open it in Arvest. At the end, the one-line version.",
+    lead="Build a IIIF manifest step by step around images of your Arvest documents, with the iiif-prezi3 package, then upload it and open it in Arvest. At the end, the one-line version.",
     schema="manifest", task="Add content", media="Images · IIIF manifests", level="Intermediate", minutes=20,
-    needs="An Arvest account with a few images in its media",
+    needs="An Arvest account with a few image documents",
     steps=["Connect and choose images", "Read their size", "Build the manifest: canvas, annotation page, painting annotation, thumbnail", "Upload and open it", "The quick version"])
 setup(nb, pips=[PIP_PREZI], imports=MANIFESTS + '''
-import iiif_prezi3, shutil
+import iiif_prezi3
 from PIL import Image
-mimetypes.add_type("image/webp", ".webp")
 ''')
 connect_step(nb)
-nb.step("Choose images", "Your image media: choose a few (their numbers, or words of their titles).")
-nb.code('''
-images = [m for m in my_media(ar) if (mimetypes.guess_type(m.get_full_url())[0] or "").startswith("image")]
-chosen = choose(images, what="images")
-''')
+pick_step(nb, "Choose images", "Your image documents: choose a few.", kind="image")
 nb.step("Read their size", "A IIIF canvas needs the image's width and height: the cell downloads each image into this session to measure it.")
 nb.code('''
+chosen = picker.documents
 info = {}
-for m in tqdm(chosen, desc="Measuring"):
-    path = download(m.get_full_url())
+for d in tqdm(chosen, desc="Measuring"):
+    path = d.download_media()
     with Image.open(path) as im:
-        info[m.id] = {"width": im.width, "height": im.height, "url": m.get_full_url(),
+        info[d.id] = {"width": im.width, "height": im.height, "url": d.media_url(),
                       "format": mimetypes.guess_type(path)[0] or "image/jpeg"}
 info
 ''')
@@ -560,14 +424,14 @@ A manifest holds **canvases** (pages); a canvas holds an **annotation page**, wh
 Manifest ─ Canvas ─ AnnotationPage ─ Annotation (motivation: painting) ─ body: the image
 ```
 
-The addresses (`id`) are placeholders: once the manifest is uploaded, `upload_manifest()` gives it its real address in Arvest.
+The addresses (`id`) are placeholders: once the manifest is uploaded, Arvest gives it its own address.
 """)
 nb.code('''
 manifests = {}
-for m in chosen:
-    i = info[m.id]
-    manifest = iiif_prezi3.Manifest(id=f"https://placeholder.org/{slugify(m.title)}.json", label={"en": [m.title]})
-    canvas = iiif_prezi3.Canvas(id="https://placeholder.org/canvas/1", label={"en": [m.title]}, width=i["width"], height=i["height"])
+for d in chosen:
+    i = info[d.id]
+    manifest = iiif_prezi3.Manifest(id=f"https://placeholder.org/{slugify(d.title)}.json", label={"en": [d.title]})
+    canvas = iiif_prezi3.Canvas(id="https://placeholder.org/canvas/1", label={"en": [d.title]}, width=i["width"], height=i["height"])
     page = iiif_prezi3.AnnotationPage(id="https://placeholder.org/canvas/1/page/1")
     page.items.append(iiif_prezi3.Annotation(
         id="https://placeholder.org/canvas/1/page/1/1", motivation="painting",
@@ -575,34 +439,25 @@ for m in chosen:
         body={"id": i["url"], "type": "Image", "format": i["format"], "width": i["width"], "height": i["height"]}))
     canvas.items.append(page)
     manifest.items.append(canvas)
-    if m.thumbnail_url:
-        manifest.thumbnail = [{"id": m.thumbnail_url, "type": "Image", "format": "image/webp"}]
-    manifests[m.id] = manifest
+    if d.thumbnail_url:
+        manifest.thumbnail = [{"id": d.thumbnail_url, "type": "Image", "format": "image/webp"}]
+    manifests[d.id] = manifest
 print(manifests[chosen[0].id].json(indent=2)[:1500])
 ''')
-nb.step("Upload and open them", "Each manifest is saved as a JSON file, then `upload_manifest()` (in the Setup cell) sends it with `add_manifest(path=<file>)` and gives it its address with `update_id()`.")
+nb.step("Upload and open them", "`upload_document()` sends each manifest to Arvest, which keeps it and gives it (and its pages) its own address.")
 nb.code('''
-os.makedirs("_downloads", exist_ok=True)
 made = []
-for m in tqdm(chosen, desc="Uploading"):
-    path = os.path.join("_downloads", f"{slugify(m.title)}-manifest.json")
-    with open(path, "w") as f:
-        f.write(manifests[m.id].json(indent=2))
-    added = upload_manifest(ar, path)
-    tag(added, title=f"{m.title} (manifest)", description="Made step by step in a notebook (Arvest Learn).")
-    if m.thumbnail_url:
-        added.update_thumbnail_url(m.thumbnail_url)
-    made.append(added)
-for added in made:
-    print(" ·", added.get_preview_url())
+for d in tqdm(chosen, desc="Uploading"):
+    doc = ar.upload_document(json.loads(manifests[d.id].json()), title=f"{d.title} (manifest)", folder=RESULTS, mark=MARK)
+    if doc:
+        made.append(doc)
+show(made)
 ''')
-nb.step("The quick version", "The notebook's own `manifest_for()` (in the Setup cell) does all of the above in one call, with plain Python dictionaries.")
+nb.step("The quick version", "`arvestapi.iiif.new_manifest()` does all of the above in one call, with plain Python dictionaries.")
 nb.code('''
-for m in tqdm(chosen, desc="Quick version"):
-    manifest = manifest_for(m, download(m.get_full_url()))
-    path = save_manifest(manifest, os.path.join("_downloads", f"{slugify(m.title)}-quick.json"))
-    added = tag(upload_manifest(ar, path), title=f"{m.title} (quick manifest)")
-    print(" ·", added.get_preview_url())
+for d in tqdm(chosen, desc="Quick version"):
+    manifest = new_manifest(d.title, info[d.id]["url"], {k: v for k, v in info[d.id].items() if k != "url"} | {"type": "Image"}, thumbnail=d.thumbnail_url)
+    show(ar.upload_document(manifest, title=f"{d.title} (quick manifest)", folder=RESULTS, mark=MARK))
 ''')
 cleanup_step(nb)
 next_md(nb, [("Lay images out by similarity", site_nb("image-embeddings-projection"))])
@@ -644,25 +499,32 @@ from sklearn.cluster import KMeans
 ''' + PROJECTION)
 connect_step(nb)
 nb.step("Choose the images", f"""
-**Either** documents of your Arvest (for instance a folder you filled from Arvest Learn: their first image is used), **or** the example: 60 FSA colour photographs of the Library of Congress, free to use. Set `USE_EXAMPLE`.
+**Either** your image documents (for instance a folder you filled from Arvest Learn: their first image is used), **or** the example: 60 FSA colour photographs of the Library of Congress, free to use. Set `USE_EXAMPLE`, run the cell, and (for your own) choose them in the list.
 
 Images from the Archives nationales cannot be downloaded by a program (their site asks so): for those, see the PictorIA notebooks.
 """)
-nb.code(f'''
+nb.code('''
 USE_EXAMPLE = True
 
+picker = None if USE_EXAMPLE else pick_documents(ar, kind="image")
+picker
+''')
+nb.code(f'''
 if USE_EXAMPLE:
     records = requests.get("{RAW}/data/collections/fsa/corpus/fsa-color.json", timeout=60).json()["records"][:60]
     corpus = [{{"title": r["t"], "image": r["tn"], "manifest": None}} for r in records]
 else:
-    docs = choose(my_manifests(ar), label=lambda d: f"{{folder_of(d)}} · {{d.title}}")
-    corpus = [{{"title": d.title, "image": painted(d.get_content()).get("id"), "manifest": d.get_full_url()}} for d in docs]
-    corpus = [c for c in corpus if c["image"] and not any(h in c["image"] for h in NO_ROBOTS)]
+    corpus = [{{"title": d.title, "doc": d, "manifest": d.get_full_url()}} for d in picker.documents]
 
-paths = []
+paths, kept = [], []
 for c in tqdm(corpus, desc="Downloading"):
-    paths.append(download(c["image"]))
+    try:
+        paths.append(c["doc"].download_media() if "doc" in c else download(c["image"]))
+        kept.append(c)
+    except arvestapi.NotDownloadable as e:   # e.g. a library that asks programs not to download
+        print("⏭️", c["title"], "·", e)
     time.sleep(0.4)   # gently: one image at a time
+corpus = kept
 print(f"🖼️ {{len(paths)}} images")
 ''')
 nb.step("Compute their embeddings", "The Distant Viewing Toolkit's `AnnoEmbed` gives each image a vector (its model is downloaded the first time). They are saved in `embeddings.npy`, not to compute them twice.")
@@ -702,40 +564,33 @@ picture.save("projection.jpg", quality=88)
 picture.resize((800, 800))
 ''')
 nb.step("Make it a document in Arvest", """
-The map goes to your media; a manifest is made around it, with an annotation on each image. When an image is one of your documents, its annotation links to it: in Arvest, a click on the image opens it.
+The map becomes a document of your Arvest, with an annotation on each image (its title and group, as tags). When an image is one of your documents, its annotation links to it: in Arvest, a click opens it.
 """)
 nb.code('''
-picture_media = tag(ar.add_media(path="projection.jpg"), title="Projection by likeness", description="Images laid out by their embeddings (Arvest Learn).")
-manifest = manifest_for(picture_media, "projection.jpg")
-for c, box, g in zip(corpus, boxes, groups):
-    annotate(manifest, f"<p><strong>{c['title']}</strong><br>group {g + 1}</p>", xywh=box, link=c["manifest"])
-save_manifest(manifest, "projection-manifest.json")
-document = tag(upload_manifest(ar, "projection-manifest.json"), title="Projection by likeness")
-print("👍 Open it:", document.get_preview_url())
+notes = [annotation(f"<p><strong>{c['title']}</strong></p>", canvas=0, xywh=box, tags=[f"group {g + 1}"],
+                    kind="link" if c["manifest"] else "comment", link=c["manifest"])
+         for c, box, g in zip(corpus, boxes, groups)]
+document = save_result(ar, "projection.jpg", "Projection by likeness", notes,
+                       description=f"{len(corpus)} images laid out by their embeddings ({METHOD}), {GROUPS} groups.")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Group a video's frames", site_nb("video-frames-clustering")), ("PictorIA: group émigrés' documents that look alike", site_nb("pictoria-emigres-similar"))])
 
 # ------------------------------------------------------------------
 VIDEO_CHOICE = '''
-def is_video(m):
-    url = m.get_full_url() or ""
-    return url.lower().endswith((".mp4", ".mov", ".webm", ".m4v", ".mkv")) or "video" in (getattr(m, "media_types", "") or "")
-
-videos = [m for m in my_media(ar) if is_video(m)]
-video = choose(videos, what="video")[0]
-video_path = download(video.get_full_url())
-print("🎞️", video_path)
+video = picker.document
+video_path = video.download_media()   # a video uploaded to Arvest is on PeerTube: this gets its file
+print("🎞️", video.title, "→", video_path)
 '''
 
 nb = notebook(id="video-shot-decomposition", section="workflows", title="Cut a video into shots",
     lead="Find where the shots of a video change with a model, then make them timed annotations on the video in Arvest: a table of contents to jump from shot to shot.",
     schema="shots", task="Segment", media="Video", level="Intermediate", minutes=15,
-    needs="An Arvest account with a video uploaded to its media (a file, not a YouTube link: YouTube's terms forbid downloading)",
-    steps=["Choose a video", "Detect its shots", "Annotate the video with them", "Open it in Arvest"])
+    needs="An Arvest account with a video document (uploaded to Arvest, or a link to a file or a PeerTube video: not YouTube, whose terms forbid downloading)",
+    steps=["Choose a video", "Detect its shots", "Annotate a copy of it with them", "Open it in Arvest"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + "import dvt")
 connect_step(nb)
-nb.step("Choose a video", "Your video media. It is downloaded into this session to be analysed.")
+pick_step(nb, "Choose a video", "One of your video documents. It is downloaded into this session to be analysed.", kind="video", multiple=False, what="video")
 nb.code(VIDEO_CHOICE)
 nb.step("Detect its shots", "The Distant Viewing Toolkit's `AnnoShotBreaks` finds the cuts; frames become seconds with the video's frame rate.")
 nb.code('''
@@ -746,19 +601,17 @@ print(f"👍 {len(shots)} shots")
 for n, (a, b) in enumerate(shots[:10], 1):
     print(f"  shot {n}: {a:7.2f} – {b:7.2f} s")
 ''')
-nb.step("Annotate the video", "A manifest around the video, with one timed annotation per shot.")
+nb.step("Annotate a copy of the video", "Your document stays as it is: a copy gets one timed annotation per shot, marked as a program's results (Arvest shows them as proposals to check, keep or delete).")
 nb.code('''
-manifest = manifest_for(video, video_path)
-for n, (a, b) in enumerate(shots, 1):
-    annotate(manifest, f"<p><strong>Shot {n}</strong><br><em>{a:.2f} – {b:.2f} s</em></p>", t=(round(a, 3), round(b, 3)))
-path = save_manifest(manifest, f"_downloads/{slugify(video.title)}-shots.json")
+notes = [annotation(f"<p><strong>Shot {n}</strong></p>", canvas=0, t=(round(a, 3), round(b, 3)), kind="machine",
+                    machine="Distant Viewing Toolkit (AnnoShotBreaks)", tags=["shot"])
+         for n, (a, b) in enumerate(shots, 1)]
+document = video.copy(title=f"{video.title} (shots)", folder=RESULTS, data={"shots": len(shots)}, mark=MARK)
+document.add_annotations(notes)
 ''')
-nb.step("Open it in Arvest")
+nb.step("Open it in Arvest", "Its annotations make a table of contents: a click on a shot jumps to it.")
 nb.code('''
-document = tag(upload_manifest(ar, path), title=f"{video.title} (shots)", description="Shots found by a model (Arvest Learn).")
-if video.thumbnail_url:
-    document.update_thumbnail_url(video.thumbnail_url)
-print("👍 Open it:", document.get_preview_url())
+show(document)
 ''')
 cleanup_step(nb)
 next_md(nb, [("Transcribe its speech", site_nb("speech-recognition")), ("Group its frames", site_nb("video-frames-clustering"))])
@@ -767,7 +620,7 @@ next_md(nb, [("Transcribe its speech", site_nb("speech-recognition")), ("Group i
 nb = notebook(id="video-frames-clustering", section="workflows", title="Group the frames of videos",
     lead="Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. Each frame links back to its video in Arvest.",
     schema="frames", task="Compare & group", media="Video", level="Advanced", minutes=30,
-    needs="An Arvest account with video documents whose video is a file (uploaded to Arvest, or a direct link)",
+    needs="An Arvest account with video documents (uploaded to Arvest, or links to files or PeerTube videos)",
     steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Draw the map", "Make it a document in Arvest"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
@@ -777,14 +630,15 @@ from sklearn.manifold import TSNE
 from sklearn.cluster import KMeans
 ''' + PROJECTION)
 connect_step(nb)
-nb.step("Choose videos", "Your documents that show a video (several recordings of a same work make a good comparison).")
+pick_step(nb, "Choose videos", "Your video documents (several recordings of a same work make a good comparison).", kind="video", what="videos")
 nb.code('''
-docs = [d for d in my_manifests(ar) if painted(d.get_content()).get("type") == "Video"]
-chosen = choose(docs, what="video documents")
 videos = {}
-for d in tqdm(chosen, desc="Downloading"):
-    url = painted(d.get_content())["id"]
-    videos[d.title] = {"path": download(url), "manifest": d.get_full_url()}
+for d in tqdm(picker.documents, desc="Downloading"):
+    try:
+        videos[d.title] = {"path": d.download_media(), "manifest": d.get_full_url()}
+    except arvestapi.NotDownloadable as e:
+        print("⏭️", d.title, "·", e)
+print(f"🎞️ {len(videos)} videos")
 ''')
 nb.step("Take their frames", "One frame every `EVERY` seconds, saved in `_frames/`.")
 nb.code('''
@@ -825,23 +679,21 @@ picture.resize((800, 800))
 ''')
 nb.step("Make it a document in Arvest", "Each frame's annotation says its video and time, and links to the video's document.")
 nb.code('''
-picture_media = tag(ar.add_media(path="frames-projection.jpg"), title="Frames by likeness")
-manifest = manifest_for(picture_media, "frames-projection.jpg")
-for fr, box, g in zip(frames, boxes, groups):
-    annotate(manifest, f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s · group {g + 1}</p>", xywh=box, link=fr["manifest"])
-save_manifest(manifest, "frames-manifest.json")
-document = tag(upload_manifest(ar, "frames-manifest.json"), title="Frames by likeness")
-print("👍 Open it:", document.get_preview_url())
+notes = [annotation(f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s</p>", canvas=0, xywh=box, tags=[f"group {g + 1}"],
+                    kind="link", link=fr["manifest"])
+         for fr, box, g in zip(frames, boxes, groups)]
+document = save_result(ar, "frames-projection.jpg", "Frames by likeness", notes,
+                       description=f"{len(frames)} frames of {len(videos)} videos, one every {EVERY} s, in {GROUPS} groups.")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
 
 # ------------------------------------------------------------------
 nb = notebook(id="speech-recognition", section="workflows", title="Transcribe what is said in a video",
-    lead="Recognise the words spoken in a video or a sound with Vosk, a speech model that runs in the notebook, and put each word on the video's timeline in Arvest.",
+    lead="Recognise the words spoken in a video or a sound with Vosk, a speech model that runs in the notebook, and put what is said, phrase by phrase, on the video's timeline in Arvest.",
     schema="speech", task="Transcribe", media="Video · Audio", level="Intermediate", minutes=20,
-    needs="An Arvest account with a video or a sound uploaded to its media",
-    steps=["Choose the model of the language spoken", "Choose a video", "Prepare its sound", "Recognise the words", "Annotate the video with them"])
+    needs="An Arvest account with a video or a sound document (uploaded to Arvest, or a link to a file or a PeerTube video)",
+    steps=["Choose the model of the language spoken", "Choose a video", "Prepare its sound", "Recognise the words", "Annotate a copy of the video with them"])
 setup(nb, pips=['need(("vosk", "vosk"), ("librosa", "librosa"), ("scipy", "scipy"), ("cv2", "opencv-python"))',
                 'import shutil\nif not shutil.which("ffmpeg"):   # Colab: install it; elsewhere: install ffmpeg yourself (macOS: brew install ffmpeg)\n    subprocess.run(["apt-get", "-qq", "install", "-y", "ffmpeg"], check=True)'],
       imports=MANIFESTS + '''
@@ -859,7 +711,7 @@ model = vosk.Model(f"models/{MODEL}")
 print("👍 Model ready")
 ''')
 connect_step(nb)
-nb.step("Choose a video", "")
+pick_step(nb, "Choose a video", "One of your video or sound documents.", kind=["video", "audio"], multiple=False, what="video")
 nb.code(VIDEO_CHOICE)
 nb.step("Prepare its sound", "Vosk reads mono 16 kHz sound: ffmpeg extracts it, then a light noise reduction and a normalisation help it.")
 nb.code('''
@@ -886,14 +738,31 @@ words += json.loads(recognizer.FinalResult()).get("result", [])
 print(f"👍 {len(words)} words\\n")
 print(" ".join(w["word"] for w in words)[:1500])
 ''')
-nb.step("Annotate the video", "One timed annotation per word: in Arvest, they scroll with the video.")
+nb.step("Group the words into phrases", "A word alone is too short to read on a timeline: words follow one another into a phrase until a silence longer than `PAUSE` seconds, or `LONGEST` seconds.")
 nb.code('''
-manifest = manifest_for(video, video_path)
+PAUSE, LONGEST = 0.6, 8
+phrases = []
 for w in words:
-    annotate(manifest, f"<p><strong>{w['word']}</strong><br>confidence {w['conf']:.2f}</p>", t=(round(w["start"], 2), round(w["end"], 2)))
-path = save_manifest(manifest, f"_downloads/{slugify(video.title)}-speech.json")
-document = tag(upload_manifest(ar, path), title=f"{video.title} (speech)", description="Words recognised by Vosk (Arvest Learn).")
-print("👍 Open it:", document.get_preview_url())
+    last = phrases[-1] if phrases else None
+    if last and w["start"] - last["end"] < PAUSE and w["end"] - last["start"] < LONGEST:
+        last["words"].append(w); last["end"] = w["end"]
+    else:
+        phrases.append({"start": w["start"], "end": w["end"], "words": [w]})
+for p in phrases:
+    p["text"] = " ".join(w["word"] for w in p["words"])
+    p["conf"] = sum(w["conf"] for w in p["words"]) / len(p["words"])
+print(f"👍 {len(phrases)} phrases\\n")
+for p in phrases[:8]:
+    print(f"{p['start']:7.1f} s  {p['text']}")
+''')
+nb.step("Annotate a copy of the video", "One transcription per phrase, on a copy of your document, marked as a program's results with their confidence: in Arvest they scroll with the video, to check and correct.")
+nb.code('''
+notes = [annotation(p["text"], canvas=0, t=(round(p["start"], 2), round(p["end"], 2)), kind="machine", machine=f"Vosk ({MODEL})",
+                    confidence=round(p["conf"], 2), language=MODEL.split("-")[3] if MODEL.count("-") >= 3 else None)
+         for p in phrases]
+document = video.copy(title=f"{video.title} (speech)", folder=RESULTS, data={"phrases": len(phrases)}, mark=MARK)
+document.add_annotations(notes)
+show(document)
 ''')
 cleanup_step(nb)
 next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
@@ -909,27 +778,34 @@ import networkx as nx, matplotlib.pyplot as plt
 from PIL import Image, ImageDraw
 ''')
 connect_step(nb)
-nb.step("Choose documents", "A folder is a good start (its documents share a corpus).")
+pick_step(nb, "Choose documents", "A folder is a good start (its documents share a corpus): choose it in the menu, then *Choose all shown*.")
 nb.code('''
-docs = choose(my_manifests(ar), label=lambda d: f"{folder_of(d) or '-'} · {d.title}")
+docs = picker.documents
 contents = {d.id: d.get_content() for d in tqdm(docs, desc="Reading")}
 ''')
 nb.step("Build the network", """
-Nodes: the documents, their folders, and the values of one metadata field of their manifests (`FIELD`: *Lieux*, *Personnes*, *Sujets* for Arvest Learn's corpora). Edges: a document to its folder and to its values; a folder to the folder it is in.
+Nodes: the documents, their folders, and the values of one field (`FIELD`): one of their manifests' metadata (*Lieux*, *Personnes*, *Sujets* for Arvest Learn's corpora) or of their Arvest data. Edges: a document to its folder and to its values; a folder to the folder it is in.
 """)
 nb.code('''
 FIELD = "Lieux"
 
-def field(content, label):
-    for e in content.get("metadata", []):
-        if label in sum(e.get("label", {}).values(), []):
-            return [v.strip() for v in sum(e.get("value", {}).values(), [])[0].split(";") if v.strip()]
-    return []
+def field(doc, content, label):
+    """The values of a field: the document's data in Arvest, else its manifest's metadata (values split on ;)."""
+    value = doc.data.get(label)
+    if value is None:
+        for e in content.get("metadata", []):
+            if iiif.label_of(e.get("label")) == label:
+                value = iiif.label_of(e.get("value"))
+                break
+    if value is None:
+        return []
+    values = value if isinstance(value, list) else str(value).split(";")
+    return [str(v).strip() for v in values if str(v).strip()]
 
 G = nx.Graph()
 for d in docs:
     G.add_node(d.id, kind="document", label=d.title, manifest=d.get_full_url())
-    folder = folder_of(d)
+    folder = d.folder
     if folder:
         G.add_node(folder, kind="folder", label=folder.split("/")[-1])
         G.add_edge(d.id, folder)
@@ -937,7 +813,7 @@ for d in docs:
         if parent:
             G.add_node(parent, kind="folder", label=parent.split("/")[-1])
             G.add_edge(folder, parent)
-    for value in field(contents[d.id], FIELD):
+    for value in field(d, contents[d.id], FIELD):
         G.add_node(f"{FIELD}:{value}", kind="value", label=value)
         G.add_edge(d.id, f"{FIELD}:{value}")
 print(G)
@@ -973,14 +849,12 @@ for n in G:
     boxes[n] = {"x": int(x - r), "y": int(y - r), "w": 2 * r, "h": 2 * r}
 img.save("network.png")
 
-picture = tag(ar.add_media(path="network.png"), title="Network of documents")
-manifest = manifest_for(picture, "network.png")
-for n in G:
-    if G.nodes[n]["kind"] == "document":
-        annotate(manifest, f"<p><strong>{G.nodes[n]['label']}</strong></p>", xywh=boxes[n], link=G.nodes[n]["manifest"])
-save_manifest(manifest, "network-manifest.json")
-document = tag(upload_manifest(ar, "network-manifest.json"), title="Network of documents")
-print("👍 Open it:", document.get_preview_url())
+notes = [annotation(f"<p><strong>{G.nodes[n]['label']}</strong></p>", canvas=0, xywh=boxes[n], kind="link", link=G.nodes[n]["manifest"])
+         for n in G if G.nodes[n]["kind"] == "document"]
+notes += [annotation(f"<p>{G.nodes[n]['label']}</p>", canvas=0, xywh=boxes[n], kind="tag", tags=[G.nodes[n]["label"]])
+          for n in G if G.nodes[n]["kind"] == "value"]
+document = save_result(ar, "network.png", f"Network of documents ({FIELD})", notes,
+                       description=f"{len(docs)} documents, their folders and their {FIELD}.")
 ''')
 cleanup_step(nb)
 
@@ -1008,6 +882,7 @@ def load(corpus_id):
         df[col] = df[col].fillna("") if col in df else ""
     for col in ("path", "images", "places", "people", "subjects"):
         df[col] = df[col].apply(lambda v: v if isinstance(v, list) else []) if col in df else [[] for _ in range(len(df))]
+    df["key"] = df["finding_aid"] + "/" + df["id"]   # a record's id is unique only within its finding aid
     return df
 
 def fold(s):
@@ -1017,18 +892,14 @@ def fold(s):
 
 PICTORIA_WRITE = '''
 def record_id(content):
-    """The Archives nationales record a document was made from (its homepage: …/UD/<aid>/<id>)."""
+    """The Archives nationales record a document was made from, as "<finding aid>/<id>" (its homepage: …/UD/<aid>/<id>)."""
     for page in content.get("homepage", []):
-        return page.get("id", "").rstrip("/").split("/")[-1]
+        return "/".join(page.get("id", "").rstrip("/").split("/")[-2:])
     return None
 
-def set_metadata(manifest, label, value):
-    """Adds (or replaces) one label/value in the document's IIIF metadata: Arvest shows it beside the document."""
-    content = manifest.get_content()
-    entries = [e for e in content.get("metadata", []) if label not in sum(e.get("label", {}).values(), [])]
-    entries.append({"label": {"fr": [label]}, "value": {"fr": [value]}})
-    content["metadata"] = entries
-    return manifest.update_content(content) is not None
+def image_names(content):
+    """The file names (without -medium.jpg) of the images a document shows, page by page."""
+    return [re.sub(r"-medium\\.jpg$", "", (b.get("id") or "").split("/")[-1]) for b in iiif.painted_all(content)]
 '''
 
 UPLOAD_AN = '''
@@ -1087,19 +958,19 @@ def pictoria_back(nb, folder_word, value_code, label, text=""):
     nb.md(f"""
 ## Back in Arvest
 
-{dedent(text) or "Add the result to the documents of this corpus that you added to your Arvest from Arvest Learn: it shows in each one's information, beside the document."}
+{dedent(text) or "Add the result to the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*)."} It goes into each document's **Data** (*{label}*): on Arvest's Documents page, filter and sort by it, or plot it in the graph view.
 """)
     nb.code(f'''
 ar = connect()
-docs = [d for d in my_manifests(ar, "PictorIA/") if "{folder_word}" in folder_of(d)]
+docs = [d for d in ar.get_documents(folder="PictorIA") if "{folder_word}" in d.folder]
 print(f"{{len(docs)}} documents of this corpus in your Arvest")
 done = 0
 for d in tqdm(docs, desc="Updating"):
-    content = d.get_content()
+    content = d.get_content() or {{}}
 {textwrap.indent(dedent(value_code), "    ")}
-    if value and set_metadata(d, "{label}", value):
+    if value and d.set_data({{"{label}": value}}):
         done += 1
-print(f"👍 {{done}} documents updated: open them in Arvest, {WORKSPACE}")
+print(f"👍 {{done}} documents updated: in Arvest, Documents › {{docs[0].folder if docs else 'PictorIA'}}")
 ''')
 
 
@@ -1142,7 +1013,7 @@ to_read[["title", "cote", "notice"]].head(10)
 ''')
 pictoria_back(nb, "Plans cadastraux", '''
 rid = record_id(content)
-hit = cadastre[cadastre["id"] == rid]
+hit = cadastre[cadastre["key"] == rid]
 value = hit["mentions"].iloc[0] if len(hit) else ""
 ''', "Mentions (liste fermée)")
 
@@ -1168,7 +1039,7 @@ for _, r in iad.iterrows():
     for m in PERSON.finditer(r["note"]):
         f = {k: (v or "").strip() for k, v in m.groupdict().items()}
         f["civil"] = f["civil"].split(" ")[0]   # "décédé", "mariée", "veuve"… (what follows is another note)
-        rows.append({"record": r["id"], "cote": r["cote"], "date": r["date"], "n": int(m.group(1)), **f})
+        rows.append({"record": r["key"], "cote": r["cote"], "date": r["date"], "n": int(m.group(1)), **f})
 people = pd.DataFrame(rows)
 print(f"{len(people)} people in {people['record'].nunique()} inventories")
 people.head(8)
@@ -1191,7 +1062,7 @@ def expected_words(record):
     return sorted(words)
 
 sample = people["record"].iloc[0]
-print(iad.set_index("id").loc[sample, "title"])
+print(iad.set_index("key").loc[sample, "title"])
 print(expected_words(sample))
 ''')
 pictoria_back(nb, "Inventaires", '''
@@ -1233,7 +1104,7 @@ thin[["title", "date", "cote", "Carrière"]].head(10)
 ''')
 pictoria_back(nb, "ecclésiastiques", '''
 rid = record_id(content)
-hit = perigueux[perigueux["id"] == rid]
+hit = perigueux[perigueux["key"] == rid]
 value = ("À lire sur la fiche : date de naissance" + ("" if len(hit) and isinstance(hit["Observations"].iloc[0], str) else ", renseignements")) if len(hit) else ""
 ''', "À compléter (fiche)")
 
@@ -1276,7 +1147,7 @@ print(f"Agreement with the titles: {scores['title agrees'].mean():.0%}")
 scores[["best", "title", "title agrees"]]
 ''')
 pictoria_back(nb, "Photographies de la région", '''
-name = re.sub(r"-medium\\.jpg$", "", (painted(content).get("id") or "").split("/")[-1])
+name = (image_names(content) or [""])[0]
 value = f"{scores.loc[name, 'best']} ({scores.loc[name, 'score']:.2f})" if name in scores.index else ""
 ''', "Objet (CLIP, liste fermée)")
 
@@ -1321,7 +1192,7 @@ for ax, name in zip(axes[0], unsure):
 plt.show()
 ''')
 pictoria_back(nb, "Lapie", '''
-name = re.sub(r"-medium\\.jpg$", "", (painted(content).get("id") or "").split("/")[-1])
+name = (image_names(content) or [""])[0]
 value = f"{types.loc[name, 'type']} ({types.loc[name, 'score']:.2f})" if name in types.index else ""
 ''', "Type de lieu (CLIP)")
 
@@ -1362,7 +1233,7 @@ for g in range(GROUPS):
 NAMES = {}   # e.g. {1: "en-tête illustré", 3: "certificat imprimé"}
 ''')
 pictoria_back(nb, "émigrés", '''
-names = [re.sub(r"-medium\\.jpg$", "", (c["items"][0]["items"][0].get("body") or {}).get("id", "").split("/")[-1]) for c in content.get("items", []) if c.get("items")]
+names = image_names(content)
 found = sorted({NAMES.get(groups[i] + 1, f"groupe {groups[i] + 1}") for i, p in enumerate(paths) if image_name(p) in names})
 value = ", ".join(found)
 ''', "Types de documents (similarité)", "Each document of this corpus in your Arvest gets the groups of its pages that you uploaded.")
@@ -1394,7 +1265,7 @@ for corpus, sub in films.groupby("corpus"):
 nb.md(f"""
 ## With the films' files
 
-When the Archives nationales provide a film: upload it to your Arvest media, then [cut it into shots]({site_nb("video-shot-decomposition")}), [transcribe its commentary]({site_nb("speech-recognition")}) or [group its frames]({site_nb("video-frames-clustering")}).
+When the Archives nationales provide a film: upload it to your Arvest documents, then [cut it into shots]({site_nb("video-shot-decomposition")}), [transcribe its commentary]({site_nb("speech-recognition")}) or [group its frames]({site_nb("video-frames-clustering")}).
 """)
 
 # ================================================================== FSA
@@ -1404,7 +1275,7 @@ nb = notebook(id="fsa-colour-palettes", section="fsa", collection="fsa", corpus=
     lead="The FSA and OWI's colour transparencies (1939-1944) are among the first documentary colour photographs of the United States. Measure each one's palette, then compare palettes by year and by state.",
     schema="palette", task="Measure", media="Images", level="Beginner", minutes=15,
     needs="Nothing to start (the images are free to use); an Arvest account for the last step",
-    steps=["Load the corpus", "Download the images (gently)", "Measure each palette", "Compare by year and by state", "Add the palettes to your Arvest documents"])
+    steps=["Load the corpus", "Download the images (gently)", "Measure each palette", "Compare by year and by state", "Add the palettes to your Arvest documents' data"])
 setup(nb, pips=['need(("sklearn", "scikit-learn"), ("matplotlib", "matplotlib"))'], imports=f'''
 import pandas as pd, numpy as np, matplotlib.pyplot as plt
 from PIL import Image
@@ -1457,18 +1328,19 @@ print(sub.groupby("state")["warmth"].agg(["mean", "count"]).sort_values("count",
 nb.md("""
 ## Back in Arvest
 
-The palettes of the photographs you added to your Arvest from Arvest Learn (folder *FSA-OWI*) go into their information, as colour codes.
+The palettes of the photographs you added to your Arvest from Arvest Learn (folder *FSA-OWI*) go into their **Data**: the main colours (as codes) and their warmth, a number Arvest's graph view can plot.
 """)
 nb.code(f'''
 ar = connect()
-hexes = {{u: " ".join("#%02x%02x%02x" % tuple(c) for c in colours) for u, (colours, _) in zip(fsa["page"], palettes)}}
+measured = {{u: (["#%02x%02x%02x" % tuple(c) for c in colours], round(warmth(colours, shares), 3))
+            for u, (colours, shares) in zip(fsa["page"], palettes)}}
 done = 0
-for d in tqdm(my_manifests(ar, "FSA-OWI/"), desc="Updating"):
-    content = d.get_content()
+for d in tqdm(ar.get_documents(folder="FSA-OWI"), desc="Updating"):
+    content = d.get_content() or {{}}
     page = next((h.get("id") for h in content.get("homepage", [])), None)
-    if page in hexes and set_metadata(d, "Palette", hexes[page]):
+    if page in measured and d.set_data({{"palette": measured[page][0], "warmth": measured[page][1]}}):
         done += 1
-print(f"👍 {{done}} documents updated: {WORKSPACE}")
+print(f"👍 {{done}} documents updated: in Arvest, Documents › FSA-OWI (graph view: warmth by date)")
 ''')
 cleanup_step(nb)
 

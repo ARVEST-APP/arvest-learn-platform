@@ -72,6 +72,7 @@ python3 -I tools/make_notebooks.py       # the notebooks and notebooks/catalogue
 node --test tests/                                     # search, filters, counts, sorting
 python3 -I tests/test_build.py                         # reading the sources
 node --experimental-websocket tests/browser/check.mjs  # the pages in a headless Chrome
+.venv/bin/python tests/notebooks_local.py              # the notebooks, against a local Arvest (docs/notebooks.md)
 ```
 
 The browser check's Chrome reaches nothing outside the machine: Arvest and the sources' sites

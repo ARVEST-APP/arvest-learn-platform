@@ -38,7 +38,7 @@
    "id": "connect-and-explore",
    "section": "arvest",
    "title": "Connect to Arvest and look around",
-   "about": "Log in to your Arvest account from Python, list your documents and media, see the folders you keep them in, and read a document's IIIF manifest: the first steps of every other notebook.",
+   "about": "Log in to your Arvest account from Python, see your documents by folder and by kind, choose one and read its IIIF manifest: the first steps of every other notebook.",
    "schema": "notebooks/schemas/account.svg",
    "task": "Get started",
    "media": "Any",
@@ -47,9 +47,9 @@
    "needs": "An Arvest account ([arvest.app](https://arvest.app))",
    "steps": [
     "Connect to Arvest",
-    "List your documents and their folders",
-    "List your media",
-    "Read a document's manifest",
+    "Your documents and their folders",
+    "Choose a document",
+    "Read its manifest",
     "Open it in Arvest"
    ],
    "collection": null,
@@ -59,12 +59,12 @@
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/connect-and-explore.ipynb",
    "fr": {
     "title": "Se connecter à Arvest et faire le tour",
-    "about": "Vous connecter à votre compte Arvest depuis Python, lister vos documents et vos médias, voir les dossiers où vous les rangez et lire le manifeste IIIF d'un document : les premières étapes de tous les autres notebooks.",
+    "about": "Vous connecter à votre compte Arvest depuis Python, voir vos documents par dossier et par nature, en choisir un et lire son manifeste IIIF : les premières étapes de tous les autres notebooks.",
     "steps": [
      "Se connecter à Arvest",
-     "Lister vos documents et leurs dossiers",
-     "Lister vos médias",
-     "Lire le manifeste d'un document",
+     "Vos documents et leurs dossiers",
+     "Choisir un document",
+     "Lire son manifeste",
      "L'ouvrir dans Arvest"
     ],
     "task": "Premiers pas",
@@ -76,19 +76,19 @@
   {
    "id": "upload-media",
    "section": "arvest",
-   "title": "Upload media from your computer",
-   "about": "Send a batch of image files to your Arvest media, give each a title and a description, and set their metadata.",
+   "title": "Upload files from your computer",
+   "about": "Send a batch of images, videos or sounds to Arvest: each becomes a document, in a folder, with a description and data values you choose.",
    "schema": "notebooks/schemas/upload.svg",
    "task": "Add content",
-   "media": "Images",
+   "media": "Images · Video · Audio",
    "level": "Beginner",
    "minutes": 10,
-   "needs": "An Arvest account, a few image files",
+   "needs": "An Arvest account, a few files (images, videos, sounds)",
    "steps": [
     "Choose the files to upload",
     "Connect to Arvest",
-    "Upload them",
-    "Set their metadata"
+    "Upload them as documents",
+    "Give them data values"
    ],
    "collection": null,
    "corpus": null,
@@ -96,25 +96,25 @@
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/upload-media.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/upload-media.ipynb",
    "fr": {
-    "title": "Téléverser des médias depuis votre ordinateur",
-    "about": "Envoyer un lot de fichiers image dans vos médias Arvest, donner à chacun un titre et une description, et renseigner leurs métadonnées.",
+    "title": "Téléverser des fichiers depuis votre ordinateur",
+    "about": "Envoyer un lot d'images, de vidéos ou de sons dans Arvest : chacun devient un document, dans un dossier, avec une description et des données que vous choisissez.",
     "steps": [
      "Choisir les fichiers à téléverser",
      "Se connecter à Arvest",
-     "Les téléverser",
-     "Renseigner leurs métadonnées"
+     "En faire des documents",
+     "Leur donner des données"
     ],
     "task": "Ajouter des contenus",
-    "media": "Images",
+    "media": "Images · Vidéo · Son",
     "level": "Débutant",
-    "needs": "Un compte Arvest, quelques fichiers image"
+    "needs": "Un compte Arvest, quelques fichiers (images, vidéos, sons)"
    }
   },
   {
    "id": "link-online-media",
    "section": "arvest",
    "title": "Link to media that are online",
-   "about": "Add images, videos (YouTube, PeerTube) and sounds that are already on the web to your Arvest media, without downloading them.",
+   "about": "Make documents of images, videos (YouTube, PeerTube) and sounds that are already on the web, without downloading them.",
    "schema": "notebooks/schemas/link-media.svg",
    "task": "Add content",
    "media": "Images · Video",
@@ -124,8 +124,8 @@
    "steps": [
     "List the addresses",
     "Connect to Arvest",
-    "Link them",
-    "Set their metadata"
+    "Make documents of them",
+    "Give them data values"
    ],
    "collection": null,
    "corpus": null,
@@ -134,12 +134,12 @@
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/link-online-media.ipynb",
    "fr": {
     "title": "Lier des médias déjà en ligne",
-    "about": "Ajouter à vos médias Arvest des images, des vidéos (YouTube, PeerTube) et des sons déjà sur le web, sans les télécharger.",
+    "about": "Faire des documents d'images, de vidéos (YouTube, PeerTube) et de sons déjà sur le web, sans les télécharger.",
     "steps": [
      "Lister les adresses",
      "Se connecter à Arvest",
-     "Les lier",
-     "Renseigner leurs métadonnées"
+     "En faire des documents",
+     "Leur donner des données"
     ],
     "task": "Ajouter des contenus",
     "media": "Images · Vidéo",
@@ -151,7 +151,7 @@
    "id": "link-online-manifests",
    "section": "arvest",
    "title": "Add IIIF manifests from libraries and museums",
-   "about": "Many libraries, archives and museums publish their documents as IIIF manifests. Add some to your Arvest documents, then organise them with metadata.",
+   "about": "Many libraries, archives and museums publish their documents as IIIF manifests. Add some to your Arvest documents, then organise them with a folder and data values.",
    "schema": "notebooks/schemas/link-manifest.svg",
    "task": "Add content",
    "media": "IIIF manifests",
@@ -162,7 +162,7 @@
     "List the manifests",
     "Connect to Arvest",
     "Add them",
-    "Set their metadata"
+    "Give them data values"
    ],
    "collection": null,
    "corpus": null,
@@ -171,12 +171,12 @@
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/link-online-manifests.ipynb",
    "fr": {
     "title": "Ajouter des manifestes IIIF de bibliothèques et de musées",
-    "about": "Beaucoup de bibliothèques, de services d'archives et de musées publient leurs documents sous forme de manifestes IIIF. Ajoutez-en à vos documents Arvest, puis organisez-les avec des métadonnées.",
+    "about": "Beaucoup de bibliothèques, de services d'archives et de musées publient leurs documents sous forme de manifestes IIIF. Ajoutez-en à vos documents Arvest, puis organisez-les avec un dossier et des données.",
     "steps": [
      "Lister les manifestes",
      "Se connecter à Arvest",
      "Les ajouter",
-     "Renseigner leurs métadonnées"
+     "Leur donner des données"
     ],
     "task": "Ajouter des contenus",
     "media": "Manifestes IIIF",
@@ -188,13 +188,13 @@
    "id": "create-image-manifest",
    "section": "arvest",
    "title": "Create a IIIF manifest from an image",
-   "about": "Build a IIIF manifest step by step around images of your Arvest media, with the iiif-prezi3 package, then upload it and open it in Arvest. At the end, the one-line version.",
+   "about": "Build a IIIF manifest step by step around images of your Arvest documents, with the iiif-prezi3 package, then upload it and open it in Arvest. At the end, the one-line version.",
    "schema": "notebooks/schemas/manifest.svg",
    "task": "Add content",
    "media": "Images · IIIF manifests",
    "level": "Intermediate",
    "minutes": 20,
-   "needs": "An Arvest account with a few images in its media",
+   "needs": "An Arvest account with a few image documents",
    "steps": [
     "Connect and choose images",
     "Read their size",
@@ -209,7 +209,7 @@
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/create-image-manifest.ipynb",
    "fr": {
     "title": "Créer un manifeste IIIF à partir d'une image",
-    "about": "Construire pas à pas un manifeste IIIF autour d'images de vos médias Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
+    "about": "Construire pas à pas un manifeste IIIF autour d'images de vos documents Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
     "steps": [
      "Se connecter et choisir des images",
      "Lire leur taille",
@@ -220,7 +220,7 @@
     "task": "Ajouter des contenus",
     "media": "Images · Manifestes IIIF",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec quelques images dans ses médias"
+    "needs": "Un compte Arvest avec quelques documents image"
    }
   },
   {
@@ -272,11 +272,11 @@
    "media": "Video",
    "level": "Intermediate",
    "minutes": 15,
-   "needs": "An Arvest account with a video uploaded to its media (a file, not a YouTube link: YouTube's terms forbid downloading)",
+   "needs": "An Arvest account with a video document (uploaded to Arvest, or a link to a file or a PeerTube video: not YouTube, whose terms forbid downloading)",
    "steps": [
     "Choose a video",
     "Detect its shots",
-    "Annotate the video with them",
+    "Annotate a copy of it with them",
     "Open it in Arvest"
    ],
    "collection": null,
@@ -290,13 +290,13 @@
     "steps": [
      "Choisir une vidéo",
      "Détecter ses plans",
-     "Annoter la vidéo avec eux",
+     "En annoter une copie de la vidéo",
      "L'ouvrir dans Arvest"
     ],
     "task": "Segmenter",
     "media": "Vidéo",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec une vidéo téléversée dans ses médias (un fichier, pas un lien YouTube : les conditions de YouTube interdisent le téléchargement)"
+    "needs": "Un compte Arvest avec un document vidéo (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube : pas YouTube, dont les conditions interdisent le téléchargement)"
    }
   },
   {
@@ -309,7 +309,7 @@
    "media": "Video",
    "level": "Advanced",
    "minutes": 30,
-   "needs": "An Arvest account with video documents whose video is a file (uploaded to Arvest, or a direct link)",
+   "needs": "An Arvest account with video documents (uploaded to Arvest, or links to files or PeerTube videos)",
    "steps": [
     "Choose videos",
     "Take their frames",
@@ -335,26 +335,26 @@
     "task": "Comparer et regrouper",
     "media": "Vidéo",
     "level": "Avancé",
-    "needs": "Un compte Arvest avec des documents vidéo dont la vidéo est un fichier (téléversé dans Arvest, ou un lien direct)"
+    "needs": "Un compte Arvest avec des documents vidéo (téléversés dans Arvest, ou des liens vers des fichiers ou des vidéos PeerTube)"
    }
   },
   {
    "id": "speech-recognition",
    "section": "workflows",
    "title": "Transcribe what is said in a video",
-   "about": "Recognise the words spoken in a video or a sound with Vosk, a speech model that runs in the notebook, and put each word on the video's timeline in Arvest.",
+   "about": "Recognise the words spoken in a video or a sound with Vosk, a speech model that runs in the notebook, and put what is said, phrase by phrase, on the video's timeline in Arvest.",
    "schema": "notebooks/schemas/speech.svg",
    "task": "Transcribe",
    "media": "Video · Audio",
    "level": "Intermediate",
    "minutes": 20,
-   "needs": "An Arvest account with a video or a sound uploaded to its media",
+   "needs": "An Arvest account with a video or a sound document (uploaded to Arvest, or a link to a file or a PeerTube video)",
    "steps": [
     "Choose the model of the language spoken",
     "Choose a video",
     "Prepare its sound",
     "Recognise the words",
-    "Annotate the video with them"
+    "Annotate a copy of the video with them"
    ],
    "collection": null,
    "corpus": null,
@@ -363,18 +363,18 @@
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/speech-recognition.ipynb",
    "fr": {
     "title": "Transcrire ce qui est dit dans une vidéo",
-    "about": "Reconnaître les mots prononcés dans une vidéo ou un son avec Vosk, un modèle de reconnaissance vocale qui tourne dans le notebook, et placer chaque mot sur la ligne de temps de la vidéo dans Arvest.",
+    "about": "Reconnaître les mots prononcés dans une vidéo ou un son avec Vosk, un modèle de reconnaissance vocale qui tourne dans le notebook, et placer ce qui est dit, phrase par phrase, sur la ligne de temps de la vidéo dans Arvest.",
     "steps": [
      "Choisir le modèle de la langue parlée",
      "Choisir une vidéo",
      "Préparer son son",
      "Reconnaître les mots",
-     "Annoter la vidéo avec eux"
+     "En annoter une copie de la vidéo"
     ],
     "task": "Transcrire",
     "media": "Vidéo · Son",
     "level": "Intermédiaire",
-    "needs": "Un compte Arvest avec une vidéo ou un son téléversé dans ses médias"
+    "needs": "Un compte Arvest avec un document vidéo ou son (téléversé dans Arvest, ou un lien vers un fichier ou une vidéo PeerTube)"
    }
   },
   {
@@ -701,7 +701,7 @@
     "Download the images (gently)",
     "Measure each palette",
     "Compare by year and by state",
-    "Add the palettes to your Arvest documents"
+    "Add the palettes to your Arvest documents' data"
    ],
    "collection": "fsa",
    "corpus": "fsa-color",
@@ -716,7 +716,7 @@
      "Télécharger les images (en douceur)",
      "Mesurer chaque palette",
      "Comparer par année et par État",
-     "Ajouter les palettes à vos documents Arvest"
+     "Ajouter les palettes aux données de vos documents Arvest"
     ],
     "task": "Mesurer",
     "media": "Images",

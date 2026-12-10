@@ -7,17 +7,27 @@ Each notebook has the same layout: an animated diagram (`notebooks/schemas/*.svg
 GitHub's raw files), what it does and needs, a **Setup** cell (folded: Colab shows only its
 title), numbered steps, *Back in Arvest*, *Clean up*.
 
-- **Standalone**: they need only `arvestapi` (the Arvest API package) and public packages
-  (scikit-learn, the Distant Viewing Toolkit, Vosk, open_clip…); the Setup cell installs those
-  missing from the notebook's Python, and nothing when they are all there. IIIF manifests are built
-  as plain Python dictionaries by functions written in the Setup cell (`manifest_for`,
-  `annotate`, `save_manifest`).
+- **Standalone**: they need only `arvestapi` (the Arvest API package, 0.2 or later) and public
+  packages (scikit-learn, the Distant Viewing Toolkit, Vosk, open_clip…); the Setup cell
+  installs those missing from the notebook's Python (or older), and nothing when they are all
+  there. Manifests and annotations come from `arvestapi.iiif`, written as Arvest writes them
+  (W3C annotations; a program's results marked as proposals to check, with their confidence).
 - **The online Arvest**: `connect()` asks for the email and password when it runs (nothing is
-  stored). `ARVEST_API`, `ARVEST_RESOURCES`, `ARVEST_WORKSPACE`, `ARVEST_EMAIL` and
-  `ARVEST_PASSWORD` in the environment point them elsewhere (a local Arvest, for tests).
-- **Your own documents**: `choose()` lists them and takes numbers, ranges or words of a title.
-- **Clean up**: what a notebook makes is marked (`identifier: arvest-learn:<notebook>`); its
-  last step lists it, and removes it only with `REMOVE = True`.
+  stored). `ARVEST_SERVER=local` (or `ARVEST_API`, `ARVEST_RESOURCES`, `ARVEST_VIEWER`) and
+  `ARVEST_EMAIL` / `ARVEST_PASSWORD` in the environment point them elsewhere (a local Arvest).
+- **Documents, not media**: Arvest's Documents page shows documents only, so everything a
+  notebook adds is a document (`add_document`, `upload_document`, `link_document`), in a folder
+  of its own (`Arvest Learn/<notebook>`). Values written back to your documents go into their
+  **Data** (`set_data`: filters, sorting, the graph view), which works on linked documents too.
+- **Choosing documents**: `pick_documents()` (`arvestapi.widgets`) shows a list with thumbnails,
+  a folder menu, kinds and a search; the next cell reads `picker.documents`. Without widgets it
+  asks in words (numbers, ranges, words of a title); `ARVEST_PICK` answers for unattended runs.
+- **Videos**: a video uploaded to Arvest is on PeerTube (unlisted); `doc.download_media()` gets
+  its file, not its page. YouTube is never downloaded (its terms). Annotations go on a copy of
+  the chosen document (`copy()`), never on the participant's own.
+- **Clean up**: what a notebook makes is marked in its metadata (`arvest_learn:
+  arvest-learn:<notebook>`, the document and the file behind it); its last step lists it, and
+  removes it only with `REMOVE = True`.
 - **Sources that refuse programs** are never downloaded from (`download()` refuses them):
   their images are saved by hand and uploaded.
 
@@ -33,5 +43,15 @@ and, for the speech notebook, the `ffmpeg` program (macOS: `brew install ffmpeg`
 notebook would open Colab's file picker, it reads the files you put in the folder it names
 instead (e.g. `my_files/`, next to the notebook). The Distant Viewing Toolkit is pinned to 1.1.0:
 version 2 needs Python 3.13 (Colab runs 3.12) and changed its functions.
+
+### Checking them
+
+`.venv/bin/python tests/notebooks_local.py [notebook-id …]` runs the notebooks' cells against an
+Arvest run locally (API on localhost:3100) and a mock PeerTube (from arvest-api, cloned next to
+this repository): every connection to another host is refused. It adds a few documents first
+(photos, a PeerTube video, a PictorIA record), picks with `ARVEST_PICK`, checks each result in
+Arvest, runs each notebook's clean-up and removes what is left. It installs nothing and needs
+the models already downloaded (dvt, CLIP); the speech notebook runs with fixed words in place
+of Vosk, and the FSA notebook (Library of Congress downloads) and two PictorIA ones are skipped.
 
 `notebooks/admin/` is ignored by git: tools for whoever runs the workshops' accounts.
