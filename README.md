@@ -1,0 +1,64 @@
+# PictorIA · Archives nationales corpora, for Arvest
+
+A small static page for the PictorIA hackathon at the Archives nationales (16-18 December 2026):
+browse and search the corpora the Archives nationales prepared for it, then add documents to
+your own [Arvest](https://arvest.app) account. It changes nothing in Arvest and asks nothing
+of the Archives nationales' servers but the images people look at.
+
+Unofficial: made with Arvest for the hackathon, not by the Archives nationales.
+
+## How it works
+
+- **The data** is the Archives nationales' finding aids (EAD XML), downloaded **by hand** from
+  the links in [sources/LINKS.md](sources/LINKS.md) (their open data on data.gouv.fr, Licence
+  Ouverte 2.0) and turned into one JSON per corpus by `tools/build_data.py`. The SIV's
+  robots.txt asks programs to stay away (`Disallow: /`): nothing here crawls it.
+- **The page** (`index.html`, `js/`, `css/`) loads the corpora ticked and searches them in the
+  browser: words in any field (accents ignored, "quoted phrases"), the levels of each finding
+  aid (département › commune, diocèse…), places, people, subjects, dates, images only. Images
+  load from the Archives nationales' site when shown, as on their own pages.
+- **Adding to Arvest**: *Connect to Arvest* logs in from the browser straight to the Arvest API
+  (it accepts any site). The password goes only to Arvest; the session stays in the tab
+  (sessionStorage) until it is closed or *Disconnect*. A record becomes an Arvest document with
+  its images (at most 60) and, in its IIIF manifest, its call number, date, corpus, finding
+  aid, classification, places, people, subjects, note, a link to its page on the Archives
+  nationales' site and the attribution. Documents are made one at a time; a refused session
+  is dropped at once and never retried (Arvest bans addresses that insist).
+- Nothing is the browser's own: questions are Arvest's dialog (`js/dialog.js`, the same file as
+  in Arvest's sibling tools), and the menus, tips, checkboxes and login card are drawn by the page.
+
+## Use it on this computer
+
+```bash
+python3 -I tools/build_data.py                         # sources/ead/*.xml -> data/corpus/
+python3 -I -m http.server 3025 --bind 127.0.0.1        # then http://localhost:3025/
+```
+
+`http://localhost:3025/?arvest=local` works with the Arvest run on this computer
+(localhost:3100) instead of arvest.app (only on a page served from localhost).
+
+## Checks
+
+```bash
+node --test tests/                                     # search, filters, counts, sorting
+python3 -I tests/test_build.py                         # reading EAD
+node --experimental-websocket tests/browser/check.mjs  # the page in a headless Chrome, mocked
+LOCAL_ACCOUNT=~/.config/arvest-local/test-account node --experimental-websocket tests/browser/check.mjs
+                                                       # adding a record to the local Arvest, for real
+```
+
+The browser check's Chrome reaches nothing but this computer: Arvest and the Archives nationales
+are answered by mocks (with `LOCAL_ACCOUNT`, the local Arvest answers; its server then reads the
+one image added from the Archives nationales, as a visitor's browser would).
+
+## Fonts
+
+Arvest's fonts (Input Mono Narrow, Steinbeck) are not in git (`fonts/` is ignored): their licence
+for another public site is not settled (see the licence documents of arvest-playground, `jf/`).
+Without them the page falls back to a system monospace. Copy them from
+`arvest-playground/static/fonts/` for a local look; decide before publishing whether they ship.
+
+## Publishing
+
+GitHub Pages from the repository's root (all paths are relative). Before publishing: the
+corpora built, the fonts decided, the page read once on arvest.app with a test account.

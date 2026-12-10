@@ -1,0 +1,7 @@
+# The finding aids as downloaded (sources/LINKS.md): rebuilt into data/corpus/ by tools/build_data.py.
+sources/ead/
+# Arvest's fonts: their licence for this site is not settled (README, "Fonts"). Without them the
+# page falls back to a system monospace.
+fonts/
+.DS_Store
+__pycache__/

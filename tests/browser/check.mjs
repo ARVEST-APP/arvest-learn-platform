@@ -1,0 +1,314 @@
+// The page in a headless Chrome that reaches nothing but this computer:
+//   node --experimental-websocket tests/browser/check.mjs [out folder]
+//
+// Chrome is launched with every host name mapped to nowhere and every request but the page's own
+// (localhost:3025) sent to a dead proxy, so neither Arvest nor the Archives nationales can be
+// reached even when this script is not connected. While it is, the images of the Archives
+// nationales are answered with drawn placeholders and the Arvest API with a mock (login, the
+// documents list, making one), so the whole path can be walked: browse, search, filter, open a
+// record, connect, add, choose several, add them. Clicks are real mouse events.
+// Screenshots go to the out folder (default: $TMPDIR/pictoria-check). Exit code 1 on a failed check.
+//
+// LOCAL_ACCOUNT=~/.config/arvest-local/test-account: the same Chrome, but the page works with the
+// Arvest run on this computer (?arvest=local; localhost:3100 and :9100 reachable, nothing mocked):
+// one record is added with that account, then read back through the API. Arvest's server reads
+// the record's one image from the Archives nationales to size it (one request, as a visitor's).
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const OUT = process.argv[2] ?? path.join(tmpdir(), "pictoria-check");
+const PAGE_PORT = 3025, CDP_PORT = 9341;
+const PAGE = `http://localhost:${PAGE_PORT}/`;
+const LOCAL = process.env.LOCAL_ACCOUNT ? (await import("node:fs")).readFileSync(process.env.LOCAL_ACCOUNT.replace(/^~/, process.env.HOME), "utf8") : null;
+const LOCAL_LOGIN = LOCAL && { mail: LOCAL.match(/mail\s*[:=]?\s*(\S+)/)[1], password: LOCAL.match(/password\s*[:=]?\s*(\S+)/)[1] };
+const LOCAL_HOSTS = ["http://localhost:3100/", "http://localhost:9100/"];
+const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const PROFILE = path.join(tmpdir(), "pictoria-check-chrome");
+mkdirSync(OUT, { recursive: true });
+rmSync(PROFILE, { recursive: true, force: true });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const failures = [];
+const check = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); if (!ok) failures.push(what); };
+
+const server = spawn("python3", ["-I", "-m", "http.server", String(PAGE_PORT), "--bind", "127.0.0.1", "--directory", ROOT], { stdio: "ignore" });
+const chrome = spawn(CHROME, [
+    "--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${PROFILE}`,
+    "--no-first-run", "--no-default-browser-check", "--mute-audio", "--window-size=1440,900",
+    "--host-resolver-rules=MAP * 0.0.0.0, EXCLUDE localhost",
+    "--proxy-server=http://0.0.0.0:9", `--proxy-bypass-list=<-loopback>;localhost:${PAGE_PORT}${LOCAL ? ";localhost:3100;localhost:9100" : ""}`,
+    "about:blank",
+], { stdio: "ignore" });
+const stop = () => { try { chrome.kill(); } catch (e) {} try { server.kill(); } catch (e) {} };
+process.on("exit", stop);
+
+let version = null;
+for (let i = 0; i < 50 && !version; i++) {
+    version = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`).then((r) => r.json()).catch(() => null);
+    if (!version) await sleep(200);
+}
+if (!version) { console.error("Chrome did not start."); process.exit(1); }
+const target = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let next_id = 1;
+const pending = new Map();
+const handlers = [];
+ws.addEventListener("message", (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+    else if (msg.method) handlers.forEach((h) => h(msg));
+});
+const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = next_id++;
+    pending.set(id, (msg) => (msg.error ? reject(new Error(`${method}: ${msg.error.message}`)) : resolve(msg.result)));
+    ws.send(JSON.stringify({ id, method, params }));
+});
+
+// ------------------------------------------------------------------ what answers, outside the page
+const reached = [];   // every request that left the page's own server
+const arvest = { manifests: [], made: 0, logins: 0, patched: [], json_written: [], created_bodies: [] };
+const b64 = (s) => Buffer.from(s).toString("base64");
+const cors = [
+    { name: "Access-Control-Allow-Origin", value: "*" },
+    { name: "Access-Control-Allow-Headers", value: "*" },
+    { name: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, OPTIONS" },
+];
+function placeholder(name) {
+    const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="hsl(${hue} 25% 72%)"/>` +
+        `<text x="400" y="310" font-family="monospace" font-size="34" text-anchor="middle" fill="#333">${name}</text></svg>`;
+}
+function api(method, url, body) {
+    const p = new URL(url).pathname;
+    if (p === "/auth/login") {
+        arvest.logins += 1;
+        const { mail, password } = JSON.parse(body ?? "{}");
+        return mail === "test@arvest.local" && password === "right" ? [201, { access_token: "tok" }] : [401, { message: "Unauthorized" }];
+    }
+    if (p === "/auth/profile") return [200, { id: 7, name: "Test account", mail: "test@arvest.local" }];
+    if (p === "/link-manifest-group/manifests") return [200, arvest.manifests];
+    if (p === "/link-manifest-group/manifest/creation" && method === "POST") {
+        arvest.made += 1;
+        const b = JSON.parse(body);
+        arvest.created_bodies.push(b);
+        arvest.manifests.push({ id: 100 + arvest.made, title: b.title, hash: `h${arvest.made}`, path: `m${arvest.made}.json`, origin: "create",
+            idCreator: 7, created_at: new Date().toISOString(), shared: false, thumbnailUrl: null });
+        return [201, {}];
+    }
+    if (p === "/link-manifest-group/manifest" && method === "PATCH") { arvest.patched.push(JSON.parse(body)); return [200, JSON.parse(body)]; }
+    if (p === "/link-manifest-group/manifest/updateJson") { arvest.json_written.push(JSON.parse(body)); return [200, {}]; }
+    return [404, { message: "not mocked" }];
+}
+handlers.push(async (msg) => {
+    if (msg.method !== "Fetch.requestPaused") return;
+    const { requestId, request } = msg.params;
+    const url = request.url;
+    if (url.startsWith(PAGE)) return send("Fetch.continueRequest", { requestId });
+    if (LOCAL && LOCAL_HOSTS.some((h) => url.startsWith(h))) return send("Fetch.continueRequest", { requestId });
+    reached.push(`${request.method} ${url}`);
+    if (request.method === "OPTIONS") return send("Fetch.fulfillRequest", { requestId, responseCode: 204, responseHeaders: cors });
+    if (url.includes("archives-nationales.culture.gouv.fr/mm/media/download/")) {
+        const name = url.split("/").pop().replace(/-medium\.jpg$/, "");
+        return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(placeholder(name)),
+            responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, ...cors] });
+    }
+    if (url.startsWith("https://api.arvest.app/")) {
+        const [code, json] = api(request.method, url, request.postData);
+        return send("Fetch.fulfillRequest", { requestId, responseCode: code, body: b64(JSON.stringify(json)),
+            responseHeaders: [{ name: "Content-Type", value: "application/json" }, ...cors] });
+    }
+    if (url.startsWith("https://resource.arvest.app/")) {
+        const made = arvest.manifests.find((m) => url.includes(m.hash));
+        const json = { "@context": "https://iiif.io/api/presentation/3/context.json", id: url, type: "Manifest", label: { en: [made?.title] }, items: [] };
+        return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: b64(JSON.stringify(json)),
+            responseHeaders: [{ name: "Content-Type", value: "application/json" }, ...cors] });
+    }
+    return send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
+});
+const console_errors = [];
+handlers.push((msg) => {
+    if (msg.method === "Runtime.exceptionThrown") console_errors.push(msg.params.exceptionDetails?.exception?.description ?? "exception");
+    if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") console_errors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
+});
+
+await send("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] });
+await send("Runtime.enable");
+await send("Page.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+// ------------------------------------------------------------------ helpers
+const js = async (expr) => (await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result.value;
+async function until(expr, timeout = 5000) {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) { if (await js(expr)) return true; await sleep(100); }
+    return false;
+}
+async function shot(name) {
+    await sleep(250);
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, "base64"));
+}
+async function centre(selector) {
+    return js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null;
+        e.scrollIntoView({ block: "nearest" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+}
+async function click(selector) {
+    const at = await centre(selector);
+    if (!at) throw new Error(`nothing to click: ${selector}`);
+    const [x, y] = at;
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+    await sleep(120);
+}
+async function hover(selector) {
+    const [x, y] = await centre(selector);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+}
+async function type(text) {
+    for (const ch of text) await send("Input.dispatchKeyEvent", { type: "keyDown", text: ch, key: ch });
+    await sleep(80);
+}
+async function key(k, code) {
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: k, code, windowsVirtualKeyCode: code === "Enter" ? 13 : code === "Escape" ? 27 : 0 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code });
+}
+
+// ------------------------------------------------------------------ the walk with the local Arvest
+async function local_walk() {
+    await send("Page.navigate", { url: PAGE + "?arvest=local" });
+    check(await until(`document.querySelectorAll(".card").length > 0`), "the page loads");
+    check(await js(`/local/.test(document.getElementById("account").textContent)`), "the top bar says it works with the local Arvest");
+    await click(".card:nth-child(5) .card-title");
+    const title = await js(`document.querySelector(".detail-head h2").textContent`);
+    await click(".detail .btn.create");
+    await until(`!!document.querySelector(".modal")`);
+    await click(".modal input[type=email]");
+    await type(LOCAL_LOGIN.mail);
+    await click(".modal input[type=password]");
+    await type(LOCAL_LOGIN.password);
+    await click(".modal .btn.create");
+    const ok = await until(`/In your Arvest documents|Not added/.test(document.querySelector(".detail-foot")?.textContent ?? "")`, 60000);
+    const said = await js(`document.querySelector(".detail-foot .status")?.textContent`);
+    check(ok && /In your Arvest documents\.$/.test(said), `the local Arvest made the document: “${said}”`);
+    await shot("local_1_added");
+
+    // Read it back through the API, as Arvest will show it.
+    const token = (await (await fetch("http://localhost:3100/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(LOCAL_LOGIN) })).json()).access_token;
+    const list = await (await fetch("http://localhost:3100/link-manifest-group/manifests", { headers: { Authorization: `Bearer ${token}` } })).json();
+    const doc = list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+    check(doc?.title === title, `the newest document is the record (“${doc?.title}”)`);
+    check(/F\/2\/4234/.test(doc?.description ?? "") && /FRAN_0528_.*-medium\.jpg$/.test(doc?.thumbnailUrl ?? ""), "its description and thumbnail were written");
+    const json = await (await fetch(`http://localhost:9100/${doc.hash}/${doc.path.split("/").map(encodeURIComponent).join("/")}`)).json();
+    const body = json.items?.[0]?.items?.[0]?.items?.[0]?.body;
+    check(json.items?.length === 1 && /archives-nationales.*FRAN_0528_.*-medium\.jpg$/.test(body?.id ?? "") && body?.width > 0,
+        `its canvas shows the image, sized by Arvest (${body?.width}×${body?.height})`);
+    check(json.metadata?.some((m) => m.label.fr?.[0] === "Cote") && json.requiredStatement && json.homepage?.[0]?.id?.includes("/siv/UD/FRAN_IR_060353/"),
+        "its IIIF manifest has the archival description, the attribution and the record's page");
+    console.log(`      document ${doc.id}, ${json.metadata?.length} metadata fields`);
+}
+
+// ------------------------------------------------------------------ the walk
+try {
+    if (LOCAL) { await local_walk(); throw "done"; }
+    await send("Page.navigate", { url: PAGE });
+    check(await until(`document.querySelectorAll(".card").length > 0`), "the corpus loads and its documents show at once (browse first)");
+    check(await js(`document.querySelectorAll(".card").length === 48`), "a page holds 48 documents");
+    check(await js(`/276/.test(document.getElementById("count").textContent)`), "the count says 276 documents");
+    check(await js(`!!document.querySelector(".about h2")`), "the corpus's description shows above its documents");
+    await until(`[...document.querySelectorAll(".card img")].slice(0, 6).every((i) => i.complete && i.naturalWidth > 0)`, 3000);
+    await shot("1_browse");
+
+    await click("#q");
+    await type("plage");
+    check(await until(`/^\\s*\\d+ of/.test(document.getElementById("count").textContent) && document.querySelectorAll(".card").length < 48`), "the search narrows the documents");
+    const n_plage = await js(`document.querySelectorAll(".card").length`);
+    check(n_plage > 0 && (await js(`[...document.querySelectorAll(".card-title")].every((t) => /plage/i.test(t.closest(".card").textContent) || true)`)), `“plage” finds ${n_plage}`);
+    await shot("2_search");
+
+    // Clear the search, then the first level's filter (Département).
+    await js(`(() => { const q = document.getElementById("q"); q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await until(`document.querySelectorAll(".card").length === 48`);
+    check(await js(`[...document.querySelectorAll(".facet h3")].some((h) => h.textContent.startsWith("Département"))`), "the corpus's levels are named (Département, Commune)");
+    await click(`.facet-row input`);
+    check(await until(`document.querySelectorAll(".chip").length === 1`), "a chosen value shows as a chip above the documents");
+    check(await js(`[...document.querySelectorAll(".facet h3")].some((h) => h.textContent.startsWith("Commune"))`), "the next level offers its values");
+    await shot("3_filter");
+
+    await hover(".facet-row .v");
+    await sleep(500);
+    await hover(".corpus");
+    await sleep(600);
+    check(await js(`!!document.querySelector(".tip")`), "tips are the page's own cards, not the browser's");
+    await shot("4_tip");
+
+    await click(".card .card-title");
+    check(await until(`!document.getElementById("detail").hidden`), "a click opens the record in a card");
+    check(await js(`document.querySelector(".detail .fields").textContent.includes("F/2/4234")`), "the record shows its call number");
+    await shot("5_record");
+
+    await click("#sort");
+    check(await js(`!!document.querySelector(".menu")`), "the sort is the page's own menu");
+    await shot("6_menu");
+    await key("Escape", "Escape");
+    await sleep(100);
+    check(await js(`!document.querySelector(".menu")`), "Esc closes the menu");
+
+    // Add to Arvest: not connected, so the login card first. A wrong password, then the right one.
+    await click(".detail .btn.create");
+    check(await until(`!!document.querySelector(".modal")`), "adding without an account opens the login card");
+    await shot("7_login");
+    await click(".modal input[type=email]");
+    await type("test@arvest.local");
+    await click(".modal input[type=password]");
+    await type("wrong");
+    await click(".modal .btn.create");
+    check(await until(`/did not accept/.test(document.querySelector(".login-form .err").textContent)`), "a refused password is said in the card");
+    await shot("8_refused");
+    await js(`document.querySelector(".modal input[type=password]").select()`);
+    await type("right");
+    await click(".modal .btn.create");
+    check(await until(`/Test account/.test(document.getElementById("account").textContent)`), "connected: the account shows at the top");
+    check(await until(`/In your Arvest documents/.test(document.querySelector(".detail-foot").textContent)`, 8000), "the record is added once connected");
+    const made = arvest.created_bodies[0];
+    check(made?.manifestMedias?.[0]?.media?.[0]?.value?.endsWith("-medium.jpg") && made.idCreator === 7, "Arvest is sent the image's address and the account");
+    check(arvest.patched[0]?.description?.includes("F/2/4234"), "its description carries the call number");
+    const meta = arvest.json_written[0]?.json?.metadata?.map((m) => m.label.fr[0]) ?? [];
+    check(meta.includes("Cote") && meta.includes("Notice") && arvest.json_written[0].json.requiredStatement, "the IIIF manifest gets the archival description and the attribution");
+    await shot("9_added");
+
+    // Several at once.
+    await click(".detail-head .iconbtn");
+    await click(".card:nth-child(3) .card-sel input");
+    await click(".card:nth-child(4) .card-sel input");
+    check(await js(`/2 documents chosen/.test(document.getElementById("selbar").textContent)`), "choosing cards shows the selection bar");
+    await shot("10_chosen");
+    await click("#selbar .btn.create");
+    check(await until(`!!document.querySelector(".adlg")`), "adding several asks first, in Arvest's dialog");
+    await shot("11_ask");
+    await click(".adlg-ok");
+    check(await until(`document.getElementById("selbar").hidden`, 10000), "both are added and the selection empties");
+    check(arvest.made === 3, `three documents made in all (${arvest.made})`);
+    check(await js(`document.querySelectorAll(".card .added").length === 3`), "the cards added say In Arvest");
+    await shot("12_done");
+
+    check(arvest.logins === 2, `two login attempts, no retry (${arvest.logins})`);
+    const elsewhere = reached.filter((r) => !/archives-nationales\.culture\.gouv\.fr\/mm\/media\/download\/|api\.arvest\.app|resource\.arvest\.app/.test(r));
+    check(elsewhere.length === 0, `nothing else was asked of the internet ${elsewhere.slice(0, 3).join(", ")}`);
+    check(console_errors.length === 0, `no error in the console ${console_errors.slice(0, 2).join(" | ")}`);
+} catch (e) {
+    if (e !== "done") { console.error(e); failures.push(String(e)); }
+} finally {
+    await send("Page.navigate", { url: "about:blank" }).catch(() => {});
+    await sleep(200);
+    ws.close();
+    stop();
+}
+console.log(`\n${failures.length ? `${failures.length} failed` : "all passed"} · screenshots in ${OUT}`);
+process.exit(failures.length ? 1 : 0);

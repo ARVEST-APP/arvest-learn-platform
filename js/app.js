@@ -1,0 +1,697 @@
+// The page: corpora on the left (ticked ones are browsed), filters under them, the documents
+// in a grid, one opened in a card over the grid, and the visitor's Arvest account at the top.
+// Questions and messages are Arvest's dialogs (dialog.js: ask, tell), never the browser's;
+// menus and tips are drawn here too.
+import { Catalogue, FACETS, fold } from "./catalogue.js";
+import { Arvest, ArvestError, MAX_IMAGES, arvest_target, clip } from "./arvest.js";
+
+const PER_PAGE = 48;
+const FACET_SHOWN = 8;
+const MAX_BATCH = 50;
+const SORTS = [
+    ["order", "Archival order"],
+    ["date", "Date"],
+    ["title", "Title"],
+];
+
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs ?? {})) {
+        if (v == null || v === false) continue;
+        if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+        else if (k === "class") e.className = v;
+        else if (k === "dataset") Object.assign(e.dataset, v);
+        else if (k in e && typeof v !== "string") e[k] = v;
+        else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : String(kid));
+    return e;
+}
+const nf = new Intl.NumberFormat("fr-FR");
+
+// ------------------------------------------------------------------ state
+
+const catalogue = new Catalogue();
+const arvest = new Arvest(arvest_target());
+let config = null;       // data/corpora.json
+let built = {};          // data/corpus/index.json: the corpora whose data is here
+const loading = new Map();   // corpus id -> "loading" | "ready" | "error"
+const state = {
+    corpora: new Set(),
+    text: "",
+    filters: {},         // facet id -> [values]
+    years: [null, null],
+    images_only: true,
+    sort: "order",
+    page: 0,
+    open: null,          // key of the record shown in the card
+    image: 0,            // its image shown
+    picked: new Set(),   // keys chosen for "Add to Arvest"
+    expanded: new Set(), // facets showing all their values
+    facet_find: {},      // facet id -> text typed in its find box
+};
+const added = new Map();     // record key -> Arvest document id (this visit)
+let adding = null;           // { keys, done, step } while documents are being made
+
+const corpus_of = (id) => config.corpora.find((c) => c.id === id);
+const image_url = (name) => config.image_url.replace("{name}", name);
+const record_url = (r) => config.record_url.replace("{ir}", r.a).replace("{id}", r.i);
+const aid_url = (ir) => config.finding_aid_url.replace("{ir}", ir);
+
+// ------------------------------------------------------------------ messages: toasts and tips
+
+function toast(message, { error = false, link = null } = {}) {
+    const t = h("div", { class: "toast" + (error ? " err" : ""), role: error ? "alert" : "status" }, message);
+    if (link) t.append(" ", h("a", { href: link.href, target: "_blank", rel: "noopener" }, link.label));
+    $("toasts").append(t);
+    setTimeout(() => t.remove(), error ? 9000 : 5000);
+}
+
+// Tips: any element with data-tip shows a card after a short hover (no browser tooltip).
+let tip = null, tip_timer = null;
+document.addEventListener("pointerover", (e) => {
+    const target = e.target.closest?.("[data-tip]");
+    clearTimeout(tip_timer);
+    tip?.remove();
+    tip = null;
+    if (!target) return;
+    tip_timer = setTimeout(() => {
+        tip = h("div", { class: "tip", role: "tooltip" }, target.dataset.tip);
+        document.body.append(tip);
+        const r = target.getBoundingClientRect();
+        const w = tip.offsetWidth, hgt = tip.offsetHeight;
+        const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+        const top = r.bottom + 6 + hgt > innerHeight ? r.top - hgt - 6 : r.bottom + 6;
+        Object.assign(tip.style, { left: `${left}px`, top: `${top}px` });
+    }, 350);
+});
+document.addEventListener("pointerdown", () => { clearTimeout(tip_timer); tip?.remove(); tip = null; });
+
+// ------------------------------------------------------------------ menu (instead of <select>)
+
+function open_menu(button, items, current, choose) {
+    document.querySelector(".menu")?.remove();
+    const menu = h("div", { class: "menu", role: "menu" },
+        items.map(([value, label]) => h("button", {
+            type: "button", role: "menuitemradio", class: "menu-item" + (value === current ? " on" : ""),
+            "aria-checked": String(value === current),
+            onclick: () => { close(); choose(value); },
+        }, label)));
+    document.body.append(menu);
+    const r = button.getBoundingClientRect();
+    Object.assign(menu.style, { left: `${Math.min(r.left, innerWidth - menu.offsetWidth - 8)}px`, top: `${r.bottom + 4}px` });
+    const close = () => {
+        menu.remove();
+        document.removeEventListener("pointerdown", outside, true);
+        document.removeEventListener("keydown", keys, true);
+        button.focus();
+    };
+    const outside = (e) => { if (!menu.contains(e.target) && e.target !== button) close(); };
+    const keys = (e) => {
+        const opts = [...menu.querySelectorAll(".menu-item")];
+        const i = opts.indexOf(document.activeElement);
+        if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); opts[(i + 1) % opts.length].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus(); }
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", keys, true);
+    (menu.querySelector(".on") ?? menu.firstChild).focus();
+}
+
+// ------------------------------------------------------------------ the Arvest account
+
+function draw_account() {
+    const box = $("account");
+    box.replaceChildren();
+    const local = arvest.target.id === "local" ? h("span", { class: "target", "data-tip": "This page works with the Arvest run on this computer (?arvest=local)." }, "local") : null;
+    if (arvest.connected) {
+        box.append(local ?? "",
+            h("span", { class: "who", "data-tip": `Documents you add go to this Arvest account (${arvest.target.label}).` },
+                h("span", { class: "dot" }), "Arvest:", h("b", {}, arvest.name)),
+            h("a", { class: "btn ghost small", href: arvest.target.app + "/documents", target: "_blank", rel: "noopener" }, "Open Arvest"),
+            h("button", { type: "button", class: "btn ghost small", onclick: disconnect }, "Disconnect"));
+    } else {
+        box.append(local ?? "",
+            h("button", { type: "button", class: "btn external", onclick: () => login(), "data-tip": "Connect your Arvest account to add documents to it." }, "Connect to Arvest"));
+    }
+}
+arvest.on_change = () => { draw_account(); draw_detail(); draw_selbar(); };
+
+let refused = [];   // times of refused logins: a few in a row wait, so Arvest never bans the address
+
+/** The login card. Resolves true once connected, false when closed. */
+function login() {
+    return new Promise((resolve) => {
+        const email = h("input", { type: "email", autocomplete: "username", spellcheck: "false", placeholder: "you@example.org" });
+        const password = h("input", { type: "password", autocomplete: "current-password" });
+        const error = h("div", { class: "err", role: "alert" });
+        const cancel = h("button", { type: "button", class: "btn" }, "Cancel");
+        const ok = h("button", { type: "submit", class: "btn create" }, "Connect");
+        const form = h("form", { class: "login-form", novalidate: true },
+            h("label", {}, "Email", email),
+            h("label", {}, "Password", password),
+            error,
+            h("p", { class: "note" },
+                `Your email and password go only to Arvest (${arvest.target.label}). This page keeps the session in this tab until you close it or disconnect.`),
+            h("div", { class: "modal-buttons" }, cancel, ok));
+        const card = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "login-title" },
+            h("h2", { id: "login-title" }, "Connect to Arvest"), form);
+        const back = h("div", { class: "modal-back" }, card);
+        const before = document.activeElement;
+        const done = (value) => {
+            document.removeEventListener("keydown", keys, true);
+            back.remove();
+            before?.focus?.();
+            resolve(value);
+        };
+        const keys = (e) => {
+            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) done(false); }
+            else if (e.key === "Tab") {
+                const f = [email, password, cancel, ok];
+                const i = f.indexOf(document.activeElement);
+                e.preventDefault();
+                f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+            }
+        };
+        cancel.onclick = () => done(false);
+        back.addEventListener("pointerdown", (e) => { if (e.target === back && !ok.disabled) done(false); });
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            error.textContent = "";
+            refused = refused.filter((t) => Date.now() - t < 120000);
+            if (refused.length >= 3) {
+                error.textContent = "Three refusals in a row: wait two minutes before trying again (Arvest blocks addresses that insist).";
+                return;
+            }
+            if (!email.value.trim() || !password.value) {
+                error.textContent = "Give your Arvest email and password.";
+                (email.value.trim() ? password : email).focus();
+                return;
+            }
+            ok.disabled = cancel.disabled = email.disabled = password.disabled = true;
+            ok.textContent = "Connecting…";
+            try {
+                await arvest.login(email.value.trim(), password.value);
+                refused = [];
+                done(true);
+                toast(`Connected to Arvest as ${arvest.name}.`);
+            } catch (err) {
+                if (err.kind === "refused") refused.push(Date.now());
+                error.textContent = err.message;
+                ok.disabled = cancel.disabled = email.disabled = password.disabled = false;
+                ok.textContent = "Connect";
+                password.select();
+            }
+        });
+        document.addEventListener("keydown", keys, true);
+        document.body.append(back);
+        email.focus();
+    });
+}
+
+async function disconnect() {
+    if (adding) {
+        await tell("Documents are being added to Arvest. Disconnect once they are done.");
+        return;
+    }
+    arvest.logout();
+    toast("Disconnected from Arvest.");
+}
+
+// ------------------------------------------------------------------ corpora
+
+function draw_corpora() {
+    const box = $("corpora");
+    box.replaceChildren();
+    const later = [];
+    for (const c of config.corpora) {
+        const here = built[c.id];
+        if (!here) { later.push(c); continue; }
+        const status = loading.get(c.id);
+        const line = status === "loading" ? h("span", { class: "state" }, h("span", { class: "spinner" }), `Loading ${nf.format(here.kb)} KB…`)
+            : status === "error" ? h("span", { class: "state warn" }, "Could not be loaded. ", h("button", { type: "button", class: "linkbtn", onclick: () => load_corpus(c.id) }, "Try again"))
+            : here.missing ? h("span", { class: "state warn", "data-tip": `${here.missing} of its finding aids are still to be downloaded.` }, `${here.finding_aids} of ${here.finding_aids + here.missing} finding aids`)
+            : null;
+        box.append(h("label", { class: "corpus", "data-tip": c.about },
+            h("input", { type: "checkbox", checked: state.corpora.has(c.id), "aria-label": c.title, onchange: (e) => toggle_corpus(c.id, e.target.checked) }),
+            h("span", { class: "name" }, c.title),
+            h("span", { class: "n" }, nf.format(here.records)),
+            line));
+    }
+    if (!later.length) return;
+    box.append(h("div", { class: "later" }, h("h3", {}, "Not available here yet"),
+        later.map((c) => h("div", { class: "later-row", "data-tip": c.why ?? "Its finding aids are still to be downloaded." },
+            c.link ? h("a", { href: c.link, target: "_blank", rel: "noopener" }, `${c.title} ↗`) : h("span", {}, c.title),
+            h("span", { class: "n" }, c.views)))));
+}
+
+async function load_corpus(id) {
+    if (loading.get(id) === "loading" || loading.get(id) === "ready") return;
+    loading.set(id, "loading");
+    draw_corpora();
+    try {
+        const response = await fetch(`data/corpus/${id}.json`);
+        if (!response.ok) throw new Error(String(response.status));
+        catalogue.add(id, await response.json());
+        loading.set(id, "ready");
+    } catch (e) {
+        console.error(`Corpus ${id} could not be loaded.`, e);
+        loading.set(id, "error");
+    }
+    draw_corpora();
+    refresh();
+}
+
+function toggle_corpus(id, on) {
+    if (on) state.corpora.add(id); else state.corpora.delete(id);
+    // A filter of the tree (levels, finding aid) means nothing once the corpora change.
+    for (const f of ["l0", "l1", "l2", "aid"]) delete state.filters[f];
+    state.page = 0;
+    save_prefs();
+    if (on) load_corpus(id);
+    draw_corpora();
+    refresh();
+}
+
+// ------------------------------------------------------------------ filters
+
+function facet_label(f, single) {
+    if (f.level != null) return single?.levels?.[f.level] ?? `Level ${f.level + 1}`;
+    return f.label;
+}
+
+function value_label(facet_id, value) {
+    if (facet_id === "corpus") return corpus_of(value)?.title ?? value;
+    if (facet_id === "aid") {
+        for (const c of config.corpora) {
+            const ir = c.irs.find((i) => i.id === value);
+            if (ir) return ir.title;
+        }
+    }
+    return value;
+}
+
+function toggle_value(facet_id, value) {
+    const now = new Set(state.filters[facet_id] ?? []);
+    if (now.has(value)) now.delete(value); else now.add(value);
+    state.filters[facet_id] = [...now];
+    // Choosing a level resets the levels under it.
+    const level = FACETS.find((f) => f.id === facet_id)?.level;
+    if (level != null) for (const f of FACETS) if (f.level != null && f.level > level) delete state.filters[f.id];
+    state.page = 0;
+    refresh();
+}
+
+function draw_filters(result) {
+    const box = $("filters");
+    box.replaceChildren();
+    const ready = [...state.corpora].filter((id) => loading.get(id) === "ready");
+    const single = ready.length === 1 ? corpus_of(ready[0]) : null;
+    const any_filter = Object.values(state.filters).some((v) => v?.length) || state.years.some((y) => y != null) || !state.images_only;
+    $("clear-filters").hidden = !any_filter;
+
+    // Dates
+    const span = catalogue.year_span(ready);
+    const year_input = (n) => h("input", {
+        type: "number", inputmode: "numeric", value: state.years[n] ?? "", placeholder: span ? String(span[n]) : "",
+        "aria-label": n ? "To year" : "From year",
+        onchange: (e) => {
+            const v = e.target.value.trim();
+            state.years[n] = /^\d{3,4}$/.test(v) ? Number(v) : null;
+            if (v && state.years[n] == null) e.target.value = "";
+            state.page = 0;
+            refresh();
+        },
+    });
+    box.append(h("div", { class: "facet" }, h("h3", {}, "Dates"),
+        h("div", { class: "years" }, year_input(0), h("span", { class: "muted" }, "to"), year_input(1))));
+    box.append(h("div", { class: "facet" }, h("label", { class: "check" },
+        h("input", { type: "checkbox", checked: state.images_only, onchange: (e) => { state.images_only = e.target.checked; state.page = 0; refresh(); } }),
+        "Only documents with images")));
+
+    for (const f of FACETS) {
+        if (f.level != null && !single) continue;
+        const counts = result.counts[f.id];
+        const chosen = new Set(state.filters[f.id] ?? []);
+        for (const v of chosen) if (!counts.has(v)) counts.set(v, 0);
+        if (counts.size === 0) continue;
+        if (counts.size === 1 && !chosen.size && (f.id === "corpus" || f.id === "aid" || f.level != null)) continue;
+        let values = [...counts.entries()].sort((a, b) => (chosen.has(b[0]) - chosen.has(a[0])) || b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "fr", { numeric: true }));
+        const find = state.facet_find[f.id] ?? "";
+        if (find) values = values.filter(([v]) => chosen.has(v) || fold(value_label(f.id, v)).includes(fold(find)));
+        const expanded = state.expanded.has(f.id);
+        const shown = expanded ? values.slice(0, 400) : values.slice(0, FACET_SHOWN);
+        const section = h("div", { class: "facet" },
+            h("h3", {}, facet_label(f, single), h("span", { class: "n" }, nf.format(counts.size))));
+        if (expanded && counts.size > FACET_SHOWN) {
+            const input = h("input", { type: "search", class: "find", placeholder: `Find a ${facet_label(f, single).toLowerCase()}…`, value: find, "aria-label": `Find in ${facet_label(f, single)}`,
+                oninput: (e) => { state.facet_find[f.id] = e.target.value; draw_filters(last_result); document.querySelector(`[data-find="${f.id}"]`)?.focus(); } });
+            input.dataset.find = f.id;
+            section.append(input);
+        }
+        for (const [v, n] of shown) {
+            const label = value_label(f.id, v);
+            section.append(h("label", { class: "facet-row" + (chosen.has(v) ? " on" : "") },
+                h("input", { type: "checkbox", checked: chosen.has(v), onchange: () => toggle_value(f.id, v) }),
+                h("span", { class: "v", "data-tip": label.length > 34 ? label : null }, label),
+                h("span", { class: "c" }, nf.format(n))));
+        }
+        if (values.length > FACET_SHOWN || expanded) {
+            section.append(h("button", { type: "button", class: "linkbtn more", onclick: () => {
+                if (expanded) { state.expanded.delete(f.id); delete state.facet_find[f.id]; } else state.expanded.add(f.id);
+                draw_filters(last_result);
+            } }, expanded ? "Show fewer" : `Show all ${nf.format(values.length)}`));
+        }
+        box.append(section);
+    }
+}
+
+function draw_active() {
+    const box = $("active");
+    box.replaceChildren();
+    for (const [id, values] of Object.entries(state.filters)) {
+        for (const v of values ?? []) {
+            box.append(h("span", { class: "chip" }, h("span", {}, value_label(id, v)),
+                h("button", { type: "button", class: "x", "aria-label": `Remove ${value_label(id, v)}`, onclick: () => toggle_value(id, v) }, "×")));
+        }
+    }
+    const [from, to] = state.years;
+    if (from != null || to != null) {
+        box.append(h("span", { class: "chip" }, h("span", {}, `${from ?? "…"} – ${to ?? "…"}`),
+            h("button", { type: "button", class: "x", "aria-label": "Remove the dates", onclick: () => { state.years = [null, null]; refresh(); } }, "×")));
+    }
+}
+
+// ------------------------------------------------------------------ results
+
+let last_result = null;
+
+function refresh() {
+    const ready = [...state.corpora].filter((id) => loading.get(id) === "ready");
+    last_result = catalogue.query({ corpora: ready, text: state.text, filters: state.filters, years: state.years, images_only: state.images_only, sort: state.sort });
+    const pages = Math.max(1, Math.ceil(last_result.items.length / PER_PAGE));
+    if (state.page >= pages) state.page = pages - 1;
+    draw_filters(last_result);
+    draw_active();
+    draw_results();
+    draw_detail();
+    draw_selbar();
+}
+
+function thumb(r, large = false) {
+    const box = h("div", { class: "thumb" });
+    if (!r.m?.length) {
+        box.append(h("span", { class: "none" }, "No image online"));
+        return box;
+    }
+    const img = h("img", { src: image_url(r.m[0]), alt: "", loading: "lazy", decoding: "async", draggable: "false" });
+    img.addEventListener("error", () => img.replaceWith(h("span", { class: "none" }, "Image unavailable")));
+    box.append(img);
+    if (r.m.length > 1 && !large) box.append(h("span", { class: "pages" }, `${r.m.length} images`));
+    return box;
+}
+
+function draw_results() {
+    const box = $("results");
+    const scroll_top = box.scrollTop;
+    box.replaceChildren();
+    const ready = [...state.corpora].filter((id) => loading.get(id) === "ready");
+    const waiting = [...state.corpora].some((id) => loading.get(id) === "loading");
+    const items = last_result.items;
+    $("count").replaceChildren(ready.length
+        ? h("span", {}, h("b", {}, nf.format(items.length)), ` of ${nf.format(last_result.total_in_corpora)} documents`)
+        : "");
+
+    if (ready.length === 1) {
+        const c = corpus_of(ready[0]);
+        box.append(h("section", { class: "about" },
+            h("h2", {}, c.title),
+            h("div", { class: "facts" }, `${c.typology} · ${c.views} views · `,
+                ...catalogue.loaded.get(c.id).finding_aids.flatMap((fa, n) => [n ? ", " : "", h("a", { href: aid_url(fa.id), target: "_blank", rel: "noopener", "data-tip": fa.title }, fa.id)])),
+            h("p", {}, c.about),
+            h("p", { class: "ai" }, h("b", {}, "PictorIA: "), c.ai)));
+    }
+    if (!state.corpora.size) {
+        box.append(h("div", { class: "empty" }, h("h2", {}, "Tick a corpus"), h("p", {}, "Its documents show here, to browse; the search and the filters narrow them.")));
+        return;
+    }
+    if (!ready.length && waiting) {
+        box.append(h("div", { class: "empty" }, h("p", {}, h("span", { class: "spinner" }), " Loading the corpora…")));
+        return;
+    }
+    if (!items.length) {
+        box.append(h("div", { class: "empty" }, h("h2", {}, "Nothing matches"),
+            h("p", {}, state.text ? `No document of the corpora ticked has “${state.text}” with these filters.` : "No document matches these filters.")));
+        return;
+    }
+    const start = state.page * PER_PAGE;
+    const grid = h("div", { class: "grid", role: "list" });
+    for (const r of items.slice(start, start + PER_PAGE)) {
+        const picked = state.picked.has(r.key);
+        const card = h("article", { class: "card" + (state.open === r.key ? " open" : "") + (picked ? " picked" : ""), role: "listitem", tabindex: "0",
+            onclick: (e) => { if (!e.target.closest(".card-sel")) open_record(r.key); },
+            onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
+            thumb(r),
+            h("label", { class: "card-sel", "data-tip": "Choose it, to add several to Arvest at once" },
+                h("input", { type: "checkbox", checked: picked, "aria-label": `Choose ${r.t}`, onchange: (e) => pick(r.key, e.target.checked) })),
+            added.has(r.key) ? h("span", { class: "added" }, "In Arvest") : null,
+            h("div", { class: "card-body" },
+                h("div", { class: "card-title" }, r.t),
+                h("div", { class: "card-meta" }, [r.d, r.c].filter(Boolean).join(" · ") || " "),
+                ready.length > 1 ? h("div", { class: "card-corpus" }, corpus_of(r.k)?.title) : null));
+        grid.append(card);
+    }
+    box.append(grid);
+    const pages = Math.ceil(items.length / PER_PAGE);
+    if (pages > 1) {
+        const go = (p) => { state.page = p; draw_results(); $("results").scrollTop = 0; };
+        box.append(h("nav", { class: "pager", "aria-label": "Pages" },
+            h("button", { type: "button", class: "btn small", disabled: state.page === 0, onclick: () => go(state.page - 1) }, "‹ Previous"),
+            h("span", {}, `Page ${state.page + 1} of ${nf.format(pages)}`),
+            h("button", { type: "button", class: "btn small", disabled: state.page >= pages - 1, onclick: () => go(state.page + 1) }, "Next ›")));
+    }
+    box.scrollTop = scroll_top;
+}
+
+// ------------------------------------------------------------------ one record
+
+function open_record(key) {
+    state.open = key;
+    state.image = 0;
+    draw_detail();
+    document.querySelectorAll(".card.open").forEach((c) => c.classList.remove("open"));
+    draw_results();
+}
+
+let detail_status = null;   // { key, kind: "busy"|"ok"|"err", text }
+
+function draw_detail() {
+    const box = $("detail");
+    const r = state.open ? catalogue.get(state.open) : null;
+    if (!r) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    const c = corpus_of(r.k);
+    const n = r.m?.length ?? 0;
+    const viewer = h("div", { class: "viewer" });
+    if (n) {
+        const img = h("img", { src: image_url(r.m[state.image]), alt: `${r.t}, image ${state.image + 1}`, draggable: "false" });
+        img.addEventListener("error", () => img.replaceWith(h("span", { class: "muted" }, "Image unavailable")));
+        viewer.append(img);
+        if (n > 1) {
+            const step = (d) => { state.image = (state.image + d + n) % n; draw_detail(); };
+            viewer.append(h("div", { class: "nav" },
+                h("button", { type: "button", class: "iconbtn", "aria-label": "Previous image", onclick: () => step(-1) }, "‹"),
+                `${state.image + 1} / ${n}`,
+                h("button", { type: "button", class: "iconbtn", "aria-label": "Next image", onclick: () => step(1) }, "›")));
+        }
+    } else viewer.append(h("span", { class: "muted" }, "No image online for this record."));
+
+    const field = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
+    const aid_title = c.irs.find((i) => i.id === r.a)?.title ?? r.a;
+    const status = detail_status?.key === r.key ? detail_status : null;
+    const busy = !!adding;
+    const in_arvest = added.has(r.key);
+    box.replaceChildren(
+        h("div", { class: "detail-head" },
+            h("h2", {}, r.t),
+            h("button", { type: "button", class: "iconbtn", "aria-label": "Close", onclick: () => { state.open = null; draw_detail(); draw_results(); } }, "✕")),
+        h("div", { class: "detail-body" },
+            viewer,
+            r.p?.length ? h("div", { class: "crumbs" }, ...r.p.map((p) => h("span", {}, p))) : null,
+            h("dl", { class: "fields" },
+                ...field("Call number", r.c),
+                ...field("Date", r.d),
+                ...field("Corpus", c.title),
+                ...field("Finding aid", h("a", { href: aid_url(r.a), target: "_blank", rel: "noopener" }, aid_title)),
+                ...field("Places", r.g?.join(" ; ")),
+                ...field("People", r.h?.join(" ; ")),
+                ...field("Subjects", r.s?.join(" ; ")),
+                ...field("Note", r.n),
+                ...field("Images", n ? (n > MAX_IMAGES ? `${n} (the first ${MAX_IMAGES} go to Arvest)` : String(n)) : ""))),
+        h("div", { class: "detail-foot" },
+            status ? h("div", { class: "status " + status.kind, role: status.kind === "err" ? "alert" : "status" },
+                status.kind === "busy" ? h("span", { class: "spinner" }) : null, status.text) : null,
+            h("a", { class: "btn external small", href: record_url(r), target: "_blank", rel: "noopener" }, "On the Archives nationales site ↗"),
+            h("span", { class: "spacer" }),
+            n ? h("button", { type: "button", class: "btn create", disabled: busy,
+                onclick: () => add_records([r.key]) },
+                busy && status?.kind === "busy" ? "Adding…" : in_arvest ? "Add again" : "Add to Arvest") : null));
+}
+
+// ------------------------------------------------------------------ choosing and adding
+
+function pick(key, on) {
+    if (on && state.picked.size >= MAX_BATCH) {
+        tell(`At most ${MAX_BATCH} documents at a time: add these first.`);
+        draw_results();
+        return;
+    }
+    if (on) state.picked.add(key); else state.picked.delete(key);
+    draw_results();
+    draw_selbar();
+}
+
+function draw_selbar() {
+    const bar = $("selbar");
+    const n = state.picked.size;
+    if (!n && !adding) { bar.hidden = true; return; }
+    bar.hidden = false;
+    if (adding && adding.keys.length > 1) {
+        bar.replaceChildren(h("span", { class: "spinner" }), `Adding ${Math.min(adding.done + 1, adding.keys.length)} of ${adding.keys.length} to Arvest…`, h("span", { class: "muted" }, adding.step ?? ""));
+        return;
+    }
+    bar.replaceChildren(
+        h("span", {}, h("b", {}, nf.format(n)), n === 1 ? " document chosen" : " documents chosen"),
+        h("button", { type: "button", class: "btn ghost small", onclick: () => { state.picked.clear(); draw_results(); draw_selbar(); } }, "Clear"),
+        h("button", { type: "button", class: "btn create", disabled: !!adding, onclick: () => add_records([...state.picked]) }, `Add ${nf.format(n)} to Arvest`));
+}
+
+function arvest_document(r) {
+    const c = corpus_of(r.k);
+    const images = r.m.map(image_url);
+    const aid_title = c.irs.find((i) => i.id === r.a)?.title ?? r.a;
+    return {
+        title: r.t,
+        description: [r.c, r.d, c.title].filter(Boolean).join(" · "),
+        images,
+        thumbnail: images[0],
+        homepage: record_url(r),
+        attribution: "Archives nationales (France)",
+        metadata: [
+            ["Cote", r.c], ["Date", r.d], ["Corpus", c.title],
+            ["Instrument de recherche", `${aid_title} (${r.a})`], ["Classement", r.p?.join(" › ")],
+            ["Lieux", r.g?.join(" ; ")], ["Personnes", r.h?.join(" ; ")], ["Sujets", r.s?.join(" ; ")],
+            ["Note", r.n], ["Notice", record_url(r)], ["Source", "Archives nationales, via la page PictorIA pour Arvest"],
+        ],
+    };
+}
+
+async function add_records(keys) {
+    if (adding) return;
+    const records = keys.map((k) => catalogue.get(k)).filter((r) => r?.m?.length);
+    if (!records.length) return;
+    if (!arvest.connected && !(await login())) return;
+    const long = records.filter((r) => r.m.length > MAX_IMAGES);
+    if (records.length > 1) {
+        const again = records.filter((r) => added.has(r.key)).length;
+        const ok = await ask(`Add ${records.length} documents to your Arvest account?\n\n` +
+            `They go to ${arvest.name}'s documents (${arvest.target.label}), one at a time.` +
+            (again ? ` ${again} of them were already added during this visit: they would be there twice.` : "") +
+            (long.length ? ` ${long.length} have more than ${MAX_IMAGES} images: only their first ${MAX_IMAGES} go in.` : ""),
+        { confirm: `Add ${records.length}` });
+        if (!ok) return;
+    } else if (long.length) {
+        const ok = await ask(`This record has ${records[0].m.length} images.\n\nThe Arvest document gets the first ${MAX_IMAGES}; the others stay on the Archives nationales site.`, { confirm: "Add it" });
+        if (!ok) return;
+    }
+
+    adding = { keys: records.map((r) => r.key), done: 0, step: "" };
+    const failed = [];
+    for (const r of records) {
+        const set_step = (text) => {
+            adding.step = text;
+            detail_status = { key: r.key, kind: "busy", text };
+            if (state.open === r.key) draw_detail();
+            draw_selbar();
+        };
+        set_step("Starting…");
+        try {
+            const made = await arvest.add_document(arvest_document(r), set_step);
+            added.set(r.key, made.id);
+            state.picked.delete(r.key);
+            const extra = made.notes.length ? ` (${made.notes.join("; ")})` : "";
+            detail_status = { key: r.key, kind: made.notes.length ? "err" : "ok", text: `In your Arvest documents${extra}.` };
+            if (records.length === 1) toast(`“${clip(r.t, 60)}” is in your Arvest documents${extra}.`, { link: { href: made.url, label: "Open Arvest" } });
+        } catch (e) {
+            const message = e instanceof ArvestError ? e.message : `Something went wrong (${e.message}).`;
+            detail_status = { key: r.key, kind: "err", text: `Not added. ${message}` };
+            failed.push([r, message]);
+            if (records.length === 1) toast(`Not added. ${message}`, { error: true });
+            if (e.kind === "expired" || e.kind === "network" || e.kind === "made-unknown") break;   // nothing more is sent
+        }
+        adding.done += 1;
+        draw_selbar();
+    }
+    const done = adding.done - failed.length;
+    adding = null;
+    refresh();
+    if (records.length > 1) {
+        if (!failed.length) toast(`${done} documents are in your Arvest documents.`, { link: { href: arvest.target.app + "/documents", label: "Open Arvest" } });
+        else await tell(`${done} of ${records.length} documents were added.\n\n` +
+            failed.map(([r, m]) => `“${clip(r.t, 50)}”: ${m}`).join("\n") +
+            (done + failed.length < records.length ? `\n\nThe ${records.length - done - failed.length} after it were not sent. Those not added stay chosen.` : ""),
+        { title: "Not everything was added" });
+    }
+}
+
+// ------------------------------------------------------------------ preferences, start
+
+function save_prefs() {
+    try { localStorage.setItem("pictoria-prefs", JSON.stringify({ corpora: [...state.corpora], sort: state.sort })); } catch (e) { /* private mode */ }
+}
+
+function read_prefs() {
+    try { return JSON.parse(localStorage.getItem("pictoria-prefs") ?? "null"); } catch (e) { return null; }
+}
+
+function draw_sort() {
+    $("sort").textContent = `Sort: ${SORTS.find(([v]) => v === state.sort)[1]}`;
+}
+
+async function start() {
+    draw_account();
+    try {
+        config = await (await fetch("data/corpora.json")).json();
+        built = await fetch("data/corpus/index.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    } catch (e) {
+        $("results").replaceChildren(h("div", { class: "empty" }, h("h2", {}, "The corpora could not be read"), h("p", {}, "Reload the page.")));
+        return;
+    }
+    const prefs = read_prefs();
+    const wanted = prefs?.corpora?.filter((id) => built[id]) ?? [];
+    state.corpora = new Set(wanted.length ? wanted : Object.keys(built));
+    state.sort = SORTS.some(([v]) => v === prefs?.sort) ? prefs.sort : "order";
+    draw_sort();
+    draw_corpora();
+    refresh();
+    state.corpora.forEach((id) => load_corpus(id));
+    arvest.restore();
+
+    let typing = null;
+    $("q").addEventListener("input", (e) => {
+        clearTimeout(typing);
+        typing = setTimeout(() => { state.text = e.target.value; state.page = 0; refresh(); }, 150);
+    });
+    $("sort").addEventListener("click", (e) => open_menu(e.currentTarget, SORTS, state.sort, (v) => { state.sort = v; state.page = 0; save_prefs(); draw_sort(); refresh(); }));
+    $("all-corpora").addEventListener("click", () => Object.keys(built).forEach((id) => { if (!state.corpora.has(id)) toggle_corpus(id, true); }));
+    $("no-corpora").addEventListener("click", () => { state.corpora.clear(); state.filters = {}; save_prefs(); draw_corpora(); refresh(); });
+    $("clear-filters").addEventListener("click", () => { state.filters = {}; state.years = [null, null]; state.images_only = true; state.page = 0; refresh(); });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.open && !document.querySelector(".modal-back,.adlg-back,.menu")) { state.open = null; draw_detail(); draw_results(); }
+        if (e.key === "/" && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); $("q").focus(); }
+    });
+}
+
+start();
