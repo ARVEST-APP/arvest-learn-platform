@@ -42,6 +42,18 @@ title), numbered steps, *Back in Arvest*, *Clean up*.
 - **Sources that refuse programs** are never downloaded from (`download()` refuses them):
   their images are saved by hand and uploaded.
 
+## Credits
+
+A notebook that relies on someone's tool or model says so: `credits=[…]` in
+`tools/make_notebooks.py`, keys of `CREDITS` (name, authors, licence, what to cite). The generator
+adds a *Built with* row to the notebook's header and a *Credits* section before its clean-up, and
+the catalogue gives them to its card on the site; the documents it saves in Arvest name them in
+their description (and a program's annotations in their `creator`). The Distant Viewing Toolkit
+(Arnold & Tilton) is credited with the model each notebook uses through it (TransNet V2 for shots,
+EfficientNet for embeddings).
+
+General diagrams (notebook schemas, the guides') name no collection: their examples stay generic.
+
 ## Running them on your own computer
 
 ```bash

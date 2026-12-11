@@ -58,6 +58,7 @@
    "path": "notebooks/arvest/connect-and-explore.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/connect-and-explore.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/connect-and-explore.ipynb",
+   "credits": [],
    "fr": {
     "title": "Se connecter à Arvest et faire le tour",
     "about": "Vous connecter à votre compte Arvest depuis Python, voir vos documents par dossier et par nature, en choisir un et lire son manifeste IIIF : les premières étapes de tous les autres notebooks.",
@@ -97,6 +98,7 @@
    "path": "notebooks/arvest/upload-media.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/upload-media.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/upload-media.ipynb",
+   "credits": [],
    "fr": {
     "title": "Téléverser des fichiers depuis votre ordinateur",
     "about": "Envoyer un lot d'images, de vidéos ou de sons dans Arvest : chacun devient un document, dans un dossier, avec une description et des données que vous choisissez.",
@@ -134,6 +136,7 @@
    "path": "notebooks/arvest/link-online-media.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/link-online-media.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/link-online-media.ipynb",
+   "credits": [],
    "fr": {
     "title": "Lier des médias déjà en ligne",
     "about": "Faire des documents d'images, de vidéos (YouTube, PeerTube) et de sons déjà sur le web, sans les télécharger.",
@@ -171,6 +174,7 @@
    "path": "notebooks/arvest/link-online-manifests.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/link-online-manifests.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/link-online-manifests.ipynb",
+   "credits": [],
    "fr": {
     "title": "Ajouter des manifestes IIIF de bibliothèques et de musées",
     "about": "Beaucoup de bibliothèques, de services d'archives et de musées publient leurs documents sous forme de manifestes IIIF. Ajoutez-en à vos documents Arvest, puis organisez-les avec un dossier et des données.",
@@ -209,6 +213,7 @@
    "path": "notebooks/arvest/create-image-manifest.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/create-image-manifest.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/create-image-manifest.ipynb",
+   "credits": [],
    "fr": {
     "title": "Créer un manifeste IIIF à partir d'une image",
     "about": "Construire pas à pas un manifeste IIIF autour d'images de vos documents Arvest, avec le paquet iiif-prezi3, puis le téléverser et l'ouvrir dans Arvest. Pour finir, la version en une ligne.",
@@ -251,6 +256,7 @@
    "path": "notebooks/arvest/edit-descriptions.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/edit-descriptions.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/edit-descriptions.ipynb",
+   "credits": [],
    "fr": {
     "title": "Modifier titres, descriptions et données dans un tableau",
     "about": "Lire vos documents dans un tableau (titre, description, dossier, données, métadonnées de leur manifeste, métadonnées de bibliothèque), le modifier dans le notebook ou dans un tableur, voir ce qui va changer, puis l'écrire dans Arvest ; les anciennes valeurs peuvent être remises.",
@@ -294,6 +300,7 @@
    "path": "notebooks/arvest/build-project.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/build-project.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/build-project.ipynb",
+   "credits": [],
    "fr": {
     "title": "Construire un projet par le code",
     "about": "Écrire un projet en JSON : vos documents disposés selon une règle (grille, frise chronologique, une colonne par dossier), des groupes, des liens, des notes et un objet Métadonnées ; l'envoyer dans Arvest, puis le relire et le modifier.",
@@ -335,6 +342,7 @@
    "path": "notebooks/arvest/annotations-table.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/annotations-table.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/annotations-table.ipynb",
+   "credits": [],
    "fr": {
     "title": "Des annotations vers et depuis un tableau",
     "about": "Exporter les annotations de vos documents dans un tableau (CSV : texte, mots-clés, zone, moment), et transformer un tableau que vous avez écrit (dans un tableur, ou par un autre programme) en annotations dans Arvest.",
@@ -375,6 +383,18 @@
    "path": "notebooks/workflows/image-embeddings-projection.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/image-embeddings-projection.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/image-embeddings-projection.ipynb",
+   "credits": [
+    {
+     "name": "Distant Viewing Toolkit",
+     "by": "Arnold & Tilton",
+     "url": "https://github.com/distant-viewing/dvt"
+    },
+    {
+     "name": "EfficientNet",
+     "by": "Tan & Le",
+     "url": "https://arxiv.org/abs/1905.11946"
+    }
+   ],
    "fr": {
     "title": "Disposer une collection d'images par ressemblance",
     "about": "Transformer chaque image en vecteur avec un modèle de vision (plongements), les projeter sur un plan où les images semblables se rapprochent, et en faire un document interactif dans Arvest où chaque image renvoie à la sienne.",
@@ -413,6 +433,18 @@
    "path": "notebooks/workflows/video-shot-decomposition.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/video-shot-decomposition.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/video-shot-decomposition.ipynb",
+   "credits": [
+    {
+     "name": "Distant Viewing Toolkit",
+     "by": "Arnold & Tilton",
+     "url": "https://github.com/distant-viewing/dvt"
+    },
+    {
+     "name": "TransNet V2",
+     "by": "Souček & Lokoč",
+     "url": "https://github.com/soCzech/TransNetV2"
+    }
+   ],
    "fr": {
     "title": "Découper une vidéo en plans",
     "about": "Trouver avec un modèle où les plans d'une vidéo changent, puis en faire des annotations minutées sur la vidéo dans Arvest : une table des matières pour sauter de plan en plan.",
@@ -451,6 +483,18 @@
    "path": "notebooks/workflows/video-frames-clustering.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/video-frames-clustering.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/video-frames-clustering.ipynb",
+   "credits": [
+    {
+     "name": "Distant Viewing Toolkit",
+     "by": "Arnold & Tilton",
+     "url": "https://github.com/distant-viewing/dvt"
+    },
+    {
+     "name": "EfficientNet",
+     "by": "Tan & Le",
+     "url": "https://arxiv.org/abs/1905.11946"
+    }
+   ],
    "fr": {
     "title": "Regrouper les images de vidéos",
     "about": "Prélever une image toutes les quelques secondes dans une ou plusieurs vidéos, les disposer par ressemblance et les regrouper : décors, gestes et cadrages récurrents apparaissent d'un enregistrement à l'autre. Chaque image renvoie à sa vidéo dans Arvest.",
@@ -490,6 +534,7 @@
    "path": "notebooks/workflows/speech-recognition.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/speech-recognition.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/speech-recognition.ipynb",
+   "credits": [],
    "fr": {
     "title": "Transcrire ce qui est dit dans une vidéo",
     "about": "Reconnaître les mots prononcés dans une vidéo ou un son avec Vosk, un modèle de reconnaissance vocale qui tourne dans le notebook, et placer ce qui est dit, phrase par phrase, sur la ligne de temps de la vidéo dans Arvest.",
@@ -528,6 +573,7 @@
    "path": "notebooks/workflows/network-from-metadata.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/network-from-metadata.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/workflows/network-from-metadata.ipynb",
+   "credits": [],
    "fr": {
     "title": "Dessiner un réseau à partir de vos documents",
     "about": "Relier vos documents à leurs dossiers et aux personnes, lieux ou sujets de leurs métadonnées, dessiner le réseau, et en faire un document interactif dans Arvest où chaque nœud ouvre son document.",
@@ -566,6 +612,7 @@
    "path": "notebooks/pictoria/pictoria-cadastre-mentions.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-cadastre-mentions.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-cadastre-mentions.ipynb",
+   "credits": [],
    "fr": {
     "title": "Plans cadastraux : trouver les mentions d'une liste fermée",
     "about": "Le défi : repérer les mentions d'une liste fermée (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) sur les plans de Paris (1809-1854). Avant de lire les plans, voir lesquels de ces mots portent leurs descriptions, et où.",
@@ -605,6 +652,7 @@
    "path": "notebooks/pictoria/pictoria-iad-people.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-iad-people.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-iad-people.ipynb",
+   "credits": [],
    "fr": {
     "title": "Inventaires après décès de 1751 : les personnes des descriptions",
     "about": "Le défi : retrouver sur les images les termes des descriptions (*inventaire, prénom, nom, profession, « veuve »…*) et entraîner un modèle à lire les inventaires. Ici, la première étape : les notes citent chaque personne concernée ; mises en tableau, elles donnent les mots qu'un lecteur attend sur chaque première page.",
@@ -643,6 +691,7 @@
    "path": "notebooks/pictoria/pictoria-ecclesiastiques-fields.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-ecclesiastiques-fields.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-ecclesiastiques-fields.ipynb",
+   "credits": [],
    "fr": {
     "title": "Fichier des ecclésiastiques : ce que l'inventaire laisse de côté",
     "about": "Le défi : repérer les champs remplis sur les fiches (date de naissance, colonne *Renseignements*) que l'inventaire laisse de côté, en commençant par le diocèse de Périgueux. Les notes sont structurées mais ne donnent jamais de date de naissance : lister, pour chaque prêtre, ce qui y figure et ce que la fiche doit ajouter.",
@@ -682,6 +731,7 @@
    "path": "notebooks/pictoria/pictoria-photos-objects.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-photos-objects.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-photos-objects.ipynb",
+   "credits": [],
    "fr": {
     "title": "Photographies de la région parisienne : les objets d'une liste fermée",
     "about": "Le défi : mieux identifier les objets visibles sur les photographies, à partir d'une liste fermée (*église, bâtiment, route, rivière, affiche, personne…*). Un modèle « zero-shot » (CLIP) note chaque photographie selon la liste, sans entraînement ; les titres, qui nomment souvent ce qu'ils montrent, servent de contrôle.",
@@ -722,6 +772,7 @@
    "path": "notebooks/pictoria/pictoria-lapie-places.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-lapie-places.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-lapie-places.ipynb",
+   "credits": [],
    "fr": {
     "title": "Photographies aériennes Lapie : les types de lieux",
     "about": "Le défi : reconnaître le type de lieu de chaque photographie aérienne et l'indexer avec le vocabulaire des types de lieux des Archives nationales (Garance). La même notation « zero-shot », avec une liste de types de lieux : remplacez la liste d'exemple par les termes de Garance que vous voulez.",
@@ -761,6 +812,7 @@
    "path": "notebooks/pictoria/pictoria-emigres-similar.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-emigres-similar.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-emigres-similar.ipynb",
+   "credits": [],
    "fr": {
     "title": "Présumés émigrés : regrouper les documents qui se ressemblent",
     "about": "Le défi : trouver les documents *types* des dossiers (en-têtes révolutionnaires illustrées, cartes de sûreté, certificats militaires, voire cartes à jouer). Calculer le plongement de chaque image, puis regrouper celles qui se ressemblent : les groupes montrent ce qui revient, sans dire quoi chercher.",
@@ -800,6 +852,7 @@
    "path": "notebooks/pictoria/pictoria-films-descriptions.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-films-descriptions.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-films-descriptions.ipynb",
+   "credits": [],
    "fr": {
     "title": "Les films : ce que disent leurs descriptions",
     "about": "Le défi porte sur les images animées, mais les films ne sont pas en ligne : leurs instruments de recherche les décrivent, et leurs fichiers viennent des Archives nationales. En attendant, les descriptions disent à quoi s'attendre : dates, formats, mots fréquents.",
@@ -839,6 +892,7 @@
    "path": "notebooks/fsa/fsa-colour-palettes.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/fsa/fsa-colour-palettes.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/fsa/fsa-colour-palettes.ipynb",
+   "credits": [],
    "fr": {
     "title": "Photographies couleur de la FSA : palettes par année et par lieu",
     "about": "Les diapositives couleur de la FSA et de l'OWI (1939-1944) comptent parmi les premières photographies documentaires en couleur des États-Unis. Mesurer la palette de chacune, puis comparer les palettes par année et par État.",

@@ -78,7 +78,7 @@ S["account"] = ("Connect to Arvest and list your documents", lambda: svg("accoun
     + arrow(184, 100, 288, "a p0")
     + arvest_box(296, 30, 162, 140, "arvest.app")
     + "".join(f'<g class="a r{i}"><rect x="306" y="{62+i*24}" width="142" height="18" rx="3" fill="{["#fff", "#f5eef5"][i == 1]}" stroke="{MUTED}"/>'
-              f'<text x="312" y="{75+i*24}">{t}</text></g>' for i, t in enumerate(["▸ PictorIA/Cadastre", "▸ PictorIA/Émigrés", "▸ FSA-OWI/Lange", "▸ my-video.mp4"])),
+              f'<text x="312" y="{75+i*24}">{t}</text></g>' for i, t in enumerate(["▸ Research/Photographs", "▸ Research/Interviews", "▸ Workshop/Rehearsals", "▸ my-video.mp4"])),
     appear("p0", 8) + appear("p1", 16) + "".join(appear(f"r{i}", 24 + i * 8) for i in range(4))))
 
 S["upload"] = ("Upload files from your computer to Arvest", lambda: svg("upload", "Upload files from your computer to Arvest",
@@ -245,10 +245,10 @@ S["describe"] = ("Your documents as a table: change titles, descriptions and dat
     + "".join(f'<text x="{x}" y="62" style="font-weight:600">{t}</text>' for x, t in [(32, "title"), (128, "data: year"), (204, "place")])
     + f'<line x1="24" y1="68" x2="274" y2="68" stroke="{INK}"/>'
     + "".join(f'<line x1="24" y1="{90+i*24}" x2="274" y2="{90+i*24}" stroke="{LINE}"/>' for i in range(3))
-    + "".join(f'<text x="32" y="{83+i*24}">{t}</text>' for i, t in enumerate(["Café Müller", "Rehearsal 2", "Programme", "Plan 12"]))
+    + "".join(f'<text x="32" y="{83+i*24}">{t}</text>' for i, t in enumerate(["Interview 1", "Rehearsal 2", "Programme", "Street map"]))
     + "".join(f'<text x="128" y="{83+i*24}" class="a o{i}">{t}</text>' for i, t in enumerate(["", "", "", ""]))
     + "".join(f'<g class="a c{i}"><rect x="122" y="{71+i*24}" width="70" height="18" rx="2" fill="{PURPLE}" fill-opacity=".18"/><text x="128" y="{83+i*24}">{t}</text></g>' for i, t in enumerate(["1995", "2008", "1980", "1827"]))
-    + "".join(f'<text x="204" y="{83+i*24}">{t}</text>' for i, t in enumerate(["Avignon", "Paris", "Buenos Aires", "Paris"]))
+    + "".join(f'<text x="204" y="{83+i*24}">{t}</text>' for i, t in enumerate(["Lyon", "Paris", "Rennes", "Paris"]))
     + arrow(284, 110, 318, "a ar")
     + arvest_box(326, 30, 132, 140, "Arvest · Data")
     + "".join(f'<g class="a d{i}"><rect x="336" y="{62+i*26}" width="112" height="20" rx="3" fill="#fff" stroke="{MUTED}"/><text x="342" y="{76+i*26}">{t}</text></g>'

@@ -255,6 +255,12 @@ try {
     check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 8`), "the notebooks page has four tabs, the first (Arvest basics, 8) open");
     check(await js(`[...document.querySelectorAll(".tab")].map((t) => t.firstChild.textContent).join("|") === "Arvest basics|Workflows|PictorIA exercises|FSA / OWI exercises"`), "one tab per kind");
     check(await js(`[...document.querySelectorAll(".nb-schema")].every((i) => i.src.includes("/notebooks/schemas/") && i.src.endsWith(".svg"))`), "each card shows its diagram");
+    await click("#tab-workflows");
+    check(await until(`(() => { const c = (id) => document.getElementById(id)?.querySelector(".nb-credits")?.textContent ?? "";
+        return c("video-shot-decomposition").includes("Distant Viewing Toolkit (Arnold & Tilton)") && /TransNet V2/.test(c("video-shot-decomposition"))
+            && /EfficientNet/.test(c("image-embeddings-projection")) && !document.getElementById("speech-recognition").querySelector(".nb-credits"); })()`),
+        "the toolkit's notebooks credit it, and its models, on their cards");
+    await shot("0b_workflows_credits");
     await click("#tab-pictoria");
     check(await until(`document.querySelectorAll(".nb-card").length === 7 && document.getElementById("tab-pictoria").getAttribute("aria-selected") === "true"`), "the PictorIA tab shows its 7 notebooks");
     check(await js(`[...document.querySelectorAll(".nb-card a")].some((a) => a.href === "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-lapie-places.ipynb")`), "a notebook opens in Colab");

@@ -26,16 +26,34 @@ RAW = f"https://raw.githubusercontent.com/{REPO}/main"           # the corpora's
 COLAB = f"https://colab.research.google.com/github/{REPO}/blob/main"
 
 
+# Tools and models a notebook relies on, credited in its header, a Credits section, its card on
+# the site and the documents it saves in Arvest.
+CREDITS = {
+    "dvt": {"name": "Distant Viewing Toolkit", "by": "Taylor Arnold and Lauren Tilton (Distant Viewing Lab)", "short": "Arnold & Tilton",
+            "url": "https://github.com/distant-viewing/dvt", "licence": "MIT",
+            "cite": "Arnold, T. and Tilton, L. (2020). Distant Viewing Toolkit: A Python Package for the Analysis of Visual Culture. "
+                    "*Journal of Open Source Software*, 5(45), 1800. https://doi.org/10.21105/joss.01800"},
+    "transnet": {"name": "TransNet V2", "by": "Tomáš Souček and Jakub Lokoč", "short": "Souček & Lokoč",
+                 "url": "https://github.com/soCzech/TransNetV2", "licence": "MIT", "role": "the shot detection model, as the toolkit packages it",
+                 "cite": "Souček, T. and Lokoč, J. (2020). TransNet V2: An effective deep network architecture for fast shot transition detection. "
+                         "arXiv:2008.04838. https://arxiv.org/abs/2008.04838"},
+    "efficientnet": {"name": "EfficientNet", "by": "Mingxing Tan and Quoc V. Le", "short": "Tan & Le",
+                     "url": "https://arxiv.org/abs/1905.11946", "role": "the image model (trained on ImageNet) behind the embeddings, as the toolkit packages it",
+                     "cite": "Tan, M. and Le, Q. V. (2019). EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. "
+                             "ICML 2019. https://arxiv.org/abs/1905.11946"},
+}
+
+
 def dedent(s):
     return textwrap.dedent(s).strip("\n")
 
 
 class Notebook:
     def __init__(self, id, section, title, lead, schema, task, media, level, minutes, needs, steps,
-                 collection=None, corpus=None, uses_arvest=True):
+                 collection=None, corpus=None, uses_arvest=True, credits=()):
         self.id, self.section, self.title, self.lead, self.schema = id, section, title, lead, schema
         self.task, self.media, self.level, self.minutes, self.needs, self.steps = task, media, level, minutes, needs, steps
-        self.collection, self.corpus, self.uses_arvest = collection, corpus, uses_arvest
+        self.collection, self.corpus, self.uses_arvest, self.credits = collection, corpus, uses_arvest, tuple(credits)
         self.cells = []
         self.path = f"notebooks/{section}/{id}.ipynb"
         self._n = 0
@@ -59,6 +77,8 @@ class Notebook:
 
     def header(self):
         rows = [("Task", self.task), ("Media", self.media), ("Level", f"{self.level} · about {self.minutes} min"), ("You need", self.needs)]
+        if self.credits:
+            rows.append(("Built with", ", ".join(f"[{CREDITS[k]['name']}]({CREDITS[k]['url']}) ({CREDITS[k]['short']})" for k in self.credits)))
         steps = "\n".join(f"{n}. {s}" for n, s in enumerate(self.steps, 1))
         self.md(f"""
 <img src="{SITE}/notebooks/schemas/{self.schema}.svg" width="100%" alt="">
@@ -78,8 +98,20 @@ class Notebook:
 <sub>Part of [Arvest Learn]({SITE}/notebooks.html). Run the cells in order, top to bottom (▶ or Shift + Enter). <a href="{COLAB}/{self.path}">Open in Colab</a></sub>
 """)
 
+    def credits_md(self):
+        lines = []
+        for k in self.credits:
+            c = CREDITS[k]
+            what = f", {c['role']}" if c.get("role") else ""
+            lines.append(f"- **[{c['name']}]({c['url']})** by {c['by']}{what}" + (f" ({c['licence']} licence)" if c.get("licence") else "") + f". Please cite: {c['cite']}")
+        return "## Credits\n\nThis notebook relies on the work of others; if you publish its results, cite them:\n\n" + "\n".join(lines)
+
     def json(self):
-        return {"cells": self.cells, "metadata": {
+        cells = list(self.cells)
+        if self.credits:   # before the clean-up (else at the end)
+            at = next((n for n, c in enumerate(cells) if c["cell_type"] == "markdown" and c["source"].startswith("## Clean up")), len(cells))
+            cells.insert(at, {"cell_type": "markdown", "metadata": {}, "source": self.credits_md()})
+        return {"cells": cells, "metadata": {
             "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
             "language_info": {"name": "python"}, "colab": {"provenance": [], "toc_visible": True}},
             "nbformat": 4, "nbformat_minor": 5}
@@ -90,6 +122,7 @@ class Notebook:
                 "level": self.level, "minutes": self.minutes, "needs": self.needs, "steps": self.steps,
                 "collection": self.collection, "corpus": self.corpus, "path": self.path,
                 "colab": f"{COLAB}/{self.path}", "github": f"https://github.com/{REPO}/blob/main/{self.path}",
+                "credits": [{"name": CREDITS[k]["name"], "by": CREDITS[k]["short"], "url": CREDITS[k]["url"]} for k in self.credits],
                 "fr": self.french()}
 
     def french(self):
@@ -1133,7 +1166,8 @@ nb = notebook(id="image-embeddings-projection", section="workflows", title="Lay 
     lead="Turn each image into a vector with a vision model (embeddings), project them on a plane where similar images sit together, and make it an interactive document in Arvest, where each image links to its own.",
     schema="embeddings", task="Compare & group", media="Images", level="Intermediate", minutes=25,
     needs="An Arvest account; images in your Arvest documents, or the example (FSA colour photographs)",
-    steps=["Choose the images", "Compute their embeddings", "Project them in 2D, and group them", "Draw the map", "Make it a document in Arvest"])
+    steps=["Choose the images", "Compute their embeddings", "Project them in 2D, and group them", "Draw the map", "Make it a document in Arvest"],
+    credits=["dvt", "efficientnet"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
 import dvt
@@ -1174,7 +1208,7 @@ for c in tqdm(corpus, desc="Downloading"):
 corpus = kept
 print(f"🖼️ {{len(paths)}} images")
 ''')
-nb.step("Compute their embeddings", "The Distant Viewing Toolkit's `AnnoEmbed` gives each image a vector (its model is downloaded the first time). They are saved in `embeddings.npy`, not to compute them twice.")
+nb.step("Compute their embeddings", "The Distant Viewing Toolkit's `AnnoEmbed` (Arnold & Tilton) gives each image a vector, with an EfficientNet model trained on ImageNet (downloaded the first time). They are saved in `embeddings.npy`, not to compute them twice.")
 nb.code('''
 embedder = dvt.AnnoEmbed()
 vectors = []
@@ -1218,7 +1252,7 @@ notes = [annotation(f"<p><strong>{c['title']}</strong></p>", canvas=0, xywh=box,
                     kind="link" if c["manifest"] else "comment", link=c["manifest"])
          for c, box, g in zip(corpus, boxes, groups)]
 document = save_result(ar, "projection.jpg", "Projection by likeness", notes,
-                       description=f"{len(corpus)} images laid out by their embeddings ({METHOD}), {GROUPS} groups.")
+                       description=f"{len(corpus)} images laid out by their embeddings ({METHOD}), {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Group a video's frames", site_nb("video-frames-clustering")), ("PictorIA: group émigrés' documents that look alike", site_nb("pictoria-emigres-similar"))])
@@ -1234,12 +1268,13 @@ nb = notebook(id="video-shot-decomposition", section="workflows", title="Cut a v
     lead="Find where the shots of a video change with a model, then make them timed annotations on the video in Arvest: a table of contents to jump from shot to shot.",
     schema="shots", task="Segment", media="Video", level="Intermediate", minutes=15,
     needs="An Arvest account (your video documents, uploaded to Arvest or linked from PeerTube, not YouTube; or Arvest Learn's examples)",
-    steps=["Choose a video", "Detect its shots", "Annotate a copy of it with them", "Open it in Arvest"])
+    steps=["Choose a video", "Detect its shots", "Annotate a copy of it with them", "Open it in Arvest"],
+    credits=["dvt", "transnet"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + "import dvt")
 connect_step(nb)
 pick_step(nb, "Choose a video", "One of your video documents. It is downloaded into this session to be analysed.", kind="video", multiple=False, what="video")
 nb.code(VIDEO_CHOICE)
-nb.step("Detect its shots", "The Distant Viewing Toolkit's `AnnoShotBreaks` finds the cuts; frames become seconds with the video's frame rate.")
+nb.step("Detect its shots", "The Distant Viewing Toolkit's `AnnoShotBreaks` (Arnold & Tilton) finds the cuts with the TransNet V2 model (Souček & Lokoč); frames become seconds with the video's frame rate.")
 nb.code('''
 breaks = dvt.AnnoShotBreaks().run(video_path)
 fps = dvt.video_info(video_path)["fps"]
@@ -1251,10 +1286,11 @@ for n, (a, b) in enumerate(shots[:10], 1):
 nb.step("Annotate a copy of the video", "Your document stays as it is: a copy gets one timed annotation per shot, marked as a program's results (Arvest shows them as proposals to check, keep or delete).")
 nb.code('''
 notes = [annotation(f"<p><strong>Shot {n}</strong></p>", canvas=0, t=(round(a, 3), round(b, 3)), kind="machine",
-                    machine="Distant Viewing Toolkit (AnnoShotBreaks)", tags=["shot"])
+                    machine="Distant Viewing Toolkit (Arnold & Tilton), TransNet V2 (Souček & Lokoč)", tags=["shot"])
          for n, (a, b) in enumerate(shots, 1)]
 document = video.copy(title=f"{video.title} (shots)", folder=RESULTS, data={"shots": len(shots)}, mark=MARK)
 document.add_annotations(notes)
+document.update_description(f"{len(shots)} shots found by an Arvest Learn notebook. Made with Distant Viewing Toolkit (Arnold & Tilton), TransNet V2 (Souček & Lokoč).")
 ''')
 nb.step("Open it in Arvest", "Its annotations make a table of contents: a click on a shot jumps to it.")
 nb.code('''
@@ -1268,7 +1304,8 @@ nb = notebook(id="video-frames-clustering", section="workflows", title="Group th
     lead="Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. Each frame links back to its video in Arvest.",
     schema="frames", task="Compare & group", media="Video", level="Advanced", minutes=30,
     needs="An Arvest account (your video documents, or Arvest Learn's examples)",
-    steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Draw the map", "Make it a document in Arvest"])
+    steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Draw the map", "Make it a document in Arvest"],
+    credits=["dvt", "efficientnet"])
 setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
 import dvt
@@ -1330,7 +1367,7 @@ notes = [annotation(f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s</p
                     kind="link", link=fr["manifest"])
          for fr, box, g in zip(frames, boxes, groups)]
 document = save_result(ar, "frames-projection.jpg", "Frames by likeness", notes,
-                       description=f"{len(frames)} frames of {len(videos)} videos, one every {EVERY} s, in {GROUPS} groups.")
+                       description=f"{len(frames)} frames of {len(videos)} videos, one every {EVERY} s, in {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
