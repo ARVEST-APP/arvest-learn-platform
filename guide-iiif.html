@@ -279,16 +279,16 @@
       <svg class="dia" viewBox="0 0 560 430" role="img" aria-label="A IIIF manifest: its description, its canvases, what is painted on them and the annotations on them">
         <rect class="box" x="8" y="8" width="544" height="414" rx="8" data-hl="1 8"/>
         <text x="20" y="32" class="big">Manifest</text>
-        <text x="100" y="31" class="code" data-i18n-skip>id: https://…/cafe-muller-1995/manifest.json</text>
-        <text x="20" y="52" class="small" data-i18n-skip>label: { "fr": ["Café Müller, Avignon 1995"] }</text>
+        <text x="100" y="31" class="code" data-i18n-skip>id: https://…/programme-1995/manifest.json</text>
+        <text x="20" y="52" class="small" data-i18n-skip>label: { "en": ["A theatre programme, 1995"] }</text>
         <g data-from="8"><rect x="388" y="16" width="156" height="22" rx="11" style="fill:var(--accent)"/><text x="466" y="31" text-anchor="middle" style="fill:var(--on-accent);font-size:10.5px"><tspan data-lang="en">= one Arvest document</tspan><tspan data-lang="fr">= un document Arvest</tspan></text></g>
         <!-- step 2: description -->
         <g data-from="2" data-hl="2">
           <rect class="soft" x="16" y="62" width="528" height="86" rx="5"/>
-          <text x="26" y="80" class="code">metadata</text><text x="150" y="80" class="small">Date: 1995 · <tspan data-lang="en">Place</tspan><tspan data-lang="fr">Lieu</tspan>: Avignon</text>
+          <text x="26" y="80" class="code">metadata</text><text x="150" y="80" class="small">Date: 1995 · <tspan data-lang="en">Place</tspan><tspan data-lang="fr">Lieu</tspan>: Lyon</text>
           <text x="26" y="96" class="code">summary</text><text x="150" y="96" class="small"><tspan data-lang="en">The programme, and an excerpt of the performance</tspan><tspan data-lang="fr">Le programme, et un extrait du spectacle</tspan></text>
-          <text x="26" y="112" class="code">rights</text><text x="150" y="112" class="small">http://creativecommons.org/licenses/by-nc-nd/4.0/</text>
-          <text x="26" y="128" class="code">requiredStatement</text><text x="150" y="128" class="small"><tspan data-lang="en">Credit: Rennes 2 University</tspan><tspan data-lang="fr">Crédit : Université Rennes 2</tspan></text>
+          <text x="26" y="112" class="code">rights</text><text x="150" y="112" class="small">http://creativecommons.org/licenses/by/4.0/</text>
+          <text x="26" y="128" class="code">requiredStatement</text><text x="150" y="128" class="small"><tspan data-lang="en">Credit: the theatre's archive</tspan><tspan data-lang="fr">Crédit : archives du théâtre</tspan></text>
           <text x="26" y="144" class="code">thumbnail · homepage</text>
         </g>
         <!-- step 3: canvases -->
@@ -351,14 +351,14 @@
     </div>
 <pre data-i18n-skip>{
   "@context": "http://iiif.io/api/presentation/3/context.json",
-  "<b>id</b>": "https://example.org/cafe-muller-1995/manifest.json",
+  "<b>id</b>": "https://example.org/programme-1995/manifest.json",
   "type": "Manifest",
-  "<b>label</b>": { "fr": ["Café Müller, Avignon 1995"] },
-  "<b>metadata</b>": [{ "label": { "en": ["Place"] }, "value": { "none": ["Avignon"] } }],
-  "<b>rights</b>": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
-  "<b>requiredStatement</b>": { "label": { "en": ["Credit"] }, "value": { "en": ["Rennes 2 University"] } },
+  "<b>label</b>": { "en": ["A theatre programme, 1995"] },
+  "<b>metadata</b>": [{ "label": { "en": ["Place"] }, "value": { "none": ["Lyon"] } }],
+  "<b>rights</b>": "http://creativecommons.org/licenses/by/4.0/",
+  "<b>requiredStatement</b>": { "label": { "en": ["Credit"] }, "value": { "en": ["The theatre's archive"] } },
   "<b>items</b>": [{
-    "id": "https://example.org/cafe-muller-1995/canvas-1",
+    "id": "https://example.org/programme-1995/canvas-1",
     "type": "<b>Canvas</b>", "width": 1600, "height": 2200,
     "items": [{
       "type": "AnnotationPage",
@@ -366,7 +366,7 @@
         "type": "Annotation", "<b>motivation</b>": "painting",
         "<b>body</b>": { "id": "https://iiif.example.org/programme-1995-p1/full/max/0/default.jpg", "type": "Image",
                   "service": [{ "id": "https://iiif.example.org/programme-1995-p1", "type": "ImageService3" }] },
-        "<b>target</b>": "https://example.org/cafe-muller-1995/canvas-1"
+        "<b>target</b>": "https://example.org/programme-1995/canvas-1"
       }]
     }],
     "<b>annotations</b>": [{
@@ -374,7 +374,7 @@
       "items": [{
         "type": "Annotation", "<b>motivation</b>": "commenting",
         "body": { "type": "TextualBody", "value": "The 1995 cast", "language": "en" },
-        "<b>target</b>": "https://example.org/cafe-muller-1995/canvas-1#xywh=200,620,560,400"
+        "<b>target</b>": "https://example.org/programme-1995/canvas-1#xywh=200,620,560,400"
       }]
     }]
   }]

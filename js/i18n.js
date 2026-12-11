@@ -211,6 +211,7 @@ const FR = {
     "Open Arvest": "Ouvrir Arvest",
     "Open Arvest ↗": "Ouvrir Arvest ↗",
     "Light mode": "Mode clair",
+    "Built with": "Réalisé avec",
     "Corpora & filters": "Corpus et filtres",
     "Show the documents": "Voir les documents",
     "Dark mode": "Mode sombre",
