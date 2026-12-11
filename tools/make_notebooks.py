@@ -1781,24 +1781,34 @@ def pictoria_setup(nb, pips=(), extra=""):
           note="The corpus comes from Arvest Learn (the Archives nationales' finding aids, Licence Ouverte 2.0).")
 
 
-def pictoria_back(nb, folder_word, value_code, label, text="", result=""):
+def pictoria_back(nb, folder_word, value_code, labels, text="", result="", types=None):
+    """Writes a result into the Data of the corpus's documents in the participant's Arvest (`value_code` sets `values`).
+    A chart `result` is made only when no document was updated; uploaded images only when no document shows them."""
+    uploads = "add_my_images" in result
+    names = ", ".join(f"*{l}*" for l in labels)
+    graph = f" (for instance *{labels[1]}* against *{labels[2]}*)" if len(labels) > 2 else ""
     nb.md(f"""
 ## Back in Arvest
 
-{dedent(text) or "The result goes into the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*), if any."} It goes into each document's **Data** (*{label}*): on Arvest's Documents page, filter and sort by it, or plot it in the graph view. {"Your images become documents too, with what the model found in their Data." if "add_my_images" in result else "The chart of the result is saved as a document of its own."}
+{dedent(text) or "The result goes into the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*), if any."} It goes into each document's **Data** ({names}): on Arvest's Documents page, filter and sort by them, or plot them in the graph view{graph}. {"Your images that are not among your documents yet become documents too, with what the model found in their Data." if uploads else "If none of your documents is from this corpus, the chart of the result is saved as a document instead."}
 """)
-    nb.code(f'''
+    nb.code(f"""
 ar = connect()
+TYPES = {types or {}!r}
 docs = [d for d in ar.get_documents(folder="PictorIA") if "{folder_word}" in d.folder]
 print(f"{{len(docs)}} documents of this corpus in your Arvest")
-done = 0
+done, matched = 0, set()
 for d in tqdm(docs, desc="Updating"):
     content = d.get_content() or {{}}
 {textwrap.indent(dedent(value_code), "    ")}
-    if value and d.set_data({{"{label}": value}}):
+    values = {{k: v for k, v in values.items() if v is not None and v != "" and v != []}}
+    if values and d.set_data(values, types={{k: t for k, t in TYPES.items() if k in values}}):
         done += 1
+        matched.update(image_names(content))
 print(f"👍 {{done}} documents updated" + ("" if docs else " (add documents of this corpus from Arvest Learn's collection page to update them too)"))
-''')
+""")
+    if result and not uploads:
+        result = "if not done:   # none of your documents is from this corpus: the chart, as a document of its own\n" + textwrap.indent(dedent(result).strip(), "    ") + "\n"
     if result:
         nb.code(result)
     cleanup_step(nb)
@@ -1844,8 +1854,13 @@ to_read[["title", "cote", "notice"]].head(10)
 pictoria_back(nb, "Plans cadastraux", '''
 rid = record_id(content)
 hit = cadastre[cadastre["key"] == rid]
-value = hit["mentions"].iloc[0] if len(hit) else ""
-''', "Mentions (liste fermée)", result=chart(
+values = {}
+if len(hit):
+    row = hit.iloc[0]
+    values = {"Mentions (liste fermée)": [t for t in TERMS if row[t]], "Mentions (nombre)": int(row[TERMS].sum()),
+              "Année": row["years"][0] if isinstance(row["years"], list) and row["years"] else None, "Article": row["article"]}
+''', ["Mentions (liste fermée)", "Année", "Mentions (nombre)", "Article"],
+    types={"Mentions (liste fermée)": "list", "Mentions (nombre)": "number", "Année": "number"}, result=chart(
     'cadastre[TERMS].sum().sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("plans")',
     "Plans cadastraux de Paris: the closed list in the descriptions",
     'f"Plans whose descriptions mention each term of the closed list ({len(cadastre)} plans)."',
@@ -1902,8 +1917,11 @@ print(expected_words(sample))
 pictoria_back(nb, "Inventaires", '''
 rid = record_id(content)
 sub = people[people["record"] == rid]
-value = " ; ".join(f"{p['name']} ({p['civil'] or '?'}{', ' + p['profession'] if p['profession'] else ''})" for _, p in sub.iterrows())
-''', "Personnes (notes)", result=chart(
+values = {"Personnes (notes)": [f"{p['name']} ({p['civil'] or '?'}{', ' + p['profession'] if p['profession'] else ''})" for _, p in sub.iterrows()],
+          "Personnes (nombre)": len(sub), "Professions": sorted({x for x in sub["profession"] if x}),
+          "États civils": sorted({x for x in sub["civil"] if x})} if len(sub) else {}
+''', ["Personnes (notes)", "Personnes (nombre)", "Professions", "États civils"],
+    types={"Personnes (notes)": "list", "Personnes (nombre)": "number", "Professions": "list", "États civils": "list"}, result=chart(
     'people["profession"].replace("", "(not given)").value_counts().head(15).sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("people")',
     "Inventaires après décès, 1751: professions of the people involved",
     'f"{len(people)} people in {people[\'record\'].nunique()} inventories, read out of the notes."',
@@ -1943,8 +1961,13 @@ thin[["title", "date", "cote", "Carrière"]].head(10)
 pictoria_back(nb, "ecclésiastiques", '''
 rid = record_id(content)
 hit = perigueux[perigueux["key"] == rid]
-value = ("À lire sur la fiche : date de naissance" + ("" if len(hit) and isinstance(hit["Observations"].iloc[0], str) else ", renseignements")) if len(hit) else ""
-''', "À compléter (fiche)", result=chart(
+values = {}
+if len(hit):
+    row = hit.iloc[0]
+    values = {"À compléter (fiche)": ["date de naissance"] + ([] if isinstance(row["Observations"], str) else ["renseignements"]),
+              "Champs de la notice (nombre)": int(row[split.columns].notna().sum())}
+''', ["À compléter (fiche)", "Champs de la notice (nombre)"],
+    types={"À compléter (fiche)": "list", "Champs de la notice (nombre)": "number"}, result=chart(
     '(split.notna().mean() * 100).sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("% of the priests")',
     "Fichier des ecclésiastiques, Périgueux: what the notes give",
     'f"Share of the {len(perigueux)} priests of the diocese of Périgueux whose notes give each field; dates of birth are on the cards."',
@@ -1990,10 +2013,10 @@ scores[["best", "title", "title agrees"]]
 ''')
 pictoria_back(nb, "Photographies de la région", '''
 name = (image_names(content) or [""])[0]
-value = f"{scores.loc[name, 'best']} ({scores.loc[name, 'score']:.2f})" if name in scores.index else ""
-''', "Objet (CLIP, liste fermée)", result='''
-add_my_images(ar, paths, lambda p: by_image["title"].get(image_name(p), image_name(p)) if isinstance(by_image["title"].get(image_name(p)), str) else image_name(p),
-              lambda p: {"Objet (CLIP, liste fermée)": scores.loc[image_name(p), "best"], "score": float(scores.loc[image_name(p), "score"])})
+values = {"Objet (CLIP, liste fermée)": scores.loc[name, "best"], "Objet (score)": round(float(scores.loc[name, "score"]), 3)} if name in scores.index else {}
+''', ["Objet (CLIP, liste fermée)", "Objet (score)"], types={"Objet (score)": "number"}, result='''
+add_my_images(ar, [p for p in paths if image_name(p) not in matched], lambda p: by_image["title"].get(image_name(p), image_name(p)) if isinstance(by_image["title"].get(image_name(p)), str) else image_name(p),
+              lambda p: {"Objet (CLIP, liste fermée)": scores.loc[image_name(p), "best"], "Objet (score)": round(float(scores.loc[image_name(p), "score"]), 3)})
 ''')
 
 # ------------------------------------------------------------------ lapie
@@ -2038,11 +2061,12 @@ plt.show()
 ''')
 pictoria_back(nb, "Lapie", '''
 name = (image_names(content) or [""])[0]
-value = f"{types.loc[name, 'type']} ({types.loc[name, 'score']:.2f})" if name in types.index else ""
-''', "Type de lieu (CLIP)", result='''
-add_my_images(ar, paths, image_name,
-              lambda p: {"Type de lieu (CLIP)": types.loc[image_name(p), "type"], "score": float(types.loc[image_name(p), "score"]),
-                         "second": types.loc[image_name(p), "second"]})
+values = {"Type de lieu (CLIP)": types.loc[name, "type"], "Type de lieu (score)": round(float(types.loc[name, "score"]), 3),
+          "Second type": types.loc[name, "second"]} if name in types.index else {}
+''', ["Type de lieu (CLIP)", "Type de lieu (score)", "Second type"], types={"Type de lieu (score)": "number"}, result='''
+add_my_images(ar, [p for p in paths if image_name(p) not in matched], image_name,
+              lambda p: {"Type de lieu (CLIP)": types.loc[image_name(p), "type"], "Type de lieu (score)": round(float(types.loc[image_name(p), "score"]), 3),
+                         "Second type": types.loc[image_name(p), "second"]})
 ''')
 
 # ------------------------------------------------------------------ émigrés
@@ -2083,11 +2107,10 @@ NAMES = {}   # e.g. {1: "en-tête illustré", 3: "certificat imprimé"}
 ''')
 pictoria_back(nb, "émigrés", '''
 names = image_names(content)
-found = sorted({NAMES.get(groups[i] + 1, f"groupe {groups[i] + 1}") for i, p in enumerate(paths) if image_name(p) in names})
-value = ", ".join(found)
-''', "Types de documents (similarité)", "Each document of this corpus in your Arvest gets the groups of its pages that you uploaded.", result='''
+values = {"Types de documents (similarité)": sorted({NAMES.get(groups[i] + 1, f"groupe {groups[i] + 1}") for i, p in enumerate(paths) if image_name(p) in names})}
+''', ["Types de documents (similarité)"], "Each document of this corpus in your Arvest gets the groups of its pages that you uploaded.", result='''
 group_of = dict(zip(paths, groups))
-add_my_images(ar, paths, image_name, lambda p: {"Types de documents (similarité)": NAMES.get(group_of[p] + 1, f"groupe {group_of[p] + 1}")})
+add_my_images(ar, [p for p in paths if image_name(p) not in matched], image_name, lambda p: {"Types de documents (similarité)": NAMES.get(group_of[p] + 1, f"groupe {group_of[p] + 1}")})
 ''')
 
 # ------------------------------------------------------------------ films

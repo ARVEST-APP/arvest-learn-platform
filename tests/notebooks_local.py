@@ -147,6 +147,9 @@ def main(only):
         entries = catalogue["notebooks"] if isinstance(catalogue, dict) else catalogue
         path_of = {e["id"]: ROOT / e["path"] for e in entries}
 
+        # results that may be Data alone, in documents that were there before (their check reads them)
+        DATA_ONLY = {"pictoria-cadastre-mentions"}
+
         def run_one(nb_id, cfg, check=None):
             t0 = time.time()
             ok, err, ns = run(nb_id, path_of[nb_id], {**base, **cfg.get("env", {})}, cfg.get("edits", ()), cfg.get("after"))
@@ -160,7 +163,7 @@ def main(only):
                 made = ar.marked("arvest_learn", f"arvest-learn:{nb_id}")
                 if "clean_up" not in ns:
                     ok, err = False, "no clean-up step"
-                elif not (made["documents"] or made["projects"]):
+                elif not (made["documents"] or made["projects"]) and nb_id not in DATA_ONLY:
                     ok, err = False, "nothing in Arvest at the end (nothing marked as made by it)"
                 else:
                     ns["clean_up"](ns["ar"], really=True)
@@ -180,6 +183,8 @@ def main(only):
             # changed, then put back: nothing of "workshop" stays
             "edit-descriptions": (dict(env={"ARVEST_PICK": "1-3"}, edits=[("UNDO = False", "UNDO = True")]),
                                   lambda: not any("workshop" in d.data for d in ar.get_documents())),
+            "pictoria-cadastre-mentions": (dict(env={"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}),   # none of its documents: the chart
+                                           lambda: any(d.title.startswith("Plans cadastraux de Paris") for d in ar.get_documents())),
             "image-embeddings-projection": (dict(), lambda: (lambda docs: len(docs) == 8 and all("likeness y" in d.data for d in docs))(
                 ar.get_documents(folder="FSA-OWI"))),
             "build-project": (dict(env={"ARVEST_PICK": "1-6"}), lambda: (lambda p: len(p.workspaces()) == 2 and p.workspaces()[0]["groups"] and p.workspaces()[0]["edges"])(
@@ -302,7 +307,9 @@ def main(only):
                 and any(i["item_type"] == "comment" and "Paris" in i["comment_content"] for i in w["items"]) and len(w["edges"]) >= 8)(
                 project_of("network-from-metadata").workspaces()[0])
                 and not any(d.title.startswith("Network of documents") for d in ar.get_documents()),
-            "pictoria-cadastre-mentions": lambda: "boutique" in ar.get_manifest(cadastre_doc.id).data.get("Mentions (liste fermée)", ""),
+            "pictoria-cadastre-mentions": lambda: (lambda data: "boutique" in data.get("Mentions (liste fermée)", []) and data.get("Mentions (nombre)", 0) >= 1)(
+                ar.get_manifest(cadastre_doc.id).data)
+                and not any(d.title.startswith("Plans cadastraux de Paris") for d in ar.get_documents()),
             "pictoria-photos-objects": lambda: True,
             "fsa-colour-palettes": lambda: (lambda docs: len(docs) == 8 and all("warmth" in d.data and len(d.data.get("palette", [])) == 5 for d in docs) and sum(1 for d in docs if d.data.get("year")) >= 6
                                             and sum(d.id == seed[-1].id for d in docs) == 1
