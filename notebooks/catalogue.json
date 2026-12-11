@@ -593,118 +593,161 @@
    "id": "pictoria-cadastre-mentions",
    "section": "pictoria",
    "title": "Plans cadastraux: find the mentions of a closed list",
-   "about": "The challenge: spot the mentions of a closed list (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) on the plans of Paris (1809-1854). Before reading the plans, see which of these words their descriptions carry, and where.",
+   "about": "The challenge: spot the mentions of a closed list (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) on the plans of Paris (1809-1854). Search the descriptions first, then read the plans themselves with a handwriting model and compare: what the images show that the descriptions do not say.",
    "schema": "notebooks/schemas/search.svg?v=cfdc594f",
    "task": "Search",
-   "media": "Text (descriptions)",
-   "level": "Beginner",
-   "minutes": 10,
-   "needs": "Nothing to start; an Arvest account for the last step",
+   "media": "Images · Text (descriptions)",
+   "level": "Intermediate",
+   "minutes": 25,
+   "needs": "Plans saved from Arvest Learn (for the reading); an Arvest account for the last step",
    "steps": [
     "Load the corpus",
     "Search the closed list in the descriptions",
     "See where the mentions are",
-    "List the plans to read on the image",
-    "Add the mentions to your Arvest documents"
+    "Read plans you saved with a handwriting model",
+    "Compare the images with the descriptions",
+    "Add the mentions to your Arvest documents, where they are on the plan"
    ],
    "collection": "pictoria",
    "corpus": "cadastre",
    "path": "notebooks/pictoria/pictoria-cadastre-mentions.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-cadastre-mentions.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-cadastre-mentions.ipynb",
-   "credits": [],
+   "credits": [
+    {
+     "name": "Kraken",
+     "by": "Kiessling",
+     "url": "https://kraken.re"
+    },
+    {
+     "name": "McCATMuS",
+     "by": "Chagué",
+     "url": "https://doi.org/10.5281/zenodo.13788177"
+    }
+   ],
    "fr": {
     "title": "Plans cadastraux : trouver les mentions d'une liste fermée",
-    "about": "Le défi : repérer les mentions d'une liste fermée (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) sur les plans de Paris (1809-1854). Avant de lire les plans, voir lesquels de ces mots portent leurs descriptions, et où.",
+    "about": "Le défi : repérer les mentions d'une liste fermée (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) sur les plans de Paris (1809-1854). Chercher d'abord dans les descriptions, puis lire les plans eux-mêmes avec un modèle d'écriture manuscrite et comparer : ce que les images montrent et que les descriptions ne disent pas.",
     "steps": [
      "Charger le corpus",
      "Chercher la liste fermée dans les descriptions",
      "Voir où sont les mentions",
-     "Lister les plans à lire sur l'image",
-     "Ajouter les mentions à vos documents Arvest"
+     "Lire des plans enregistrés avec un modèle d'écriture manuscrite",
+     "Comparer les images et les descriptions",
+     "Ajouter les mentions à vos documents Arvest, là où elles sont sur le plan"
     ],
     "task": "Rechercher",
-    "media": "Texte (descriptions)",
-    "level": "Débutant",
-    "needs": "Rien pour commencer ; un compte Arvest pour la dernière étape"
+    "media": "Images · Texte (descriptions)",
+    "level": "Intermédiaire",
+    "needs": "Des plans enregistrés depuis Arvest Learn (pour la lecture) ; un compte Arvest pour la dernière étape"
    }
   },
   {
    "id": "pictoria-iad-people",
    "section": "pictoria",
    "title": "Inventaires après décès de 1751: the people in the descriptions",
-   "about": "The challenge: find the terms of the descriptions (*inventaire, prénom, nom, profession, « veuve »…*) on the images, and train a model to read inventories. Here, the first step: the notes list each person involved; turned into a table, they are the words a reader expects on each first page.",
+   "about": "The challenge: find the terms of the descriptions (*inventaire, prénom, nom, profession, « veuve »…*) on the images, and train a model to read inventories. The notes list each person involved: turned into a table, they are the words a reader expects on each first page. A handwriting model then reads first pages you saved, and the two are compared.",
    "schema": "notebooks/schemas/extract.svg?v=66ddc127",
    "task": "Extract",
-   "media": "Text (descriptions)",
-   "level": "Beginner",
-   "minutes": 15,
-   "needs": "Nothing to start; an Arvest account for the last step",
+   "media": "Images · Text (descriptions)",
+   "level": "Intermediate",
+   "minutes": 25,
+   "needs": "First pages saved from Arvest Learn (for the reading); an Arvest account for the last step",
    "steps": [
     "Load the corpus",
     "Read the people out of the notes",
     "Civil status and professions",
     "The words to look for on each first page",
-    "Add the people to your Arvest documents"
+    "Read first pages you saved with a handwriting model",
+    "Compare what is read with the notes",
+    "Add the people and the words found to your Arvest documents"
    ],
    "collection": "pictoria",
    "corpus": "iad-1751",
    "path": "notebooks/pictoria/pictoria-iad-people.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-iad-people.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-iad-people.ipynb",
-   "credits": [],
+   "credits": [
+    {
+     "name": "Kraken",
+     "by": "Kiessling",
+     "url": "https://kraken.re"
+    },
+    {
+     "name": "McCATMuS",
+     "by": "Chagué",
+     "url": "https://doi.org/10.5281/zenodo.13788177"
+    }
+   ],
    "fr": {
     "title": "Inventaires après décès de 1751 : les personnes des descriptions",
-    "about": "Le défi : retrouver sur les images les termes des descriptions (*inventaire, prénom, nom, profession, « veuve »…*) et entraîner un modèle à lire les inventaires. Ici, la première étape : les notes citent chaque personne concernée ; mises en tableau, elles donnent les mots qu'un lecteur attend sur chaque première page.",
+    "about": "Le défi : retrouver sur les images les termes des descriptions (*inventaire, prénom, nom, profession, « veuve »…*) et entraîner un modèle à lire les inventaires. Les notes citent chaque personne concernée : mises en tableau, elles donnent les mots qu'un lecteur attend sur chaque première page. Un modèle d'écriture manuscrite lit ensuite des premières pages enregistrées, et l'on compare les deux.",
     "steps": [
      "Charger le corpus",
      "Extraire les personnes des notes",
      "État civil et professions",
      "Les mots à chercher sur chaque première page",
-     "Ajouter les personnes à vos documents Arvest"
+     "Lire des premières pages enregistrées avec un modèle d'écriture manuscrite",
+     "Comparer ce qui est lu avec les notes",
+     "Ajouter les personnes et les mots retrouvés à vos documents Arvest"
     ],
     "task": "Extraire",
-    "media": "Texte (descriptions)",
-    "level": "Débutant",
-    "needs": "Rien pour commencer ; un compte Arvest pour la dernière étape"
+    "media": "Images · Texte (descriptions)",
+    "level": "Intermédiaire",
+    "needs": "Des premières pages enregistrées depuis Arvest Learn (pour la lecture) ; un compte Arvest pour la dernière étape"
    }
   },
   {
    "id": "pictoria-ecclesiastiques-fields",
    "section": "pictoria",
    "title": "Fichier des ecclésiastiques: what the inventory leaves out",
-   "about": "The challenge: find the fields filled in on the cards (date of birth, the *Renseignements* column) that the inventory leaves out, starting with the diocese of Périgueux. The notes are structured but never give a date of birth: list, for each priest, what is there and what the card has to add.",
+   "about": "The challenge: find the fields filled in on the cards (date of birth, the *Renseignements* column) that the inventory leaves out, starting with the diocese of Périgueux. The notes are structured but never give a date of birth: a handwriting model reads cards you saved, and what they give is compared with the notes.",
    "schema": "notebooks/schemas/compare.svg?v=d542693a",
    "task": "Extract",
-   "media": "Text (descriptions)",
-   "level": "Beginner",
-   "minutes": 10,
-   "needs": "Nothing to start; an Arvest account for the last step",
+   "media": "Images · Text (descriptions)",
+   "level": "Intermediate",
+   "minutes": 25,
+   "needs": "Cards saved from Arvest Learn (for the reading); an Arvest account for the last step",
    "steps": [
     "Load the corpus (31 MB)",
     "Split the notes into fields",
     "The priests whose notes are thinnest",
-    "Mark the fields to read in your Arvest documents"
+    "Read cards you saved with a handwriting model",
+    "What the cards add to the notes",
+    "Add the fields found to your Arvest documents"
    ],
    "collection": "pictoria",
    "corpus": "ecclesiastiques",
    "path": "notebooks/pictoria/pictoria-ecclesiastiques-fields.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-ecclesiastiques-fields.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-ecclesiastiques-fields.ipynb",
-   "credits": [],
+   "credits": [
+    {
+     "name": "Kraken",
+     "by": "Kiessling",
+     "url": "https://kraken.re"
+    },
+    {
+     "name": "McCATMuS",
+     "by": "Chagué",
+     "url": "https://doi.org/10.5281/zenodo.13788177"
+    }
+   ],
    "fr": {
     "title": "Fichier des ecclésiastiques : ce que l'inventaire laisse de côté",
-    "about": "Le défi : repérer les champs remplis sur les fiches (date de naissance, colonne *Renseignements*) que l'inventaire laisse de côté, en commençant par le diocèse de Périgueux. Les notes sont structurées mais ne donnent jamais de date de naissance : lister, pour chaque prêtre, ce qui y figure et ce que la fiche doit ajouter.",
+    "about": "Le défi : repérer les champs remplis sur les fiches (date de naissance, colonne *Renseignements*) que l'inventaire laisse de côté, en commençant par le diocèse de Périgueux. Les notes sont structurées mais ne donnent jamais de date de naissance : un modèle d'écriture manuscrite lit des fiches enregistrées, et l'on compare ce qu'elles donnent avec les notes.",
     "steps": [
      "Charger le corpus (31 Mo)",
      "Découper les notes en champs",
      "Les prêtres aux notes les plus maigres",
-     "Marquer les champs à lire dans vos documents Arvest"
+     "Lire des fiches enregistrées avec un modèle d'écriture manuscrite",
+     "Ce que les fiches ajoutent aux notes",
+     "Ajouter les champs trouvés à vos documents Arvest"
     ],
     "task": "Extraire",
-    "media": "Texte (descriptions)",
-    "level": "Débutant",
-    "needs": "Rien pour commencer ; un compte Arvest pour la dernière étape"
+    "media": "Images · Texte (descriptions)",
+    "level": "Intermédiaire",
+    "needs": "Des fiches enregistrées depuis Arvest Learn (pour la lecture) ; un compte Arvest pour la dernière étape"
    }
   },
   {
@@ -731,7 +774,13 @@
    "path": "notebooks/pictoria/pictoria-photos-objects.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-photos-objects.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-photos-objects.ipynb",
-   "credits": [],
+   "credits": [
+    {
+     "name": "OpenCLIP",
+     "by": "OpenCLIP",
+     "url": "https://github.com/mlfoundations/open_clip"
+    }
+   ],
    "fr": {
     "title": "Photographies de la région parisienne : les objets d'une liste fermée",
     "about": "Le défi : mieux identifier les objets visibles sur les photographies, à partir d'une liste fermée (*église, bâtiment, route, rivière, affiche, personne…*). Un modèle « zero-shot » (CLIP) note chaque photographie selon la liste, sans entraînement ; les titres, qui nomment souvent ce qu'ils montrent, servent de contrôle.",
@@ -765,6 +814,7 @@
     "Upload your photographs",
     "Score them",
     "Look at the uncertain ones",
+    "Compare with the descriptions",
     "Add the types to your Arvest documents"
    ],
    "collection": "pictoria",
@@ -772,7 +822,13 @@
    "path": "notebooks/pictoria/pictoria-lapie-places.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-lapie-places.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-lapie-places.ipynb",
-   "credits": [],
+   "credits": [
+    {
+     "name": "OpenCLIP",
+     "by": "OpenCLIP",
+     "url": "https://github.com/mlfoundations/open_clip"
+    }
+   ],
    "fr": {
     "title": "Photographies aériennes Lapie : les types de lieux",
     "about": "Le défi : reconnaître le type de lieu de chaque photographie aérienne et l'indexer avec le vocabulaire des types de lieux des Archives nationales (Garance). La même notation « zero-shot », avec une liste de types de lieux : remplacez la liste d'exemple par les termes de Garance que vous voulez.",
@@ -781,6 +837,7 @@
      "Téléverser vos photographies",
      "Les noter",
      "Regarder les cas incertains",
+     "Comparer avec les descriptions",
      "Ajouter les types à vos documents Arvest"
     ],
     "task": "Classer",
@@ -805,6 +862,7 @@
     "Embed them",
     "Group them",
     "Look at each group",
+    "Compare with the dossiers",
     "Add the groups to your Arvest documents"
    ],
    "collection": "pictoria",
@@ -812,7 +870,13 @@
    "path": "notebooks/pictoria/pictoria-emigres-similar.ipynb",
    "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-emigres-similar.ipynb",
    "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/pictoria/pictoria-emigres-similar.ipynb",
-   "credits": [],
+   "credits": [
+    {
+     "name": "OpenCLIP",
+     "by": "OpenCLIP",
+     "url": "https://github.com/mlfoundations/open_clip"
+    }
+   ],
    "fr": {
     "title": "Présumés émigrés : regrouper les documents qui se ressemblent",
     "about": "Le défi : trouver les documents *types* des dossiers (en-têtes révolutionnaires illustrées, cartes de sûreté, certificats militaires, voire cartes à jouer). Calculer le plongement de chaque image, puis regrouper celles qui se ressemblent : les groupes montrent ce qui revient, sans dire quoi chercher.",
@@ -821,6 +885,7 @@
      "Calculer leurs plongements",
      "Les regrouper",
      "Regarder chaque groupe",
+     "Comparer avec les dossiers",
      "Ajouter les groupes à vos documents Arvest"
     ],
     "task": "Comparer et regrouper",
