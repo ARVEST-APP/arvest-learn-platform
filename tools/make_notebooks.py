@@ -11,6 +11,7 @@ the diagrams).
 Sources that refuse programs are never downloaded from: the Archives nationales' images
 (robots.txt Disallow: /) are uploaded by the participant, who saved them by hand.
 """
+import hashlib
 import json
 import pathlib
 import sys
@@ -59,6 +60,12 @@ class Notebook:
         self._n = 0
         self.header()
 
+    def schema_path(self):
+        """Its diagram's address, with a fingerprint of its content: a changed diagram gets a new
+        address, so browsers and Colab never keep showing the old one."""
+        path = ROOT / "notebooks" / "schemas" / f"{self.schema}.svg"
+        return f"notebooks/schemas/{self.schema}.svg?v={hashlib.sha1(path.read_bytes()).hexdigest()[:8]}"
+
     def md(self, s):
         self.cells.append({"cell_type": "markdown", "metadata": {}, "source": dedent(s)})
 
@@ -81,7 +88,7 @@ class Notebook:
             rows.append(("Built with", ", ".join(f"[{CREDITS[k]['name']}]({CREDITS[k]['url']}) ({CREDITS[k]['short']})" for k in self.credits)))
         steps = "\n".join(f"{n}. {s}" for n, s in enumerate(self.steps, 1))
         self.md(f"""
-<img src="{SITE}/notebooks/schemas/{self.schema}.svg" width="100%" alt="">
+<img src="{SITE}/{self.schema_path()}" width="100%" alt="">
 
 # {self.title}
 
@@ -118,7 +125,7 @@ class Notebook:
 
     def entry(self):
         return {"id": self.id, "section": self.section, "title": self.title, "about": self.lead.split("\n")[0],
-                "schema": f"notebooks/schemas/{self.schema}.svg", "task": self.task, "media": self.media,
+                "schema": self.schema_path(), "task": self.task, "media": self.media,
                 "level": self.level, "minutes": self.minutes, "needs": self.needs, "steps": self.steps,
                 "collection": self.collection, "corpus": self.corpus, "path": self.path,
                 "colab": f"{COLAB}/{self.path}", "github": f"https://github.com/{REPO}/blob/main/{self.path}",

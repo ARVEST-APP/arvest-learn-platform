@@ -254,7 +254,7 @@ try {
     await send("Page.navigate", { url: PAGE + "notebooks.html" });
     check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 8`), "the notebooks page has four tabs, the first (Arvest basics, 8) open");
     check(await js(`[...document.querySelectorAll(".tab")].map((t) => t.firstChild.textContent).join("|") === "Arvest basics|Workflows|PictorIA exercises|FSA / OWI exercises"`), "one tab per kind");
-    check(await js(`[...document.querySelectorAll(".nb-schema")].every((i) => i.src.includes("/notebooks/schemas/") && i.src.endsWith(".svg"))`), "each card shows its diagram");
+    check(await js(`[...document.querySelectorAll(".nb-schema")].every((i) => i.src.includes("/notebooks/schemas/") && /\.svg\?v=[0-9a-f]{8}$/.test(i.src))`), "each card shows its diagram");
     await click("#tab-workflows");
     check(await until(`(() => { const c = (id) => document.getElementById(id)?.querySelector(".nb-credits")?.textContent ?? "";
         return c("video-shot-decomposition").includes("Distant Viewing Toolkit (Arnold & Tilton)") && /TransNet V2/.test(c("video-shot-decomposition"))
