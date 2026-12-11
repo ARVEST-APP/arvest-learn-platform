@@ -1169,23 +1169,74 @@ def projection_image(points, thumbs, width=5000, height=5000, padding=120, size=
     return canvas, boxes
 '''
 
+LIKENESS = r'''
+import torch
+
+def embed(embedder, path, size=384):
+    """A vector for an image, from a copy at most `size` pixels on its longer side: the model needs
+    no more, and a full-size frame (HD video) would take gigabytes of memory."""
+    img = cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2RGB)
+    h, w = img.shape[:2]
+    if max(h, w) > size:
+        s = size / max(h, w)
+        img = cv2.resize(img, (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA)
+    with torch.no_grad():   # no training here: nothing to keep for it
+        return embedder.run(img)["embedding"]
+
+def all_alike(vectors):
+    """True when there is nothing to lay out: fewer than 3 images, or all the same (t-SNE would crash)."""
+    return len(vectors) < 3 or float(np.ptp(vectors, axis=0).max()) < 1e-6
+
+def side_by_side(n):
+    """Points on a grid (0-1), for images that are all alike."""
+    side = max(1, int(np.ceil(n ** 0.5)))
+    return np.array([[(i % side) / max(1, side - 1), (i // side) / max(1, side - 1)] for i in range(n)])
+
+def likeness_values(x, y, g):
+    """A point and its group as Data values: Arvest's graph view plots them (likeness x and y as its axes)."""
+    return {"likeness x": round(float(x), 4), "likeness y": round(float(y), 4), "likeness group": f"group {int(g) + 1}"}
+
+def likeness_project(ar, title, docs, points, groups, note="", spread=7000, size=360):
+    """A project where each document sits at its point (0-1, as on the map), each group ringed in its colour."""
+    ws = new_workspace("By likeness")
+    items = [document_item(x * spread, y * spread, size, size, d.get_full_url()) for d, (x, y) in zip(docs, points)]
+    ws["items"] = items + [note_item(0, -560, f"<h1>{title}</h1><p>{note}</p>", width=1400)]
+    members = collections.defaultdict(list)
+    for item, g in zip(items, groups):
+        members[int(g)].append(item)
+    ws["groups"] = [group(f"group {g + 1}", ms, g) for g, ms in sorted(members.items())]
+    content = {"name": title, "description": note, "authors": [], "thumbnail_url": None,
+               "workspaces": [ws], "current_workspace": 0, "documents": None}
+    project = ar.create_project(title=title, description=note, user_workspace=content, metadata=MARK)
+    print("👍 The project:", project.view_url())
+    return project
+'''
+
+MAKE_TEXT = """
+What to make in Arvest, any of the three (`MAKE`):
+
+- `"data"`: each document gets its point and group as **Data** values (`likeness x`, `likeness y`, `likeness group`): on Arvest's Documents page, the **graph view** with `likeness x` and `likeness y` as its axes shows the map, with the documents themselves;
+- `"project"`: a **project** where each document sits at its point, each group ringed in its colour, to move, annotate and compare them;
+- `"map"`: one large **image** of the map, a document whose annotations open each image's own.
+"""
+
 nb = notebook(id="image-embeddings-projection", section="workflows", title="Lay out a collection of images by likeness",
-    lead="Turn each image into a vector with a vision model (embeddings), project them on a plane where similar images sit together, and make it an interactive document in Arvest, where each image links to its own.",
+    lead="Turn each image into a vector with a vision model (embeddings) and project them on a plane where similar images sit together; then, in Arvest, give each document its place as Data values (for the graph view), lay them out in a project, and/or draw the map as an image.",
     schema="embeddings", task="Compare & group", media="Images", level="Intermediate", minutes=25,
     needs="An Arvest account; images in your Arvest documents, or the example (FSA colour photographs)",
-    steps=["Choose the images", "Compute their embeddings", "Project them in 2D, and group them", "Draw the map", "Make it a document in Arvest"],
+    steps=["Choose the images", "Compute their embeddings", "Project them in 2D, and group them", "Back in Arvest: Data values and a project", "The map as an image"],
     credits=["dvt", "efficientnet"])
-setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
+setup(nb, pips=[PIP_DVT], imports=MANIFESTS + PROJECT + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
 import dvt
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 from sklearn.manifold import TSNE
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
-''' + PROJECTION)
+''' + LIKENESS + PROJECTION)
 connect_step(nb)
 nb.step("Choose the images", f"""
-**Either** your image documents (for instance a folder you filled from Arvest Learn: their first image is used), **or** the example: 60 FSA colour photographs of the Library of Congress, free to use. Set `USE_EXAMPLE`, run the cell, and (for your own) choose them in the list.
+**Either** your image documents (for instance a folder you filled from Arvest Learn: their first image is used), **or** the example: 60 FSA colour photographs of the Library of Congress, free to use (for Data values and a project, they are added to your documents, as Arvest Learn's collection page adds them). Set `USE_EXAMPLE`, run the cell, and (for your own) choose them in the list.
 
 Images from the Archives nationales cannot be downloaded by a program (their site asks so): for those, see the PictorIA notebooks.
 """)
@@ -1197,32 +1248,28 @@ if not USE_EXAMPLE:
 picker = None if USE_EXAMPLE else pick_documents(ar, kind="image")
 picker
 ''')
-nb.code(f'''
+nb.code('''
 if USE_EXAMPLE:
-    records = requests.get("{RAW}/data/collections/fsa/corpus/fsa-color.json", timeout=60).json()["records"][:60]
-    corpus = [{{"title": r["t"], "image": r["tn"], "manifest": None}} for r in records]
+    records = learn_json("fsa/corpus/fsa-color.json")["records"][:60]
+    corpus = [{"title": r["t"], "image": r["tn"], "record": r, "doc": None} for r in records]
 else:
-    corpus = [{{"title": d.title, "doc": d, "manifest": d.get_full_url()}} for d in picker.documents]
+    corpus = [{"title": d.title, "doc": d} for d in picker.documents]
 
 paths, kept = [], []
 for c in tqdm(corpus, desc="Downloading"):
     try:
-        paths.append(c["doc"].download_media() if "doc" in c else download(c["image"]))
+        paths.append(c["doc"].download_media() if c["doc"] else download(c["image"]))
         kept.append(c)
     except arvestapi.NotDownloadable as e:   # e.g. a library that asks programs not to download
         print("⏭️", c["title"], "·", e)
     time.sleep(0.4)   # gently: one image at a time
 corpus = kept
-print(f"🖼️ {{len(paths)}} images")
+print(f"🖼️ {len(paths)} images")
 ''')
-nb.step("Compute their embeddings", "The Distant Viewing Toolkit's `AnnoEmbed` (Arnold & Tilton) gives each image a vector, with an EfficientNet model trained on ImageNet (downloaded the first time). They are saved in `embeddings.npy`, not to compute them twice.")
+nb.step("Compute their embeddings", "The Distant Viewing Toolkit's `AnnoEmbed` (Arnold & Tilton) gives each image a vector, with an EfficientNet model trained on ImageNet (downloaded the first time). Each image is read at most 384 pixels wide: the model needs no more, and memory stays low. The vectors are saved in `embeddings.npy`.")
 nb.code('''
 embedder = dvt.AnnoEmbed()
-vectors = []
-for path in tqdm(paths, desc="Embedding"):
-    img = cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2RGB)
-    vectors.append(embedder.run(img)["embedding"])
-vectors = np.vstack(vectors)
+vectors = np.vstack([embed(embedder, path) for path in tqdm(paths, desc="Embedding")])
 np.save("embeddings.npy", vectors)
 vectors.shape
 ''')
@@ -1233,33 +1280,53 @@ nb.code('''
 METHOD = "tsne"   # or "pca"
 GROUPS = 4
 
-standardized = StandardScaler().fit_transform(vectors)
-if METHOD == "tsne":
-    reduced = TSNE(n_components=2, perplexity=min(30, len(vectors) - 1), learning_rate=200, max_iter=3000, random_state=0).fit_transform(standardized)
+if all_alike(vectors):
+    print("These images are all alike (or fewer than 3): they are set side by side, in one group.")
+    points, groups = side_by_side(len(vectors)), np.zeros(len(vectors), int)
 else:
-    reduced = PCA(n_components=2).fit_transform(standardized)
-points = MinMaxScaler((0, 1)).fit_transform(reduced)
-groups = KMeans(n_clusters=GROUPS, random_state=0, n_init="auto").fit_predict(points)
+    standardized = StandardScaler().fit_transform(vectors)
+    if METHOD == "tsne":
+        reduced = TSNE(n_components=2, perplexity=min(30, len(vectors) - 1), learning_rate=200, max_iter=3000, random_state=0).fit_transform(standardized)
+    else:
+        reduced = PCA(n_components=2).fit_transform(standardized)
+    points = MinMaxScaler((0, 1)).fit_transform(reduced)
+    groups = KMeans(n_clusters=min(GROUPS, len(points)), random_state=0, n_init="auto").fit_predict(points)
 
 plt.figure(figsize=(6, 6))
 plt.scatter(points[:, 0], points[:, 1], c=groups, cmap="tab10")
 plt.gca().invert_yaxis(); plt.axis("off"); plt.show()
 ''')
-nb.step("Draw the map", "Each image is placed at its point, on a large image (5000 × 5000).")
+nb.step("Back in Arvest: Data values and a project", MAKE_TEXT)
 nb.code('''
-picture, boxes = projection_image(points, paths)
-picture.save("projection.jpg", quality=88)
-picture.resize((800, 800))
+MAKE = ["data", "project", "map"]
+
+if {"data", "project"} & set(MAKE):
+    if USE_EXAMPLE:   # the photographs become documents of yours, as Arvest Learn's collection page adds them
+        added = add_from_learn(ar, "fsa", "fsa-color", records=[c["record"] for c in corpus], mark=MARK)
+        for c in corpus:
+            c["doc"] = added.get(c["record"]["u"])
+    placed = [(c["doc"], p, g) for c, p, g in zip(corpus, points, groups) if c["doc"]]
+    if "data" in MAKE:
+        for d, (x, y), g in tqdm(placed, desc="Data"):
+            d.set_data(likeness_values(x, y, g), types={"likeness x": "number", "likeness y": "number"})
+        print("👍 Data values: on Arvest's Documents page, open the graph view and choose likeness x and likeness y as its axes")
+    if "project" in MAKE:
+        likeness_project(ar, "Images by likeness", [d for d, _, _ in placed], [p for _, p, _ in placed], [g for _, _, g in placed],
+                         note=f"{len(placed)} images laid out by their embeddings ({METHOD}), in {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
 ''')
-nb.step("Make it a document in Arvest", """
-The map becomes a document of your Arvest, with an annotation on each image (its title and group, as tags). When an image is one of your documents, its annotation links to it: in Arvest, a click opens it.
+nb.step("The map as an image", """
+With `"map"` in `MAKE`: each image is placed at its point on a large image (5000 × 5000), which becomes a document of your Arvest with an annotation on each image (its title and group, as tags). When an image is one of your documents, its annotation links to it: in Arvest, a click opens it.
 """)
 nb.code('''
-notes = [annotation(f"<p><strong>{c['title']}</strong></p>", canvas=0, xywh=box, tags=[f"group {g + 1}"],
-                    kind="link" if c["manifest"] else "comment", link=c["manifest"])
-         for c, box, g in zip(corpus, boxes, groups)]
-document = save_result(ar, "projection.jpg", "Projection by likeness", notes,
-                       description=f"{len(corpus)} images laid out by their embeddings ({METHOD}), {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
+if "map" in MAKE:
+    picture, boxes = projection_image(points, paths)
+    picture.save("projection.jpg", quality=88)
+    display(picture.resize((800, 800)))
+    notes = [annotation(f"<p><strong>{c['title']}</strong></p>", canvas=0, xywh=box, tags=[f"group {g + 1}"],
+                        kind="link" if c["doc"] else "comment", link=c["doc"].get_full_url() if c["doc"] else None)
+             for c, box, g in zip(corpus, boxes, groups)]
+    document = save_result(ar, "projection.jpg", "Projection by likeness", notes,
+                           description=f"{len(corpus)} images laid out by their embeddings ({METHOD}), {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Group a video's frames", site_nb("video-frames-clustering")), ("PictorIA: group émigrés' documents that look alike", site_nb("pictoria-emigres-similar"))])
@@ -1308,30 +1375,30 @@ next_md(nb, [("Transcribe its speech", site_nb("speech-recognition")), ("Group i
 
 # ------------------------------------------------------------------
 nb = notebook(id="video-frames-clustering", section="workflows", title="Group the frames of videos",
-    lead="Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. Each frame links back to its video in Arvest.",
+    lead="Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. In Arvest, the frames become documents with their place as Data values (for the graph view), laid out in a project, and/or drawn as one map.",
     schema="frames", task="Compare & group", media="Video", level="Advanced", minutes=30,
     needs="An Arvest account (your video documents, or Arvest Learn's examples)",
-    steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Draw the map", "Make it a document in Arvest"],
+    steps=["Choose videos", "Take their frames", "Compute embeddings, project, group", "Back in Arvest: the frames as documents, and a project", "The map as an image"],
     credits=["dvt", "efficientnet"])
-setup(nb, pips=[PIP_DVT], imports=MANIFESTS + '''
+setup(nb, pips=[PIP_DVT], imports=MANIFESTS + PROJECT + '''
 import numpy as np, matplotlib.pyplot as plt, cv2
 import dvt
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
 from sklearn.manifold import TSNE
 from sklearn.cluster import KMeans
-''' + PROJECTION)
+''' + LIKENESS + PROJECTION)
 connect_step(nb)
 pick_step(nb, "Choose videos", "Your video documents (several recordings of a same work make a good comparison).", kind="video", what="videos")
 nb.code('''
 videos = {}
 for d in tqdm(picker.documents, desc="Downloading"):
     try:
-        videos[d.title] = {"path": d.download_media(), "manifest": d.get_full_url()}
+        videos[d.title] = {"path": d.download_media(), "doc": d}
     except arvestapi.NotDownloadable as e:
         print("⏭️", d.title, "·", e)
 print(f"🎞️ {len(videos)} videos")
 ''')
-nb.step("Take their frames", "One frame every `EVERY` seconds, saved in `_frames/`.")
+nb.step("Take their frames", "One frame every `EVERY` seconds, saved (at most 640 pixels wide) in `_frames/`.")
 nb.code('''
 EVERY = 2
 os.makedirs("_frames", exist_ok=True)
@@ -1340,41 +1407,67 @@ for title, v in videos.items():
     cap = cv2.VideoCapture(v["path"])
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    for f in range(0, total, int(fps * EVERY)):
+    for f in range(0, total, max(1, int(fps * EVERY))):
         cap.set(cv2.CAP_PROP_POS_FRAMES, f)
         ok, frame = cap.read()
         if not ok:
             break
+        h, w = frame.shape[:2]
+        if w > 640:
+            frame = cv2.resize(frame, (640, round(h * 640 / w)), interpolation=cv2.INTER_AREA)
         path = f"_frames/{slugify(title)}-{f:06d}.jpg"
         cv2.imwrite(path, frame)
-        frames.append({"path": path, "video": title, "time": f / fps, "manifest": v["manifest"]})
+        frames.append({"path": path, "video": title, "time": f / fps, "doc": v["doc"]})
     cap.release()
 print(f"🏞️ {len(frames)} frames")
 ''')
-nb.step("Embeddings, projection, groups")
+nb.step("Embeddings, projection, groups", "Each frame becomes a vector (the Distant Viewing Toolkit's `AnnoEmbed`, from a copy at most 384 pixels wide: the memory stays low), then a point on a plane, then one of `GROUPS` groups.")
 nb.code('''
 GROUPS = 6
 embedder = dvt.AnnoEmbed()
-vectors = np.vstack([embedder.run(cv2.cvtColor(cv2.imread(fr["path"]), cv2.COLOR_BGR2RGB))["embedding"] for fr in tqdm(frames, desc="Embedding")])
-reduced = TSNE(n_components=2, perplexity=min(50, len(vectors) - 1), learning_rate=200, max_iter=3000, random_state=0).fit_transform(StandardScaler().fit_transform(vectors))
-points = MinMaxScaler((0, 1)).fit_transform(reduced)
-groups = KMeans(n_clusters=GROUPS, random_state=0, n_init="auto").fit_predict(points)
+vectors = np.vstack([embed(embedder, fr["path"]) for fr in tqdm(frames, desc="Embedding")])
+if all_alike(vectors):
+    print("These frames are all alike (or fewer than 3): they are set side by side, in one group.")
+    points, groups = side_by_side(len(vectors)), np.zeros(len(vectors), int)
+else:
+    reduced = TSNE(n_components=2, perplexity=min(30, len(vectors) - 1), learning_rate=200, max_iter=3000, random_state=0).fit_transform(StandardScaler().fit_transform(vectors))
+    points = MinMaxScaler((0, 1)).fit_transform(reduced)
+    groups = KMeans(n_clusters=min(GROUPS, len(points)), random_state=0, n_init="auto").fit_predict(points)
 plt.figure(figsize=(6, 6)); plt.scatter(points[:, 0], points[:, 1], c=groups, cmap="tab10", s=8)
 plt.gca().invert_yaxis(); plt.axis("off"); plt.show()
 ''')
-nb.step("Draw the map")
+nb.step("Back in Arvest: the frames as documents, and a project", MAKE_TEXT + """
+For Data values and a project, each frame becomes a document of yours, in the folder `RESULTS/Frames`, with its video and time as Data values too.
+""")
 nb.code('''
-picture, boxes = projection_image(points, [fr["path"] for fr in frames], width=6000, height=6000, size=200)
-picture.save("frames-projection.jpg", quality=88)
-picture.resize((800, 800))
+MAKE = ["data", "project", "map"]
+
+if {"data", "project"} & set(MAKE):
+    FRAMES_FOLDER = RESULTS + "/Frames"
+    frame_docs = []
+    for fr, (x, y), g in tqdm(list(zip(frames, points, groups)), desc="Frames to Arvest"):
+        values = {"video": fr["video"], "time": round(fr["time"], 1), **(likeness_values(x, y, g) if "data" in MAKE else {})}
+        doc = ar.add_document(fr["path"], title=f"{fr['video']} · {fr['time']:.1f} s", folder=FRAMES_FOLDER, data=values, mark=MARK,
+                              description=f"A frame of {fr['video']} at {fr['time']:.1f} s ({fr['doc'].get_full_url()}).")
+        frame_docs.append(doc)
+    print(f"👍 {sum(1 for d in frame_docs if d)} frames in your documents, folder {FRAMES_FOLDER}" +
+          (": open the graph view with likeness x and likeness y as its axes" if "data" in MAKE else ""))
+    if "project" in MAKE:
+        kept = [(d, p, g) for d, p, g in zip(frame_docs, points, groups) if d]
+        likeness_project(ar, "Frames by likeness", [d for d, _, _ in kept], [p for _, p, _ in kept], [g for _, _, g in kept], size=320,
+                         note=f"{len(kept)} frames of {len(videos)} videos, one every {EVERY} s, in {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
 ''')
-nb.step("Make it a document in Arvest", "Each frame's annotation says its video and time, and links to the video's document.")
+nb.step("The map as an image", "With `\"map\"` in `MAKE`: one large image of all the frames at their points; each frame's annotation says its video and time, and links to the video's document.")
 nb.code('''
-notes = [annotation(f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s</p>", canvas=0, xywh=box, tags=[f"group {g + 1}"],
-                    kind="link", link=fr["manifest"])
-         for fr, box, g in zip(frames, boxes, groups)]
-document = save_result(ar, "frames-projection.jpg", "Frames by likeness", notes,
-                       description=f"{len(frames)} frames of {len(videos)} videos, one every {EVERY} s, in {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
+if "map" in MAKE:
+    picture, boxes = projection_image(points, [fr["path"] for fr in frames], width=6000, height=6000, size=200)
+    picture.save("frames-projection.jpg", quality=88)
+    display(picture.resize((800, 800)))
+    notes = [annotation(f"<p><strong>{fr['video']}</strong><br>{fr['time']:.1f} s</p>", canvas=0, xywh=box, tags=[f"group {g + 1}"],
+                        kind="link", link=fr["doc"].get_full_url())
+             for fr, box, g in zip(frames, boxes, groups)]
+    document = save_result(ar, "frames-projection.jpg", "Frames by likeness", notes,
+                           description=f"{len(frames)} frames of {len(videos)} videos, one every {EVERY} s, in {GROUPS} groups. Made with Distant Viewing Toolkit (Arnold & Tilton), EfficientNet (Tan & Le).")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
@@ -1460,13 +1553,12 @@ next_md(nb, [("Cut a video into shots", site_nb("video-shot-decomposition"))])
 
 # ------------------------------------------------------------------
 nb = notebook(id="network-from-metadata", section="workflows", title="Draw a network from your documents",
-    lead="Link your documents to their folders and to the people, places or subjects in their metadata, draw the network, and make it an interactive document in Arvest where each node opens its document.",
+    lead="Link your documents to their folders and to the people, places or subjects in their metadata, draw the network, and make it a project in Arvest: the documents themselves, placed by the network's layout, joined by links to notes for their folders and values.",
     schema="network", task="Network", media="Metadata", level="Intermediate", minutes=20,
     needs="An Arvest account (your documents, for instance a corpus added from Arvest Learn; or its examples)",
-    steps=["Choose documents", "Build the network: documents, folders, metadata values", "Look at it", "Make it a document in Arvest"])
-setup(nb, imports=MANIFESTS + '''
+    steps=["Choose documents", "Build the network: documents, folders, metadata values", "Look at it", "Make it a project in Arvest"])
+setup(nb, imports=MANIFESTS + PROJECT + '''
 import networkx as nx, matplotlib.pyplot as plt
-from PIL import Image, ImageDraw
 ''')
 connect_step(nb)
 pick_step(nb, "Choose documents", "A folder is a good start (its documents share a corpus): choose it in the menu, then *Choose all shown*.")
@@ -1526,33 +1618,37 @@ nx.draw(G, pos, node_color=[colours[G.nodes[n]["kind"]] for n in G], node_size=[
         edge_color="#ccc", labels={n: G.nodes[n]["label"][:20] for n in G if G.nodes[n]["kind"] != "document"}, font_size=7)
 plt.show()
 ''')
-nb.step("Make it a document in Arvest", "The network is drawn large; each document's node gets an annotation that opens it.")
+nb.step("Make it a project in Arvest", """
+The network becomes a project: each document is placed where the layout put it, its folders and values are notes beside it (folders in purple, values in pink), and every edge is a link between them. In Arvest, move them, open the documents, follow the links; the groups (*Groups* tab) ring the folders and the values.
+""")
 nb.code('''
-W = H = 4000
+SPREAD = max(4000, int(700 * len(G) ** 0.5))   # the workspace's size: more room for larger networks
 xs, ys = zip(*pos.values())
-scale = lambda v, lo, hi: 150 + (v - lo) / ((hi - lo) or 1) * (W - 300)
+scale = lambda v, lo, hi: (v - lo) / ((hi - lo) or 1) * SPREAD
 P = {n: (scale(pos[n][0], min(xs), max(xs)), scale(pos[n][1], min(ys), max(ys))) for n in G}
-img = Image.new("RGB", (W, H), (251, 250, 247))
-draw = ImageDraw.Draw(img)
-for a, b in G.edges:
-    draw.line([P[a], P[b]], fill=(200, 196, 188), width=4)
-boxes = {}
-for n in G:
-    r = 18 if G.nodes[n]["kind"] == "document" else 34
-    x, y = P[n]
-    fill = {"document": (173, 216, 230), "folder": (128, 0, 128), "value": (242, 216, 232)}[G.nodes[n]["kind"]]
-    draw.ellipse([x - r, y - r, x + r, y + r], fill=fill, outline=(17, 17, 17), width=3)
-    if G.nodes[n]["kind"] != "document":
-        draw.text((x + r + 6, y - 8), G.nodes[n]["label"][:40], fill=(17, 17, 17))
-    boxes[n] = {"x": int(x - r), "y": int(y - r), "w": 2 * r, "h": 2 * r}
-img.save("network.png")
 
-notes = [annotation(f"<p><strong>{G.nodes[n]['label']}</strong></p>", canvas=0, xywh=boxes[n], kind="link", link=G.nodes[n]["manifest"])
-         for n in G if G.nodes[n]["kind"] == "document"]
-notes += [annotation(f"<p>{G.nodes[n]['label']}</p>", canvas=0, xywh=boxes[n], kind="tag", tags=[G.nodes[n]["label"]])
-          for n in G if G.nodes[n]["kind"] == "value"]
-document = save_result(ar, "network.png", f"Network of documents ({FIELD})", notes,
-                       description=f"{len(docs)} documents, their folders and their {FIELD}.")
+ws = new_workspace("Network")
+items = {}
+for n in G:
+    x, y = P[n]
+    kind, label = G.nodes[n]["kind"], G.nodes[n]["label"]
+    if kind == "document":
+        items[n] = document_item(x - 160, y - 160, 320, 320, G.nodes[n]["manifest"])
+    else:
+        items[n] = note_item(x - 130, y - 40, f"<h2>📁 {label}</h2>" if kind == "folder" else f"<p><strong>{label}</strong></p>",
+                             width=260, font_size=24 if kind == "folder" else 18)
+        items[n]["background_col"] = "rgb(230, 204, 230)" if kind == "folder" else "rgb(242, 216, 232)"
+ws["items"] = list(items.values()) + [note_item(0, -600, f"<h1>Network of documents ({FIELD})</h1><p>{len(docs)} documents, their folders and their {FIELD}.</p>", width=1400)]
+ws["edges"] = [link(items[a], items[b]) for a, b in G.edges]
+folders = [items[n] for n in G if G.nodes[n]["kind"] == "folder"]
+values = [items[n] for n in G if G.nodes[n]["kind"] == "value"]
+ws["groups"] = [g for g in (group("Folders", folders, 0) if folders else None, group(FIELD, values, 6) if values else None) if g]
+
+content = {"name": f"Network of documents ({FIELD})", "description": "", "authors": [], "thumbnail_url": None,
+           "workspaces": [ws], "current_workspace": 0, "documents": None}
+project = ar.create_project(title=f"Network of documents ({FIELD})", user_workspace=content, metadata=MARK,
+                            description=f"{len(docs)} documents, their folders and their {FIELD}. Made by an Arvest Learn notebook.")
+print(f"👍 {len(items)} objects, {len(ws['edges'])} links:", project.view_url())
 ''')
 cleanup_step(nb)
 

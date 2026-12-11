@@ -364,7 +364,7 @@
    "id": "image-embeddings-projection",
    "section": "workflows",
    "title": "Lay out a collection of images by likeness",
-   "about": "Turn each image into a vector with a vision model (embeddings), project them on a plane where similar images sit together, and make it an interactive document in Arvest, where each image links to its own.",
+   "about": "Turn each image into a vector with a vision model (embeddings) and project them on a plane where similar images sit together; then, in Arvest, give each document its place as Data values (for the graph view), lay them out in a project, and/or draw the map as an image.",
    "schema": "notebooks/schemas/embeddings.svg?v=8f1fba7a",
    "task": "Compare & group",
    "media": "Images",
@@ -375,8 +375,8 @@
     "Choose the images",
     "Compute their embeddings",
     "Project them in 2D, and group them",
-    "Draw the map",
-    "Make it a document in Arvest"
+    "Back in Arvest: Data values and a project",
+    "The map as an image"
    ],
    "collection": null,
    "corpus": null,
@@ -397,13 +397,13 @@
    ],
    "fr": {
     "title": "Disposer une collection d'images par ressemblance",
-    "about": "Transformer chaque image en vecteur avec un modèle de vision (plongements), les projeter sur un plan où les images semblables se rapprochent, et en faire un document interactif dans Arvest où chaque image renvoie à la sienne.",
+    "about": "Transformer chaque image en vecteur avec un modèle de vision (plongements) et les projeter sur un plan où les images semblables se rapprochent ; puis, dans Arvest, donner à chaque document sa place en données (pour la vue graphe), les disposer dans un projet, et/ou dessiner la carte en image.",
     "steps": [
      "Choisir les images",
      "Calculer leurs plongements",
      "Les projeter en 2D et les regrouper",
-     "Dessiner la carte",
-     "En faire un document dans Arvest"
+     "Dans Arvest : des données et un projet",
+     "La carte en image"
     ],
     "task": "Comparer et regrouper",
     "media": "Images",
@@ -464,7 +464,7 @@
    "id": "video-frames-clustering",
    "section": "workflows",
    "title": "Group the frames of videos",
-   "about": "Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. Each frame links back to its video in Arvest.",
+   "about": "Take a frame every few seconds from one or more videos, lay them out by likeness and group them: recurring settings, gestures and framings appear across recordings. In Arvest, the frames become documents with their place as Data values (for the graph view), laid out in a project, and/or drawn as one map.",
    "schema": "notebooks/schemas/frames.svg?v=757a8005",
    "task": "Compare & group",
    "media": "Video",
@@ -475,8 +475,8 @@
     "Choose videos",
     "Take their frames",
     "Compute embeddings, project, group",
-    "Draw the map",
-    "Make it a document in Arvest"
+    "Back in Arvest: the frames as documents, and a project",
+    "The map as an image"
    ],
    "collection": null,
    "corpus": null,
@@ -497,13 +497,13 @@
    ],
    "fr": {
     "title": "Regrouper les images de vidéos",
-    "about": "Prélever une image toutes les quelques secondes dans une ou plusieurs vidéos, les disposer par ressemblance et les regrouper : décors, gestes et cadrages récurrents apparaissent d'un enregistrement à l'autre. Chaque image renvoie à sa vidéo dans Arvest.",
+    "about": "Prélever une image toutes les quelques secondes dans une ou plusieurs vidéos, les disposer par ressemblance et les regrouper : décors, gestes et cadrages récurrents apparaissent d'un enregistrement à l'autre. Dans Arvest, les images deviennent des documents avec leur place en données (pour la vue graphe), disposés dans un projet, et/ou dessinés en une carte.",
     "steps": [
      "Choisir des vidéos",
      "Prélever leurs images",
      "Plongements, projection, regroupement",
-     "Dessiner la carte",
-     "En faire un document dans Arvest"
+     "Dans Arvest : les images en documents, et un projet",
+     "La carte en image"
     ],
     "task": "Comparer et regrouper",
     "media": "Vidéo",
@@ -555,7 +555,7 @@
    "id": "network-from-metadata",
    "section": "workflows",
    "title": "Draw a network from your documents",
-   "about": "Link your documents to their folders and to the people, places or subjects in their metadata, draw the network, and make it an interactive document in Arvest where each node opens its document.",
+   "about": "Link your documents to their folders and to the people, places or subjects in their metadata, draw the network, and make it a project in Arvest: the documents themselves, placed by the network's layout, joined by links to notes for their folders and values.",
    "schema": "notebooks/schemas/network.svg?v=9d507a35",
    "task": "Network",
    "media": "Metadata",
@@ -566,7 +566,7 @@
     "Choose documents",
     "Build the network: documents, folders, metadata values",
     "Look at it",
-    "Make it a document in Arvest"
+    "Make it a project in Arvest"
    ],
    "collection": null,
    "corpus": null,
@@ -576,12 +576,12 @@
    "credits": [],
    "fr": {
     "title": "Dessiner un réseau à partir de vos documents",
-    "about": "Relier vos documents à leurs dossiers et aux personnes, lieux ou sujets de leurs métadonnées, dessiner le réseau, et en faire un document interactif dans Arvest où chaque nœud ouvre son document.",
+    "about": "Relier vos documents à leurs dossiers et aux personnes, lieux ou sujets de leurs métadonnées, dessiner le réseau, et en faire un projet dans Arvest : les documents eux-mêmes, placés selon le réseau, reliés à des notes pour leurs dossiers et leurs valeurs.",
     "steps": [
      "Choisir des documents",
      "Construire le réseau : documents, dossiers, valeurs des métadonnées",
      "Le regarder",
-     "En faire un document dans Arvest"
+     "En faire un projet dans Arvest"
     ],
     "task": "Réseau",
     "media": "Métadonnées",

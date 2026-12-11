@@ -110,8 +110,8 @@ NOTEBOOKS = {
     },
     "image-embeddings-projection": {
         "title": "Disposer une collection d'images par ressemblance",
-        "about": "Transformer chaque image en vecteur avec un modèle de vision (plongements), les projeter sur un plan où les images semblables se rapprochent, et en faire un document interactif dans Arvest où chaque image renvoie à la sienne.",
-        "steps": ["Choisir les images", "Calculer leurs plongements", "Les projeter en 2D et les regrouper", "Dessiner la carte", "En faire un document dans Arvest"],
+        "about": "Transformer chaque image en vecteur avec un modèle de vision (plongements) et les projeter sur un plan où les images semblables se rapprochent ; puis, dans Arvest, donner à chaque document sa place en données (pour la vue graphe), les disposer dans un projet, et/ou dessiner la carte en image.",
+        "steps": ["Choisir les images", "Calculer leurs plongements", "Les projeter en 2D et les regrouper", "Dans Arvest : des données et un projet", "La carte en image"],
     },
     "video-shot-decomposition": {
         "title": "Découper une vidéo en plans",
@@ -120,8 +120,8 @@ NOTEBOOKS = {
     },
     "video-frames-clustering": {
         "title": "Regrouper les images de vidéos",
-        "about": "Prélever une image toutes les quelques secondes dans une ou plusieurs vidéos, les disposer par ressemblance et les regrouper : décors, gestes et cadrages récurrents apparaissent d'un enregistrement à l'autre. Chaque image renvoie à sa vidéo dans Arvest.",
-        "steps": ["Choisir des vidéos", "Prélever leurs images", "Plongements, projection, regroupement", "Dessiner la carte", "En faire un document dans Arvest"],
+        "about": "Prélever une image toutes les quelques secondes dans une ou plusieurs vidéos, les disposer par ressemblance et les regrouper : décors, gestes et cadrages récurrents apparaissent d'un enregistrement à l'autre. Dans Arvest, les images deviennent des documents avec leur place en données (pour la vue graphe), disposés dans un projet, et/ou dessinés en une carte.",
+        "steps": ["Choisir des vidéos", "Prélever leurs images", "Plongements, projection, regroupement", "Dans Arvest : les images en documents, et un projet", "La carte en image"],
     },
     "speech-recognition": {
         "title": "Transcrire ce qui est dit dans une vidéo",
@@ -130,8 +130,8 @@ NOTEBOOKS = {
     },
     "network-from-metadata": {
         "title": "Dessiner un réseau à partir de vos documents",
-        "about": "Relier vos documents à leurs dossiers et aux personnes, lieux ou sujets de leurs métadonnées, dessiner le réseau, et en faire un document interactif dans Arvest où chaque nœud ouvre son document.",
-        "steps": ["Choisir des documents", "Construire le réseau : documents, dossiers, valeurs des métadonnées", "Le regarder", "En faire un document dans Arvest"],
+        "about": "Relier vos documents à leurs dossiers et aux personnes, lieux ou sujets de leurs métadonnées, dessiner le réseau, et en faire un projet dans Arvest : les documents eux-mêmes, placés selon le réseau, reliés à des notes pour leurs dossiers et leurs valeurs.",
+        "steps": ["Choisir des documents", "Construire le réseau : documents, dossiers, valeurs des métadonnées", "Le regarder", "En faire un projet dans Arvest"],
     },
     "pictoria-cadastre-mentions": {
         "title": "Plans cadastraux : trouver les mentions d'une liste fermée",

@@ -180,6 +180,8 @@ def main(only):
             # changed, then put back: nothing of "workshop" stays
             "edit-descriptions": (dict(env={"ARVEST_PICK": "1-3"}, edits=[("UNDO = False", "UNDO = True")]),
                                   lambda: not any("workshop" in d.data for d in ar.get_documents())),
+            "image-embeddings-projection": (dict(), lambda: (lambda docs: len(docs) == 8 and all("likeness y" in d.data for d in docs))(
+                ar.get_documents(folder="FSA-OWI"))),
             "build-project": (dict(env={"ARVEST_PICK": "1-6"}), lambda: (lambda p: len(p.workspaces()) == 2 and p.workspaces()[0]["groups"] and p.workspaces()[0]["edges"])(
                 ar.marked("arvest_learn", "arvest-learn:build-project")["projects"][0])),
         }
@@ -285,13 +287,21 @@ def main(only):
             "link-online-media": lambda: sum(1 for d in ar.get_documents(folder="Arvest Learn") if d.data.get("rights")) == 2,
             "link-online-manifests": lambda: {d.title for d in ar.get_documents(folder="Arvest Learn")} >= {"Library manuscript ms1", "Library manuscript ms2"},
             "create-image-manifest": lambda: sum(1 for d in ar.get_documents() if "manifest)" in d.title) == 2,
-            "image-embeddings-projection": lambda: len(next(d for d in ar.get_documents() if d.title == "Projection by likeness").annotations()) == 6,
+            "image-embeddings-projection": lambda: len(next(d for d in ar.get_documents() if d.title == "Projection by likeness").annotations()) == 6
+                and all(isinstance(d.data.get("likeness x"), (int, float)) and d.data.get("likeness group", "").startswith("group ") for d in ar.get_documents(folder="Seed/Photos"))
+                and (lambda p: len(p.documents()) == 6 and p.workspaces()[0]["groups"])(project_of("image-embeddings-projection")),
             "video-shot-decomposition": lambda: (lambda d: d.kind == "video" and d.annotations() and all(a.get("arvest:status") == "proposed" for a in d.annotations()))(
                 next(d for d in ar.get_documents() if d.title.endswith("(shots)"))),
-            "video-frames-clustering": lambda: all(a["body"][-1].get("purpose") == "linking" for a in next(d for d in ar.get_documents() if d.title == "Frames by likeness").annotations()),
+            "video-frames-clustering": lambda: all(a["body"][-1].get("purpose") == "linking" for a in next(d for d in ar.get_documents() if d.title == "Frames by likeness").annotations())
+                and (lambda frames: len(frames) >= 3 and all("likeness x" in d.data and d.data.get("video") for d in frames)
+                     and len(project_of("video-frames-clustering").documents()) == len(frames))(
+                    [d for d in ar.get_documents() if d.folder.endswith("/Frames")]),
             "speech-recognition": lambda: [a["body"][0]["value"] for a in next(d for d in ar.get_documents() if d.title.endswith("(speech)")).annotations()]
                 == ["bonjour à tous", "on reprend"],
-            "network-from-metadata": lambda: any(d.title.startswith("Network of documents") and len(d.annotations()) >= 6 for d in ar.get_documents()),
+            "network-from-metadata": lambda: (lambda w: len([i for i in w["items"] if i["item_type"] == "iiif_manifest"]) == 6
+                and any(i["item_type"] == "comment" and "Paris" in i["comment_content"] for i in w["items"]) and len(w["edges"]) >= 8)(
+                project_of("network-from-metadata").workspaces()[0])
+                and not any(d.title.startswith("Network of documents") for d in ar.get_documents()),
             "pictoria-cadastre-mentions": lambda: "boutique" in ar.get_manifest(cadastre_doc.id).data.get("Mentions (liste fermée)", ""),
             "pictoria-photos-objects": lambda: True,
             "fsa-colour-palettes": lambda: (lambda docs: len(docs) == 8 and all("warmth" in d.data and len(d.data.get("palette", [])) == 5 for d in docs) and sum(1 for d in docs if d.data.get("year")) >= 6
