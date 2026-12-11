@@ -266,14 +266,18 @@ def main(only):
         }
         def project_of(nb_id):
             return ar.marked("arvest_learn", f"arvest-learn:{nb_id}")["projects"][0]
+        def controls_shown(nb_id):
+            p = project_of(nb_id)
+            return all(i.get("embed_controller") for w in p.workspaces() for i in w["items"] if i["item_type"] == "iiif_manifest")
         checks = {
+            "connect-and-explore": lambda: controls_shown("connect-and-explore"),
             "edit-descriptions": lambda: (lambda photos: all(d.data.get("workshop") == "Arvest Learn" for d in photos)
                 and {d.title: d.description for d in photos}["Seed photo 0"] == "Seen at the workshop."
                 and {d.title: d.data["Lieux"] for d in photos}["Seed photo 1"] == ["Lyon", "Rennes"]
                 and all((d.get_metadata() or {}).get("creator") == "Arvest Learn" for d in photos)
                 and len(project_of("edit-descriptions").documents()) == 6)(ar.get_documents(folder="Seed/Photos")),
             "build-project": lambda: (lambda p: len(p.workspaces()) == 2 and any(i["item_type"] == "metadata" for i in p.workspaces()[0]["items"])
-                and len(p.documents()) == 7)(project_of("build-project")),
+                and len(p.documents()) == 7 and controls_shown("build-project"))(project_of("build-project")),
             "annotations-table": lambda: (lambda ds: len(ds) >= 7 and all(d.annotations() for d in ds)
                 and any("t=0," in json.dumps(d.annotations()) for d in ds) and any("xywh=" in json.dumps(d.annotations()) for d in ds))(
                 [d for d in ar.get_documents() if d.title.endswith("(annotated)")]),

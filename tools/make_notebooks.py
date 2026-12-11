@@ -168,24 +168,54 @@ def helpers(nb):
 NEED = """
 import importlib.util, importlib.metadata, re, subprocess, sys
 def need(*packages):
-    \"\"\"Installs the packages (module, pip name[, least version]) this Python lacks, or has older.\"\"\"
+    \"\"\"Installs the packages (module, pip name[, least version[, "nodeps"]]) this Python lacks, or has older.
+    A library already in use is never changed under it: if pip changes one, the cell says to restart.\"\"\"
     def old(module, least):
+        if not least:
+            return False
         try:
             have = [int(x) for x in re.findall(r"\\d+", importlib.metadata.version(module))[:3]]
         except importlib.metadata.PackageNotFoundError:
             return True
         return have < [int(x) for x in least.split(".")]
-    missing = [p[1] for p in packages if importlib.util.find_spec(p[0]) is None or (len(p) > 2 and old(p[0], p[2]))]
-    if missing:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "--disable-pip-version-check", *missing], check=True)
-        # A version loaded earlier in this session would stay in memory: forget it, so the new one is imported.
-        importlib.invalidate_caches()
-        for p in packages:
-            for name in [m for m in sys.modules if m == p[0] or m.startswith(p[0] + ".")]:
-                del sys.modules[name]
+    missing = [p for p in packages if importlib.util.find_spec(p[0]) is None or (len(p) > 2 and old(p[0], p[2]))]
+    if not missing:
+        return
+    in_use = {}   # the libraries this Python has loaded, and their versions
+    names = importlib.metadata.packages_distributions()
+    for top in {m.split(".")[0] for m in list(sys.modules)}:
+        for dist in names.get(top, []):
+            try:
+                in_use[dist] = importlib.metadata.version(dist)
+            except importlib.metadata.PackageNotFoundError:
+                pass
+    pip = [sys.executable, "-m", "pip", "install", "-q", "-U", "--disable-pip-version-check"]
+    with_deps = [p[1] for p in missing if "nodeps" not in p[3:]]
+    without = [p[1] for p in missing if "nodeps" in p[3:]]
+    if with_deps:
+        subprocess.run(pip + with_deps, check=True)
+    if without:   # its own requirements would replace a library Colab has already loaded
+        subprocess.run(pip + ["--no-deps"] + without, check=True)
+    asked = {re.split(r"[\\[ @<>=]", p[1])[0].lower().replace("_", "-") for p in missing}
+    changed = []
+    for dist, version in in_use.items():
+        try:
+            now = importlib.metadata.version(dist)
+        except importlib.metadata.PackageNotFoundError:
+            now = None
+        if now != version and dist.lower().replace("_", "-") not in asked:
+            changed.append(f"{dist} {version} → {now}")
+    if changed:
+        raise SystemExit("Installing changed a library already in use (" + ", ".join(changed) + "): "
+                         "restart the session (Colab: Runtime › Restart session), then run this cell again.")
+    # A version loaded earlier in this session would stay in memory: forget it, so the new one is imported.
+    importlib.invalidate_caches()
+    for p in missing:
+        for name in [m for m in sys.modules if m == p[0] or m.startswith(p[0] + ".")]:
+            del sys.modules[name]
 """
-PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.3"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
-PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3"), ("PIL", "pillow"))'
+PIP_ARVEST = 'need(("arvestapi", "arvestapi[widgets] @ git+https://github.com/ARVEST-APP/arvest-api.git", "0.2.4"), ("ipywidgets", "ipywidgets"), ("tqdm", "tqdm"), ("requests", "requests"))'
+PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3", None, "nodeps"), ("pydantic", "pydantic"), ("PIL", "pillow"))'   # its Pillow<=12 pin would break Colab's Pillow
 
 # Arvest Learn's own records, added to an account as the collection pages add them; examples when
 # an account has nothing a notebook can work on (so every notebook ends with a result in Arvest).
@@ -873,7 +903,8 @@ A project's content is plain JSON: a list of **workspaces**, each with its **ite
 """)
 nb.code('''
 ws = new_workspace("Main workspace")
-items = {d.id: document_item(*positions[d.id], SIZE, SIZE, d.get_full_url()) for d in docs}
+kinds = ar.kinds(docs)   # a sound shows its waveform and spectrogram; every player its controls
+items = {d.id: document_item(*positions[d.id], SIZE, SIZE, d.get_full_url(), sound_view="both" if kinds[d.id] == "audio" else None) for d in docs}
 ws["items"] += list(items.values())
 ws["items"] += [note_item(x, y, f"<h2>{name}</h2>", width=SIZE, font_size=28) for x, y, name in labels]
 ws["items"].append(note_item(0, -620, f"<h1>{TITLE}</h1><p>{len(docs)} documents, laid out by {LAYOUT}{f' ({ORDER_BY})' if LAYOUT == 'timeline' else ''}.</p>", width=2 * SIZE))
