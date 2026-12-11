@@ -149,6 +149,8 @@ def main(only):
 
         # results that may be Data alone, in documents that were there before (their check reads them)
         DATA_ONLY = {"pictoria-cadastre-mentions"}
+        # Kraken would change torch and scikit-learn here: it is tried apart (see the README); a stand-in reads
+        NO_KRAKEN = ('need(("kraken", "kraken"))', "pass")
 
         def run_one(nb_id, cfg, check=None):
             t0 = time.time()
@@ -183,7 +185,7 @@ def main(only):
             # changed, then put back: nothing of "workshop" stays
             "edit-descriptions": (dict(env={"ARVEST_PICK": "1-3"}, edits=[("UNDO = False", "UNDO = True")]),
                                   lambda: not any("workshop" in d.data for d in ar.get_documents())),
-            "pictoria-cadastre-mentions": (dict(env={"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}),   # none of its documents: the chart
+            "pictoria-cadastre-mentions": (dict(env={"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}, edits=[NO_KRAKEN]),   # none of its documents: the chart
                                            lambda: any(d.title.startswith("Plans cadastraux de Paris") for d in ar.get_documents())),
             "image-embeddings-projection": (dict(), lambda: (lambda docs: len(docs) == 8 and all("likeness y" in d.data for d in docs))(
                 ar.get_documents(folder="FSA-OWI"))),
@@ -215,7 +217,7 @@ def main(only):
         an = {"@context": "http://iiif.io/api/presentation/3/context.json", "id": "https://placeholder.org/m.json", "type": "Manifest",
               "label": {"fr": [rec["t"][:100]]},
               "homepage": [{"id": f"https://www.siv.archives-nationales.culture.gouv.fr/siv/UD/{rec['a']}/{rec['i']}", "type": "Text"}],
-              "items": [arvestapi.iiif.pages(arvestapi.iiif.new_manifest("x", f"{pt.origin}/img/FRAN_0001_0001_L-medium.jpg",
+              "items": [arvestapi.iiif.pages(arvestapi.iiif.new_manifest("x", f"{pt.origin}/img/{rec['m'][0]}-medium.jpg",
                                                                           {"type": "Image", "format": "image/jpeg", "width": 160, "height": 90}))[0]]}
         cadastre_doc = ar.upload_document(an, title=rec["t"][:100], folder="PictorIA/Plans cadastraux (Paris)")
         seed.append(cadastre_doc)
@@ -238,6 +240,16 @@ def main(only):
                     shutil.copy(os.path.join(tmp, f"photo-{i}.jpg"), f"{folder}/FRAN_0001_000{i}_L-medium.jpg")
             return put
         my_photos = images_in("my_photos")
+
+        def saved(folder, names):   # images saved from Arvest Learn, under their records' names
+            def put(work):
+                os.makedirs(folder)
+                for n, name in enumerate(names):
+                    shutil.copy(os.path.join(tmp, f"photo-{n}.jpg"), f"{folder}/{name}-medium.jpg")
+            return put
+        pic = lambda c: json.load(open(ROOT / f"data/collections/pictoria/corpus/{c}.json"))["records"]
+        iad_image = next(r["m"][0] for r in pic("iad-1751") if r.get("m") and "Intervenant" in (r.get("n") or ""))
+        card_image = next(r["m"][0] for r in pic("ecclesiastiques") if r.get("m") and "Périgueux" in (r.get("p") or [""])[0] and r.get("n"))
 
         local_data = {"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}
         plan = {
@@ -263,9 +275,16 @@ def main(only):
                 ('if not shutil.which("ffmpeg")', "if False"),
             ]),
             "fsa-colour-palettes": dict(env={"LOCAL_DATA": fsa_dir + "/"}, edits=[("N = 60", "N = 8")]),
-            "pictoria-cadastre-mentions": dict(env=local_data),
-            "pictoria-iad-people": dict(env=local_data),
-            "pictoria-ecclesiastiques-fields": dict(env=local_data),
+            "pictoria-cadastre-mentions": dict(env=local_data, after=saved("my_plans", [rec["m"][0]]), edits=[NO_KRAKEN, (
+                "readings = read_all(paths)", "readings = {image_name(p): {'size': [320, 240], 'lines': [{'text': 'Plan de la boutique et du magazin', "
+                "'box': {'x': 20, 'y': 30, 'w': 200, 'h': 24}, 'conf': 0.9}]} for p in paths}")]),
+            "pictoria-iad-people": dict(env=local_data, after=saved("my_inventories", [iad_image]), edits=[NO_KRAKEN, (
+                "readings = read_all(paths)", "readings = {image_name(p): {'size': [320, 240], 'lines': [{'text': ' '.join(expected_words(iad.loc[records_of(iad)[image_name(p)], 'key'])), "
+                "'box': {'x': 20, 'y': 30, 'w': 200, 'h': 24}, 'conf': 0.9}]} for p in paths}")]),
+            "pictoria-ecclesiastiques-fields": dict(env=local_data, after=saved("my_cards", [card_image]), edits=[NO_KRAKEN, (
+                "readings = read_all(paths)", "readings = {image_name(p): {'size': [320, 240], 'lines': ["
+                "{'text': 'e le 3 mars 1852 a Sarlat', 'box': {'x': 20, 'y': 30, 'w': 200, 'h': 24}, 'conf': 0.9}, "
+                "{'text': 'Renseignements. tres bon pretre', 'box': {'x': 20, 'y': 80, 'w': 200, 'h': 24}, 'conf': 0.9}]} for p in paths}")]),
             "pictoria-photos-objects": dict(env=local_data, after=my_photos),
             "pictoria-films-descriptions": dict(env=local_data),
             "pictoria-lapie-places": dict(env=local_data, after=images_in("my_lapie")),
@@ -307,10 +326,15 @@ def main(only):
                 and any(i["item_type"] == "comment" and "Paris" in i["comment_content"] for i in w["items"]) and len(w["edges"]) >= 8)(
                 project_of("network-from-metadata").workspaces()[0])
                 and not any(d.title.startswith("Network of documents") for d in ar.get_documents()),
-            "pictoria-cadastre-mentions": lambda: (lambda data: "boutique" in data.get("Mentions (liste fermée)", []) and data.get("Mentions (nombre)", 0) >= 1)(
+            "pictoria-cadastre-mentions": lambda: (lambda data: "boutique" in data.get("Mentions (liste fermée)", []) and data.get("Mentions (nombre)", 0) >= 1
+                                                     and {"boutique", "magasin"} <= set(data.get("Mentions (lues sur le plan)", [])))(
                 ar.get_manifest(cadastre_doc.id).data)
+                and len(ar.get_manifest(cadastre_doc.id).annotations()) == 2
                 and not any(d.title.startswith("Plans cadastraux de Paris") for d in ar.get_documents()),
             "pictoria-photos-objects": lambda: True,
+            "pictoria-iad-people": lambda: any(d.data.get("Mots retrouvés (part)") == 1.0 and len(d.annotations()) >= 2 for d in ar.get_documents()),
+            "pictoria-ecclesiastiques-fields": lambda: any(d.data.get("Année de naissance (fiche)") == 1852 and "date de naissance" in d.data.get("À compléter (fiche)", [])
+                                                           and len(d.annotations()) == 2 for d in ar.get_documents()),
             "fsa-colour-palettes": lambda: (lambda docs: len(docs) == 8 and all("warmth" in d.data and len(d.data.get("palette", [])) == 5 for d in docs) and sum(1 for d in docs if d.data.get("year")) >= 6
                                             and sum(d.id == seed[-1].id for d in docs) == 1
                                             and all(d.get_content()["homepage"][0]["id"].startswith("https://www.loc.gov/item/") for d in docs))(

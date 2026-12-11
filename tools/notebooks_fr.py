@@ -37,6 +37,13 @@ TERMS = {
     "Audio": "Son",
     "Metadata": "Métadonnées",
     "Text (descriptions)": "Texte (descriptions)",
+    "Images · Text (descriptions)": "Images · Texte (descriptions)",
+    "Plans saved from Arvest Learn (for the reading); an Arvest account for the last step":
+        "Des plans enregistrés depuis Arvest Learn (pour la lecture) ; un compte Arvest pour la dernière étape",
+    "First pages saved from Arvest Learn (for the reading); an Arvest account for the last step":
+        "Des premières pages enregistrées depuis Arvest Learn (pour la lecture) ; un compte Arvest pour la dernière étape",
+    "Cards saved from Arvest Learn (for the reading); an Arvest account for the last step":
+        "Des fiches enregistrées depuis Arvest Learn (pour la lecture) ; un compte Arvest pour la dernière étape",
     # levels
     "Beginner": "Débutant",
     "Intermediate": "Intermédiaire",
@@ -135,18 +142,21 @@ NOTEBOOKS = {
     },
     "pictoria-cadastre-mentions": {
         "title": "Plans cadastraux : trouver les mentions d'une liste fermée",
-        "about": "Le défi : repérer les mentions d'une liste fermée (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) sur les plans de Paris (1809-1854). Avant de lire les plans, voir lesquels de ces mots portent leurs descriptions, et où.",
-        "steps": ["Charger le corpus", "Chercher la liste fermée dans les descriptions", "Voir où sont les mentions", "Lister les plans à lire sur l'image", "Ajouter les mentions à vos documents Arvest"],
+        "about": "Le défi : repérer les mentions d'une liste fermée (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) sur les plans de Paris (1809-1854). Chercher d'abord dans les descriptions, puis lire les plans eux-mêmes avec un modèle d'écriture manuscrite et comparer : ce que les images montrent et que les descriptions ne disent pas.",
+        "steps": ["Charger le corpus", "Chercher la liste fermée dans les descriptions", "Voir où sont les mentions", "Lire des plans enregistrés avec un modèle d'écriture manuscrite",
+                  "Comparer les images et les descriptions", "Ajouter les mentions à vos documents Arvest, là où elles sont sur le plan"],
     },
     "pictoria-iad-people": {
         "title": "Inventaires après décès de 1751 : les personnes des descriptions",
-        "about": "Le défi : retrouver sur les images les termes des descriptions (*inventaire, prénom, nom, profession, « veuve »…*) et entraîner un modèle à lire les inventaires. Ici, la première étape : les notes citent chaque personne concernée ; mises en tableau, elles donnent les mots qu'un lecteur attend sur chaque première page.",
-        "steps": ["Charger le corpus", "Extraire les personnes des notes", "État civil et professions", "Les mots à chercher sur chaque première page", "Ajouter les personnes à vos documents Arvest"],
+        "about": "Le défi : retrouver sur les images les termes des descriptions (*inventaire, prénom, nom, profession, « veuve »…*) et entraîner un modèle à lire les inventaires. Les notes citent chaque personne concernée : mises en tableau, elles donnent les mots qu'un lecteur attend sur chaque première page. Un modèle d'écriture manuscrite lit ensuite des premières pages enregistrées, et l'on compare les deux.",
+        "steps": ["Charger le corpus", "Extraire les personnes des notes", "État civil et professions", "Les mots à chercher sur chaque première page",
+                  "Lire des premières pages enregistrées avec un modèle d'écriture manuscrite", "Comparer ce qui est lu avec les notes", "Ajouter les personnes et les mots retrouvés à vos documents Arvest"],
     },
     "pictoria-ecclesiastiques-fields": {
         "title": "Fichier des ecclésiastiques : ce que l'inventaire laisse de côté",
-        "about": "Le défi : repérer les champs remplis sur les fiches (date de naissance, colonne *Renseignements*) que l'inventaire laisse de côté, en commençant par le diocèse de Périgueux. Les notes sont structurées mais ne donnent jamais de date de naissance : lister, pour chaque prêtre, ce qui y figure et ce que la fiche doit ajouter.",
-        "steps": ["Charger le corpus (31 Mo)", "Découper les notes en champs", "Les prêtres aux notes les plus maigres", "Marquer les champs à lire dans vos documents Arvest"],
+        "about": "Le défi : repérer les champs remplis sur les fiches (date de naissance, colonne *Renseignements*) que l'inventaire laisse de côté, en commençant par le diocèse de Périgueux. Les notes sont structurées mais ne donnent jamais de date de naissance : un modèle d'écriture manuscrite lit des fiches enregistrées, et l'on compare ce qu'elles donnent avec les notes.",
+        "steps": ["Charger le corpus (31 Mo)", "Découper les notes en champs", "Les prêtres aux notes les plus maigres", "Lire des fiches enregistrées avec un modèle d'écriture manuscrite",
+                  "Ce que les fiches ajoutent aux notes", "Ajouter les champs trouvés à vos documents Arvest"],
     },
     "pictoria-photos-objects": {
         "title": "Photographies de la région parisienne : les objets d'une liste fermée",
@@ -156,12 +166,12 @@ NOTEBOOKS = {
     "pictoria-lapie-places": {
         "title": "Photographies aériennes Lapie : les types de lieux",
         "about": "Le défi : reconnaître le type de lieu de chaque photographie aérienne et l'indexer avec le vocabulaire des types de lieux des Archives nationales (Garance). La même notation « zero-shot », avec une liste de types de lieux : remplacez la liste d'exemple par les termes de Garance que vous voulez.",
-        "steps": ["Choisir les types de lieux", "Téléverser vos photographies", "Les noter", "Regarder les cas incertains", "Ajouter les types à vos documents Arvest"],
+        "steps": ["Choisir les types de lieux", "Téléverser vos photographies", "Les noter", "Regarder les cas incertains", "Comparer avec les descriptions", "Ajouter les types à vos documents Arvest"],
     },
     "pictoria-emigres-similar": {
         "title": "Présumés émigrés : regrouper les documents qui se ressemblent",
         "about": "Le défi : trouver les documents *types* des dossiers (en-têtes révolutionnaires illustrées, cartes de sûreté, certificats militaires, voire cartes à jouer). Calculer le plongement de chaque image, puis regrouper celles qui se ressemblent : les groupes montrent ce qui revient, sans dire quoi chercher.",
-        "steps": ["Téléverser vos images", "Calculer leurs plongements", "Les regrouper", "Regarder chaque groupe", "Ajouter les groupes à vos documents Arvest"],
+        "steps": ["Téléverser vos images", "Calculer leurs plongements", "Les regrouper", "Regarder chaque groupe", "Comparer avec les dossiers", "Ajouter les groupes à vos documents Arvest"],
     },
     "pictoria-films-descriptions": {
         "title": "Les films : ce que disent leurs descriptions",

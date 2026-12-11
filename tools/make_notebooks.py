@@ -42,6 +42,19 @@ CREDITS = {
                      "url": "https://arxiv.org/abs/1905.11946", "role": "the image model (trained on ImageNet) behind the embeddings, as the toolkit packages it",
                      "cite": "Tan, M. and Le, Q. V. (2019). EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. "
                              "ICML 2019. https://arxiv.org/abs/1905.11946"},
+    "kraken": {"name": "Kraken", "by": "Benjamin Kiessling", "short": "Kiessling",
+               "url": "https://kraken.re", "licence": "Apache 2.0", "role": "the text recognition engine (finds the lines, then reads them)",
+               "cite": "Kiessling, B. (2019). Kraken - an Universal Text Recognizer for the Humanities. DH2019, Utrecht. https://kraken.re"},
+    "mccatmus": {"name": "McCATMuS", "by": "Alix Chagué and the CATMuS project", "short": "Chagué",
+                 "url": "https://doi.org/10.5281/zenodo.13788177", "licence": "CC BY 4.0",
+                 "role": "the model that reads handwritten, printed and typed French (16th-21st c.)",
+                 "cite": "Chagué, A. (2024). McCATMuS - Transcription model for handwritten, printed and typewritten documents from the 16th century "
+                         "to the 21st century. Zenodo. https://doi.org/10.5281/zenodo.13788177"},
+    "openclip": {"name": "OpenCLIP", "by": "Gabriel Ilharco, Mitchell Wortsman, Ross Wightman et al., after CLIP (Radford et al., OpenAI)",
+                 "short": "OpenCLIP", "url": "https://github.com/mlfoundations/open_clip", "licence": "MIT",
+                 "role": "the image and text model (ViT-B-32 trained on LAION-2B) that scores or embeds the images",
+                 "cite": "Ilharco, G. et al. (2021). OpenCLIP. Zenodo. https://doi.org/10.5281/zenodo.5143773 ; Radford, A. et al. (2021). "
+                         "Learning Transferable Visual Models From Natural Language Supervision. ICML 2021. https://arxiv.org/abs/2103.00020"},
 }
 
 
@@ -1693,6 +1706,16 @@ def record_id(content):
         return "/".join(page.get("id", "").rstrip("/").split("/")[-2:])
     return None
 
+def plain(values):
+    """Data values as Arvest keeps them: numpy numbers become numbers, missing ones (NaN) are left out."""
+    out = {}
+    for k, v in values.items():
+        v = v.item() if hasattr(v, "item") and not isinstance(v, (list, str)) else v
+        if isinstance(v, float) and v != v:
+            continue
+        out[k] = int(v) if isinstance(v, float) and v.is_integer() and "année" in k.lower() else v
+    return out
+
 def image_names(content):
     """The file names (without -medium.jpg) of the images a document shows, page by page."""
     return [re.sub(r"-medium\\.jpg$", "", (b.get("id") or "").split("/")[-1]) for b in iiif.painted_all(content)]
@@ -1731,26 +1754,109 @@ def image_name(path):
     return re.sub(r"-medium$", "", os.path.splitext(os.path.basename(path))[0])
 
 def add_my_images(ar, paths, title_of, data_of):
-    """The images you uploaded, as documents of your Arvest (in RESULTS) with what was found in their Data; again: their Data updated."""
+    """The images you uploaded, as documents of your Arvest (in RESULTS) with what was found in their Data; again: their Data updated.
+    Returns {path: document}."""
     have = {d.title: d for d in ar.get_documents(folder=RESULTS)}
-    docs = []
+    docs = {}
     for p in tqdm(paths, desc="Your Arvest"):
-        title, data = title_of(p), data_of(p)
+        title, data = title_of(p), plain(data_of(p))
         if title in have:
             have[title].set_data(data)
-            docs.append(have[title])
+            docs[p] = have[title]
         else:
             d = ar.add_document(p, title=title, folder=RESULTS, data=data, mark=MARK, description="Uploaded from an Arvest Learn notebook.")
             if d:
-                docs.append(d)
-    print(f"👍 {len(docs)} of your images in your Arvest, folder {RESULTS}")
-    show(docs)
+                docs[p] = d
+    if paths:
+        print(f"👍 {len(docs)} of your images in your Arvest, folder {RESULTS}")
+        show(list(docs.values()))
     return docs
+
+def records_of(table):
+    """{image name: row number} for a corpus table: which record each saved image belongs to."""
+    return {name: i for i, names in table["images"].items() for name in names}
 '''
 
 AN_IMAGES_NOTE = """
 **The images.** The Archives nationales' site asks programs not to download from it, so this notebook works on images **you** saved: on [Arvest Learn]({site}/collection.html?c=pictoria&corpus={corpus}), open a document, right-click its image › *Save image as…*, keep its file name (e.g. `FRAN_0528_0054_L-medium.jpg`). Twenty or so make a good start.
 """
+
+HTR = '''
+import unicodedata, difflib
+from PIL import Image
+from arvestapi.iiif import annotation
+
+HTR_MODEL = "10.5281/zenodo.13788177"   # McCATMuS: handwriting, print and typescript, 16th-21st c., mostly French
+_htr = {}
+
+def read_image(path):
+    """What Kraken reads in an image: its size and its lines [{"text", "box": {x, y, w, h}, "conf"}], in the image's pixels."""
+    if not _htr:   # the first time: the models (the layout one comes with Kraken; the reading one from Zenodo)
+        from htrmopo import get_model
+        from kraken.tasks import SegmentationTaskModel, RecognitionTaskModel
+        from kraken.configs import SegmentationInferenceConfig, RecognitionInferenceConfig
+        folder = get_model(HTR_MODEL)
+        _htr.update(seg=SegmentationTaskModel.load_model(), seg_cfg=SegmentationInferenceConfig(), rec_cfg=RecognitionInferenceConfig(),
+                    rec=RecognitionTaskModel.load_model(next(p for p in folder.iterdir() if p.suffix == ".mlmodel")))
+    im = Image.open(path).convert("RGB")
+    lines = []
+    for r in _htr["rec"].predict(im, _htr["seg"].predict(im, _htr["seg_cfg"]), _htr["rec_cfg"]):
+        text = unicodedata.normalize("NFC", r.prediction).strip()
+        if text and r.boundary:
+            xs, ys = zip(*r.boundary)
+            lines.append({"text": text, "box": {"x": int(min(xs)), "y": int(min(ys)), "w": int(max(xs) - min(xs)), "h": int(max(ys) - min(ys))},
+                          "conf": round(sum(r.confidences) / len(r.confidences), 2) if r.confidences else None})
+    return {"size": list(im.size), "lines": lines}
+
+def read_all(paths, cache="readings.json"):
+    """Reads each image once: the readings are kept in `cache`, run it again and nothing is read twice."""
+    done = json.load(open(cache, encoding="utf-8")) if os.path.exists(cache) else {}
+    for p in tqdm(paths, desc="Reading"):
+        if image_name(p) not in done:
+            done[image_name(p)] = read_image(p)
+            json.dump(done, open(cache, "w", encoding="utf-8"), ensure_ascii=False)
+    return {image_name(p): done[image_name(p)] for p in paths}
+
+def similar(term, text):
+    """How close `term` comes to a stretch of `text` (0-1), accents and case ignored: the reading makes small mistakes."""
+    t, words = fold(term), fold(text).split()
+    n, best = len(t.split()), 0.0
+    for i in range(len(words)):
+        for k in {max(1, n - 1), n, n + 1}:
+            best = max(best, difflib.SequenceMatcher(None, t, " ".join(words[i:i + k])).ratio())
+    return best
+
+def find_terms(reading, terms, threshold=0.8):
+    """Where each term is read: [{"term", "text" (the line), "box", "score"}]."""
+    return [{"term": term, "text": line["text"], "box": line["box"], "score": round(sc, 2)}
+            for line in reading["lines"] for term in terms if (sc := similar(term, line["text"])) >= threshold]
+
+def annotate_found(doc, page, hits, size, machine):
+    """Hits as annotations on a page of a document (boxes scaled from the image read to the page), once."""
+    content = doc.get_content(refresh=True)
+    canvas = iiif.pages(content)[page]
+    sx, sy = (canvas.get("width") or size[0]) / size[0], (canvas.get("height") or size[1]) / size[1]
+    there = json.dumps(iiif.annotations_of(content, page), ensure_ascii=False)
+    notes = []
+    for h in hits:
+        text = f"<p><strong>{h['term']}</strong> · {h['text']}</p>"
+        if text in there:
+            continue
+        b = h["box"]
+        notes.append(annotation(text, canvas=canvas, xywh=(round(b["x"] * sx), round(b["y"] * sy), round(b["w"] * sx), round(b["h"] * sy)),
+                                kind="machine", machine=machine, confidence=h["score"], tags=[h["term"]]))
+    if notes:
+        doc.add_annotations(notes, page=page)
+    return len(notes)
+
+MACHINE = "Kraken (Kiessling), McCATMuS (Chagué)"
+'''
+
+READ_NOTE = """
+**Reading them.** [Kraken](https://kraken.re) (Kiessling) finds the lines of each image, then the **McCATMuS** model (Chagué, CC BY 4.0) reads them: it was trained on French handwriting, print and typescript from the 16th to the 21st century. Expect mistakes: what follows looks for words *close* to the ones searched, not identical. On Colab's CPU, a page takes from a few seconds to a minute (*Runtime › Change runtime type › GPU* goes faster); the readings are kept in `readings.json`, so nothing is read twice.
+"""
+
+KRAKEN_PIP = 'need(("kraken", "kraken"))   # handwriting recognition (and its htrmopo model downloader)'
 
 CLIP = '''
 import torch, open_clip
@@ -1801,7 +1907,7 @@ done, matched = 0, set()
 for d in tqdm(docs, desc="Updating"):
     content = d.get_content() or {{}}
 {textwrap.indent(dedent(value_code), "    ")}
-    values = {{k: v for k, v in values.items() if v is not None and v != "" and v != []}}
+    values = {{k: v for k, v in plain(values).items() if v is not None and v != "" and v != []}}
     if values and d.set_data(values, types={{k: t for k, t in TYPES.items() if k in values}}):
         done += 1
         matched.update(image_names(content))
@@ -1816,10 +1922,13 @@ print(f"👍 {{done}} documents updated" + ("" if docs else " (add documents of 
 
 # ------------------------------------------------------------------ cadastre
 nb = pictoria("cadastre-mentions", "cadastre", title="Plans cadastraux: find the mentions of a closed list",
-    lead="The challenge: spot the mentions of a closed list (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) on the plans of Paris (1809-1854). Before reading the plans, see which of these words their descriptions carry, and where.",
-    schema="search", task="Search", media="Text (descriptions)", level="Beginner", minutes=10,
-    steps=["Load the corpus", "Search the closed list in the descriptions", "See where the mentions are", "List the plans to read on the image", "Add the mentions to your Arvest documents"])
-pictoria_setup(nb)
+    lead="The challenge: spot the mentions of a closed list (*fabrique, atelier, usine, boutique, porte cochère, magasin…*) on the plans of Paris (1809-1854). Search the descriptions first, then read the plans themselves with a handwriting model and compare: what the images show that the descriptions do not say.",
+    schema="search", task="Search", media="Images · Text (descriptions)", level="Intermediate", minutes=25,
+    needs="Plans saved from Arvest Learn (for the reading); an Arvest account for the last step",
+    steps=["Load the corpus", "Search the closed list in the descriptions", "See where the mentions are", "Read plans you saved with a handwriting model",
+           "Compare the images with the descriptions", "Add the mentions to your Arvest documents, where they are on the plan"],
+    credits=["kraken", "mccatmus"])
+pictoria_setup(nb, pips=[KRAKEN_PIP], extra=UPLOAD_AN + HTR)
 nb.step("Load the corpus", "19 882 plans, each with its title, call number and place in the finding aid (its *article*).")
 nb.code('''
 cadastre = load("cadastre")
@@ -1851,6 +1960,39 @@ to_read = cadastre[cadastre["mentions"] == ""].copy()
 to_read["notice"] = "https://www.siv.archives-nationales.culture.gouv.fr/siv/UD/" + to_read["finding_aid"] + "/" + to_read["id"]
 to_read[["title", "cote", "notice"]].head(10)
 ''')
+nb.step("Read plans you saved", AN_IMAGES_NOTE.format(site=SITE, corpus="cadastre") + "\nTake some plans whose descriptions mention the list, and some that do not (the table above): the comparison needs both." + READ_NOTE)
+nb.code('paths = my_images("my_plans")')
+nb.code('''
+readings = read_all(paths)
+for name, r in list(readings.items())[:2]:
+    print(f"{name}: {len(r['lines'])} lines")
+    print("  " + "\\n  ".join(l["text"] for l in r["lines"][:8]))
+''')
+nb.step("Compare the images with the descriptions", """
+For each plan you read: the terms of `TERMS` in its description, those read on its image (a line *close* to the term, `THRESHOLD` from 0 to 1), both, or only one. *Only on the image* is what reading the plans adds; *only in the description* is what the reading missed (or what the description says without the plan showing it).
+""")
+nb.code('''
+THRESHOLD = 0.8
+record_of = records_of(cadastre)
+rows = []
+for name, reading in readings.items():
+    hits = find_terms(reading, TERMS, THRESHOLD)
+    read = sorted({h["term"] for h in hits})
+    i = record_of.get(name)
+    described = [t for t in TERMS if i is not None and cadastre.loc[i, t]]
+    rows.append({"image": name, "plan": cadastre.loc[i, "title"] if i is not None else "(not in the corpus)",
+                 "description": described, "image (read)": read, "both": [t for t in read if t in described],
+                 "only on the image": [t for t in read if t not in described], "only in the description": [t for t in described if t not in read],
+                 "hits": hits})
+compare = pd.DataFrame(rows, columns=["image", "plan", "description", "image (read)", "both", "only on the image", "only in the description", "hits"]).set_index("image")
+print(pd.DataFrame({col: [sum(t in v for v in compare[col]) for t in TERMS] for col in ["description", "image (read)", "both"]}, index=TERMS).to_string())
+compare.drop(columns="hits")
+''')
+nb.code('''
+for name, row in compare.iterrows():   # each mention read, with its line
+    for h in row["hits"]:
+        print(f"{name}  {h['term']:<14} {h['score']:.2f}  {h['text']}")
+''')
 pictoria_back(nb, "Plans cadastraux", '''
 rid = record_id(content)
 hit = cadastre[cadastre["key"] == rid]
@@ -1859,19 +2001,40 @@ if len(hit):
     row = hit.iloc[0]
     values = {"Mentions (liste fermée)": [t for t in TERMS if row[t]], "Mentions (nombre)": int(row[TERMS].sum()),
               "Année": row["years"][0] if isinstance(row["years"], list) and row["years"] else None, "Article": row["article"]}
-''', ["Mentions (liste fermée)", "Année", "Mentions (nombre)", "Article"],
-    types={"Mentions (liste fermée)": "list", "Mentions (nombre)": "number", "Année": "number"}, result=chart(
+for page, name in enumerate(image_names(content)):   # a plan you read: what is on it, and where
+    if name in compare.index:
+        values["Mentions (lues sur le plan)"] = compare.loc[name, "image (read)"]
+        values["Mentions (plan seulement)"] = compare.loc[name, "only on the image"]
+        values["Mentions lues (nombre)"] = len(compare.loc[name, "image (read)"])
+        annotate_found(d, page, compare.loc[name, "hits"], readings[name]["size"], MACHINE)
+''', ["Mentions (liste fermée)", "Mentions (nombre)", "Mentions lues (nombre)", "Mentions (lues sur le plan)", "Mentions (plan seulement)", "Année", "Article"],
+    text="The result goes into the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*), if any; on the plans you read, each mention found is an annotation where it is (a program's result, to check). Plans you read that are not among your documents become documents of their own, with the same.",
+    types={"Mentions (liste fermée)": "list", "Mentions (nombre)": "number", "Année": "number", "Mentions (lues sur le plan)": "list",
+           "Mentions (plan seulement)": "list", "Mentions lues (nombre)": "number"}, result='''
+rest = [p for p in paths if image_name(p) not in matched]   # plans you read that are not among your documents
+added = add_my_images(ar, rest, lambda p: compare.loc[image_name(p), "plan"] if image_name(p) in compare.index else image_name(p),
+                      lambda p: {"Mentions (lues sur le plan)": compare.loc[image_name(p), "image (read)"],
+                                 "Mentions (description)": compare.loc[image_name(p), "description"],
+                                 "Mentions (plan seulement)": compare.loc[image_name(p), "only on the image"],
+                                 "Mentions lues (nombre)": len(compare.loc[image_name(p), "image (read)"])})
+for path, doc in added.items():
+    annotate_found(doc, 0, compare.loc[image_name(path), "hits"], readings[image_name(path)]["size"], MACHINE)
+if not done and not added:   # nothing of this corpus in your Arvest: the chart, as a document of its own
+''' + textwrap.indent(chart(
     'cadastre[TERMS].sum().sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("plans")',
     "Plans cadastraux de Paris: the closed list in the descriptions",
     'f"Plans whose descriptions mention each term of the closed list ({len(cadastre)} plans)."',
-    '{t: int(cadastre[t].sum()) for t in TERMS}'))
+    '{t: int(cadastre[t].sum()) for t in TERMS}'), "    "))
 
 # ------------------------------------------------------------------ inventaires
 nb = pictoria("iad-people", "iad-1751", title="Inventaires après décès de 1751: the people in the descriptions",
-    lead="The challenge: find the terms of the descriptions (*inventaire, prénom, nom, profession, « veuve »…*) on the images, and train a model to read inventories. Here, the first step: the notes list each person involved; turned into a table, they are the words a reader expects on each first page.",
-    schema="extract", task="Extract", media="Text (descriptions)", level="Beginner", minutes=15,
-    steps=["Load the corpus", "Read the people out of the notes", "Civil status and professions", "The words to look for on each first page", "Add the people to your Arvest documents"])
-pictoria_setup(nb)
+    lead="The challenge: find the terms of the descriptions (*inventaire, prénom, nom, profession, « veuve »…*) on the images, and train a model to read inventories. The notes list each person involved: turned into a table, they are the words a reader expects on each first page. A handwriting model then reads first pages you saved, and the two are compared.",
+    schema="extract", task="Extract", media="Images · Text (descriptions)", level="Intermediate", minutes=25,
+    needs="First pages saved from Arvest Learn (for the reading); an Arvest account for the last step",
+    steps=["Load the corpus", "Read the people out of the notes", "Civil status and professions", "The words to look for on each first page",
+           "Read first pages you saved with a handwriting model", "Compare what is read with the notes", "Add the people and the words found to your Arvest documents"],
+    credits=["kraken", "mccatmus"])
+pictoria_setup(nb, pips=[KRAKEN_PIP], extra=UPLOAD_AN + HTR)
 nb.step("Load the corpus", "2 162 inventories made in 1751, out of all the acts of 115 notaries.")
 nb.code('''
 iad = load("iad-1751")
@@ -1914,25 +2077,71 @@ sample = people["record"].iloc[0]
 print(iad.set_index("key").loc[sample, "title"])
 print(expected_words(sample))
 ''')
+nb.step("Read first pages you saved", AN_IMAGES_NOTE.format(site=SITE, corpus="iad-1751") + "\nSave the **first page** of some inventories: the one that names the people." + READ_NOTE)
+nb.code('paths = my_images("my_inventories")')
+nb.code('''
+readings = read_all(paths)
+for name, r in list(readings.items())[:2]:
+    print(f"{name}: {len(r['lines'])} lines")
+    print("  " + "\\n  ".join(l["text"] for l in r["lines"][:8]))
+''')
+nb.step("Compare what is read with the notes", """
+For each page you read: the words its notes make a reader expect (above), those found in the reading (a line *close* to the word, `THRESHOLD` from 0 to 1), and the share found. A high share: the model reads this hand well enough to find people; a low one: a page to transcribe by hand, and to train a model with (eScriptorium).
+""")
+nb.code('''
+THRESHOLD = 0.8
+record_of = records_of(iad)
+rows = []
+for name, reading in readings.items():
+    i = record_of.get(name)
+    expected = expected_words(iad.loc[i, "key"]) if i is not None else []
+    hits = find_terms(reading, expected, THRESHOLD)
+    found = sorted({h["term"] for h in hits})
+    rows.append({"image": name, "inventory": iad.loc[i, "title"] if i is not None else "(not in the corpus)", "expected": expected,
+                 "found": found, "missed": [w for w in expected if w not in found],
+                 "share": round(len(found) / len(expected), 2) if expected else None, "hits": hits})
+compare = pd.DataFrame(rows, columns=["image", "inventory", "expected", "found", "missed", "share", "hits"]).set_index("image")
+if len(compare):
+    print(f"On average, {compare['share'].mean():.0%} of the words of the notes are found on the page.")
+compare.drop(columns="hits")
+''')
 pictoria_back(nb, "Inventaires", '''
 rid = record_id(content)
 sub = people[people["record"] == rid]
 values = {"Personnes (notes)": [f"{p['name']} ({p['civil'] or '?'}{', ' + p['profession'] if p['profession'] else ''})" for _, p in sub.iterrows()],
           "Personnes (nombre)": len(sub), "Professions": sorted({x for x in sub["profession"] if x}),
           "États civils": sorted({x for x in sub["civil"] if x})} if len(sub) else {}
-''', ["Personnes (notes)", "Personnes (nombre)", "Professions", "États civils"],
-    types={"Personnes (notes)": "list", "Personnes (nombre)": "number", "Professions": "list", "États civils": "list"}, result=chart(
+for page, name in enumerate(image_names(content)):   # a page you read: the words found, and where
+    if name in compare.index:
+        values["Mots retrouvés (page)"] = compare.loc[name, "found"]
+        values["Mots retrouvés (part)"] = compare.loc[name, "share"]
+        annotate_found(d, page, compare.loc[name, "hits"], readings[name]["size"], MACHINE)
+''', ["Personnes (notes)", "Personnes (nombre)", "Mots retrouvés (part)", "Professions", "États civils", "Mots retrouvés (page)"],
+    text="The result goes into the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*), if any; on the pages you read, each word found is an annotation where it is (a program's result, to check). Pages you read that are not among your documents become documents of their own, with the same.",
+    types={"Personnes (notes)": "list", "Personnes (nombre)": "number", "Professions": "list", "États civils": "list",
+           "Mots retrouvés (page)": "list", "Mots retrouvés (part)": "number"}, result='''
+rest = [p for p in paths if image_name(p) not in matched]   # pages you read that are not among your documents
+added = add_my_images(ar, rest, lambda p: compare.loc[image_name(p), "inventory"] if image_name(p) in compare.index else image_name(p),
+                      lambda p: {"Mots attendus (notes)": compare.loc[image_name(p), "expected"], "Mots retrouvés (page)": compare.loc[image_name(p), "found"],
+                                 "Mots retrouvés (part)": compare.loc[image_name(p), "share"]})
+for path, doc in added.items():
+    annotate_found(doc, 0, compare.loc[image_name(path), "hits"], readings[image_name(path)]["size"], MACHINE)
+if not done and not added:   # nothing of this corpus in your Arvest: the chart, as a document of its own
+''' + textwrap.indent(chart(
     'people["profession"].replace("", "(not given)").value_counts().head(15).sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("people")',
     "Inventaires après décès, 1751: professions of the people involved",
     'f"{len(people)} people in {people[\'record\'].nunique()} inventories, read out of the notes."',
-    '{"people": len(people), "inventories": int(people["record"].nunique())}'))
+    '{"people": len(people), "inventories": int(people["record"].nunique())}'), "    "))
 
 # ------------------------------------------------------------------ ecclésiastiques
 nb = pictoria("ecclesiastiques-fields", "ecclesiastiques", title="Fichier des ecclésiastiques: what the inventory leaves out",
-    lead="The challenge: find the fields filled in on the cards (date of birth, the *Renseignements* column) that the inventory leaves out, starting with the diocese of Périgueux. The notes are structured but never give a date of birth: list, for each priest, what is there and what the card has to add.",
-    schema="compare", task="Extract", media="Text (descriptions)", level="Beginner", minutes=10,
-    steps=["Load the corpus (31 MB)", "Split the notes into fields", "The priests whose notes are thinnest", "Mark the fields to read in your Arvest documents"])
-pictoria_setup(nb)
+    lead="The challenge: find the fields filled in on the cards (date of birth, the *Renseignements* column) that the inventory leaves out, starting with the diocese of Périgueux. The notes are structured but never give a date of birth: a handwriting model reads cards you saved, and what they give is compared with the notes.",
+    schema="compare", task="Extract", media="Images · Text (descriptions)", level="Intermediate", minutes=25,
+    needs="Cards saved from Arvest Learn (for the reading); an Arvest account for the last step",
+    steps=["Load the corpus (31 MB)", "Split the notes into fields", "The priests whose notes are thinnest", "Read cards you saved with a handwriting model",
+           "What the cards add to the notes", "Add the fields found to your Arvest documents"],
+    credits=["kraken", "mccatmus"])
+pictoria_setup(nb, pips=[KRAKEN_PIP], extra=UPLOAD_AN + HTR)
 nb.step("Load the corpus", "62 697 records (31 MB: a few seconds). The diocese of Périgueux has a thousand priests.")
 nb.code('''
 eccl = load("ecclesiastiques")
@@ -1958,6 +2167,51 @@ thin = perigueux[perigueux["Observations"].isna()].sort_values("note length")
 print(len(thin), "priests without observations")
 thin[["title", "date", "cote", "Carrière"]].head(10)
 ''')
+nb.step("Read cards you saved", AN_IMAGES_NOTE.format(site=SITE, corpus="ecclesiastiques") + "\nSave the cards of some priests of the diocese of Périgueux (those above have the most to add)." + READ_NOTE)
+nb.code('paths = my_images("my_cards")')
+nb.code('''
+readings = read_all(paths)
+for name, r in list(readings.items())[:2]:
+    print(f"{name}: {len(r['lines'])} lines")
+    print("  " + "\\n  ".join(l["text"] for l in r["lines"][:8]))
+''')
+nb.step("What the cards add", """
+On each card read: a **date of birth** (a line with *né*, *née* or *naissance* and a year) and what follows the label **Renseignements**. Compared with the priest's notes: the date of birth is never there; the *Renseignements* are new when the notes have no *Observations*. Adjust `BIRTH` and `LABEL` to the cards you see.
+""")
+nb.code('''
+MONTHS = "janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre"
+BIRTH = re.compile(r"\\b(?:ne|nee|naissance)\\b\\D{0,40}?(1[789]\\d\\d)|\\b\\d{1,2}(?:er)?\\s+(?:" + MONTHS + r")\\s+(1[789]\\d\\d)")   # "né le …", or the first date written out
+LABEL = "renseignements"
+
+def card(reading):
+    """The date of birth and the Renseignements read on a card, with their lines."""
+    out = {"birth": None, "info": "", "hits": []}
+    lines = reading["lines"]
+    for n, line in enumerate(lines):
+        m = BIRTH.search(fold(line["text"]))
+        if m and out["birth"] is None:
+            out["birth"] = int(m.group(1) or m.group(2))
+            out["hits"].append({"term": "date de naissance", "text": line["text"], "box": line["box"], "score": line["conf"] or 1.0})
+        words = line["text"].split()
+        at = next((k for k, w in enumerate(words) if similar(LABEL, w) >= 0.8), None)
+        if at is not None and not out["info"]:
+            out["info"] = " ".join(words[at + 1:] + ([lines[n + 1]["text"]] if n + 1 < len(lines) else [])).strip(" :")
+            out["hits"].append({"term": "renseignements", "text": line["text"], "box": line["box"], "score": line["conf"] or 1.0})
+    return out
+
+record_of = records_of(eccl)
+rows = []
+for name, reading in readings.items():
+    i = record_of.get(name)
+    notes = fields(eccl.loc[i, "note"]) if i is not None else {}
+    c = card(reading)
+    to_add = (["date de naissance"] if c["birth"] else []) + (["renseignements"] if c["info"] and "Observations" not in notes else [])
+    rows.append({"image": name, "priest": eccl.loc[i, "title"] if i is not None else "(not in the corpus)", "born (card)": c["birth"],
+                 "renseignements (card)": c["info"], "observations (notes)": notes.get("Observations", ""), "to add": to_add, "hits": c["hits"]})
+compare = pd.DataFrame(rows, columns=["image", "priest", "born (card)", "renseignements (card)", "observations (notes)", "to add", "hits"]).set_index("image")
+print(f"{compare['born (card)'].notna().sum()} of {len(compare)} cards give a year of birth the notes do not have.")
+compare.drop(columns="hits")
+''')
 pictoria_back(nb, "ecclésiastiques", '''
 rid = record_id(content)
 hit = perigueux[perigueux["key"] == rid]
@@ -1966,19 +2220,35 @@ if len(hit):
     row = hit.iloc[0]
     values = {"À compléter (fiche)": ["date de naissance"] + ([] if isinstance(row["Observations"], str) else ["renseignements"]),
               "Champs de la notice (nombre)": int(row[split.columns].notna().sum())}
-''', ["À compléter (fiche)", "Champs de la notice (nombre)"],
-    types={"À compléter (fiche)": "list", "Champs de la notice (nombre)": "number"}, result=chart(
+for page, name in enumerate(image_names(content)):   # a card you read: what it adds, and where
+    if name in compare.index:
+        values["À compléter (fiche)"] = compare.loc[name, "to add"]
+        values["Année de naissance (fiche)"] = compare.loc[name, "born (card)"]
+        values["Renseignements (fiche)"] = compare.loc[name, "renseignements (card)"]
+        annotate_found(d, page, compare.loc[name, "hits"], readings[name]["size"], MACHINE)
+''', ["À compléter (fiche)", "Année de naissance (fiche)", "Champs de la notice (nombre)", "Renseignements (fiche)"],
+    text="The result goes into the documents of this corpus that you added to your Arvest from Arvest Learn (folder *PictorIA*), if any; on the cards you read, what was found is an annotation where it is (a program's result, to check). Cards you read that are not among your documents become documents of their own, with the same.",
+    types={"À compléter (fiche)": "list", "Champs de la notice (nombre)": "number", "Année de naissance (fiche)": "number"}, result='''
+rest = [p for p in paths if image_name(p) not in matched]   # cards you read that are not among your documents
+added = add_my_images(ar, rest, lambda p: compare.loc[image_name(p), "priest"] if image_name(p) in compare.index else image_name(p),
+                      lambda p: {"À compléter (fiche)": compare.loc[image_name(p), "to add"], "Année de naissance (fiche)": compare.loc[image_name(p), "born (card)"],
+                                 "Renseignements (fiche)": compare.loc[image_name(p), "renseignements (card)"]})
+for path, doc in added.items():
+    annotate_found(doc, 0, compare.loc[image_name(path), "hits"], readings[image_name(path)]["size"], MACHINE)
+if not done and not added:   # nothing of this corpus in your Arvest: the chart, as a document of its own
+''' + textwrap.indent(chart(
     '(split.notna().mean() * 100).sort_values().plot.barh(ax=ax, color="#6d4bd8"); ax.set_xlabel("% of the priests")',
     "Fichier des ecclésiastiques, Périgueux: what the notes give",
     'f"Share of the {len(perigueux)} priests of the diocese of Périgueux whose notes give each field; dates of birth are on the cards."',
-    '{"priests": len(perigueux), "without observations": len(thin)}'))
+    '{"priests": len(perigueux), "without observations": len(thin)}'), "    "))
 
 # ------------------------------------------------------------------ photos idf
 nb = pictoria("photos-objects", "photos-idf", title="Photographies de la région parisienne: objects from a closed list",
     lead="The challenge: better identify the objects visible in the photographs, from a closed list (*église, bâtiment, route, rivière, affiche, personne…*). A zero-shot model (CLIP) scores each photograph against the list, with no training; the titles, which often name what they show, check it.",
     schema="classify", task="Classify", media="Images", level="Intermediate", minutes=20,
     needs="Photographs saved from Arvest Learn; an Arvest account for the last step",
-    steps=["Load the descriptions", "What the titles already name", "Upload your photographs", "Score them against the list", "Compare with the titles", "Add the labels to your Arvest documents"])
+    steps=["Load the descriptions", "What the titles already name", "Upload your photographs", "Score them against the list", "Compare with the titles", "Add the labels to your Arvest documents"],
+    credits=["openclip"])
 pictoria_setup(nb, pips=['need(("open_clip", "open_clip_torch"), ("torch", "torch"))'], extra=UPLOAD_AN + CLIP)
 nb.step("Load the descriptions")
 nb.code('''
@@ -2024,7 +2294,8 @@ nb = pictoria("lapie-places", "lapie", title="Photographies aériennes Lapie: ty
     lead="The challenge: recognise the type of place in each aerial photograph and index it with the Archives nationales' vocabulary of place types (Garance). The same zero-shot scoring, with a list of place types: replace the example list with the Garance terms you want.",
     schema="classify", task="Classify", media="Images", level="Intermediate", minutes=20,
     needs="Photographs saved from Arvest Learn; an Arvest account for the last step",
-    steps=["Choose the place types", "Upload your photographs", "Score them", "Look at the uncertain ones", "Add the types to your Arvest documents"])
+    steps=["Choose the place types", "Upload your photographs", "Score them", "Look at the uncertain ones", "Compare with the descriptions", "Add the types to your Arvest documents"],
+    credits=["openclip"])
 pictoria_setup(nb, pips=['need(("open_clip", "open_clip_torch"), ("torch", "torch"))'], extra=UPLOAD_AN + CLIP)
 nb.step("The place types", "A Garance term, and what the model is asked (in English).")
 nb.code('''
@@ -2059,14 +2330,24 @@ for ax, name in zip(axes[0], unsure):
     ax.set_title(f"{types.loc[name, 'type']} / {types.loc[name, 'second']}", fontsize=8)
 plt.show()
 ''')
+nb.step("Compare with the descriptions", """
+The descriptions give only the département and the view's number: the type of place is what the model adds. Per département, the types it sees (a coastal département should have ports and beaches; if not, look at the list of types or the prompts).
+""")
+nb.code('''
+record_of = records_of(lapie)
+types["département"] = [lapie.loc[record_of[n], "path"][0] if n in record_of and lapie.loc[record_of[n], "path"] else "?" for n in types.index]
+types["description"] = [lapie.loc[record_of[n], "title"] if n in record_of else "" for n in types.index]
+pd.crosstab(types["département"], types["type"])
+''')
 pictoria_back(nb, "Lapie", '''
 name = (image_names(content) or [""])[0]
 values = {"Type de lieu (CLIP)": types.loc[name, "type"], "Type de lieu (score)": round(float(types.loc[name, "score"]), 3),
           "Second type": types.loc[name, "second"]} if name in types.index else {}
 ''', ["Type de lieu (CLIP)", "Type de lieu (score)", "Second type"], types={"Type de lieu (score)": "number"}, result='''
-add_my_images(ar, [p for p in paths if image_name(p) not in matched], image_name,
+add_my_images(ar, [p for p in paths if image_name(p) not in matched],
+              lambda p: types.loc[image_name(p), "description"] or image_name(p),
               lambda p: {"Type de lieu (CLIP)": types.loc[image_name(p), "type"], "Type de lieu (score)": round(float(types.loc[image_name(p), "score"]), 3),
-                         "Second type": types.loc[image_name(p), "second"]})
+                         "Second type": types.loc[image_name(p), "second"], "Département": types.loc[image_name(p), "département"]})
 ''')
 
 # ------------------------------------------------------------------ émigrés
@@ -2074,7 +2355,8 @@ nb = pictoria("emigres-similar", "emigres", title="Présumés émigrés: group d
     lead="The challenge: find the *typical* documents of the dossiers (illustrated revolutionary letterheads, safety cards, military certificates, even playing cards). Embed each image, then group those that look alike: the groups show what recurs, without saying what to look for.",
     schema="group", task="Compare & group", media="Images", level="Intermediate", minutes=20,
     needs="Images saved from Arvest Learn (pages of several dossiers); an Arvest account for the last step",
-    steps=["Upload your images", "Embed them", "Group them", "Look at each group", "Add the groups to your Arvest documents"])
+    steps=["Upload your images", "Embed them", "Group them", "Look at each group", "Compare with the dossiers", "Add the groups to your Arvest documents"],
+    credits=["openclip"])
 pictoria_setup(nb, pips=['need(("open_clip", "open_clip_torch"), ("torch", "torch"))'], extra=UPLOAD_AN + CLIP + '''
 from sklearn.cluster import AgglomerativeClustering
 import matplotlib.pyplot as plt
@@ -2105,12 +2387,26 @@ for g in range(GROUPS):
 
 NAMES = {}   # e.g. {1: "en-tête illustré", 3: "certificat imprimé"}
 ''')
+nb.step("Compare with the dossiers", """
+The descriptions say which dossier (and département) each page belongs to. A group spread over many dossiers is a **typical document** (a printed form, a letterhead in use everywhere); a group from one dossier is mostly that dossier's own pages.
+""")
+nb.code('''
+emigres = load("emigres")
+record_of = records_of(emigres)
+pages = pd.DataFrame({"image": [image_name(p) for p in paths], "group": [NAMES.get(g + 1, f"groupe {g + 1}") for g in groups]})
+pages["dossier"] = [emigres.loc[record_of[n], "title"] if n in record_of else "?" for n in pages["image"]]
+pages["département"] = [(emigres.loc[record_of[n], "path"] or ["?"])[0] if n in record_of else "?" for n in pages["image"]]
+pages.groupby("group").agg(pages=("image", "size"), dossiers=("dossier", "nunique"), départements=("département", "nunique")).sort_values("dossiers", ascending=False)
+''')
 pictoria_back(nb, "émigrés", '''
 names = image_names(content)
 values = {"Types de documents (similarité)": sorted({NAMES.get(groups[i] + 1, f"groupe {groups[i] + 1}") for i, p in enumerate(paths) if image_name(p) in names})}
 ''', ["Types de documents (similarité)"], "Each document of this corpus in your Arvest gets the groups of its pages that you uploaded.", result='''
 group_of = dict(zip(paths, groups))
-add_my_images(ar, [p for p in paths if image_name(p) not in matched], image_name, lambda p: {"Types de documents (similarité)": NAMES.get(group_of[p] + 1, f"groupe {group_of[p] + 1}")})
+page_of = pages.set_index("image")
+add_my_images(ar, [p for p in paths if image_name(p) not in matched], image_name,
+              lambda p: {"Types de documents (similarité)": NAMES.get(group_of[p] + 1, f"groupe {group_of[p] + 1}"),
+                         "Dossier": page_of.loc[image_name(p), "dossier"], "Département": page_of.loc[image_name(p), "département"]})
 ''')
 
 # ------------------------------------------------------------------ films
