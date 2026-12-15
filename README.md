@@ -14,7 +14,10 @@ says where its documents come from and on which terms they may be used (its ⓘ 
 - **Collections** (`collections.html`, then `collection.html?c=<id>`): corpora gathered for a
   workshop. Search and filter them in the browser, open a document, and add it, or a selection,
   to your Arvest account: each becomes an Arvest document with its images (or its video) and
-  its description, in a folder per corpus. Each collection is described in
+  its description, in a folder per corpus. A card's ↓ button, or *Download images* for a
+  selection, saves the images under their own names, read in the visitor's browser from the
+  source's site (a site that does not allow it opens the image instead, or is left out of a
+  selection). Each collection is described in
   [docs/collections/](docs/collections/).
 - **Notebooks** (`notebooks.html`): Python notebooks for Google Colab, nothing to install. The
   basics of the Arvest API, machine-learning workflows on your own documents, and exercises
@@ -36,7 +39,7 @@ A static site: plain HTML, CSS and JavaScript modules, no build step for the pag
 | | |
 |---|---|
 | `index.html`, `collections.html`, `notebooks.html`, `js/landing.js` | the home page and the two overview pages (`data/platform.json`, `notebooks/catalogue.json`) |
-| `collection.html`, `js/app.js`, `js/catalogue.js` | a collection: search, filters, grid and list, adding to Arvest |
+| `collection.html`, `js/app.js`, `js/catalogue.js` | a collection: search, filters, grid and list, adding to Arvest, downloading images |
 | `js/account.js`, `js/arvest.js` | the login card and the calls to the Arvest API |
 | `js/dialog.js` | Arvest's own dialogs (the page never uses the browser's) |
 | `guides.html`, `encyclopedia.html`, `js/guides.js` | the Guides hub (challenges from `data/guides/challenges.json`) and the encyclopedia (`data/guides/encyclopedia.json`) |
