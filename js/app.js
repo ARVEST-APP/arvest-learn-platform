@@ -138,6 +138,56 @@ const video_site = (r) => (/youtu\.?be/.test(r.v) ? "YouTube" : "PeerTube");
 /** An address Arvest's server can read: images served by this site are given in full. */
 const absolute = (url) => new URL(url, location.href).href;
 const record_url = (r) => (r.u ? r.u : r.a ? tpl(r.k, "record_url").replace("{ir}", r.a).replace("{id}", r.i) : image_url(r.m[0], r.k));
+// ------------------------------------------------------------------ quick download
+
+/** The file's own name, from the end of its address. */
+const file_name = (url) => { try { return decodeURIComponent(new URL(url, location.href).pathname.split("/").pop()) || "image.jpg"; } catch (e) { return "image.jpg"; } };
+const click_link = (attrs) => { const a = h("a", { ...attrs, hidden: true }); document.body.append(a); a.click(); a.remove(); };
+
+/** Saves one image under its own name, read in the visitor's browser. A site that does not let
+ *  this page read it (no CORS): `open` hands the address to the browser (it saves it or shows it
+ *  in a tab), else false. */
+async function save_image(url, { open = false } = {}) {
+    try {
+        const res = await fetch(url, { mode: "cors", credentials: "omit" });
+        if (!res.ok) throw new Error(String(res.status));
+        const href = URL.createObjectURL(await res.blob());
+        click_link({ href, download: file_name(url) });
+        setTimeout(() => URL.revokeObjectURL(href), 30000);
+        return true;
+    } catch (e) {
+        if (open) click_link({ href: absolute(url), download: file_name(url), target: "_blank", rel: "noopener" });
+        return false;
+    }
+}
+
+let saving = false;
+/** Downloads the images of these records (each record's first MAX_IMAGES), one after the other. */
+async function download_records(keys) {
+    if (saving) return;
+    const records = keys.map((k) => catalogue.get(k)).filter((r) => r?.m?.length && !r.v);
+    if (!records.length) return;
+    saving = true;
+    draw_selbar();
+    let saved = 0, failed = 0, first = null;
+    try {
+        for (const r of records) {
+            const urls = await all_images(r, MAX_IMAGES);
+            for (const url of urls) {
+                const one = records.length === 1 && urls.length === 1;
+                if (await save_image(url, { open: one })) saved++; else { failed++; first ??= url; }
+                if (!one) await new Promise((res) => setTimeout(res, 250));   // browsers drop downloads sent together
+            }
+        }
+    } finally {
+        saving = false;
+        draw_selbar();
+    }
+    if (failed && saved + failed > 1)
+        toast(t("{a} of {b} images downloaded: the site of {src} does not let this page save the others.", { a: saved, b: saved + failed, src: new URL(absolute(first)).hostname }), { error: true });
+}
+const can_download = (r) => !!r.m?.length && !r.v;
+
 const aid_url = (ir) => config.finding_aid_url.replace("{ir}", ir);
 
 // ------------------------------------------------------------------ messages: toasts and tips
@@ -506,13 +556,16 @@ function grid_view(shown, several) {
     for (const r of shown) {
         const picked = state.picked.has(r.key);
         grid.append(h("article", { class: "card" + (state.open === r.key ? " open" : "") + (picked ? " picked" : ""), role: "listitem", tabindex: "0",
-            onclick: (e) => { if (!e.target.closest(".card-sel")) item_click(e, r); },
+            onclick: (e) => { if (!e.target.closest(".card-sel, .card-dl")) item_click(e, r); },
             onmousedown: (e) => { if (e.shiftKey) e.preventDefault(); },
             onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) open_record(r.key); } },
             thumb(r),
             h("label", { class: "card-sel", "data-tip": t("Choose it, to add several to Arvest at once (or ⌘/Ctrl-click the card; Shift-click: all from the last one)") },
                 h("input", { type: "checkbox", checked: picked, "aria-label": t("Choose {x}", { x: r.t }), onclick: (e) => box_click(e, r) })),
             added.has(r.key) ? h("span", { class: "added" }, t("In Arvest")) : null,
+            can_download(r) ? h("button", { type: "button", class: "card-dl", "aria-label": t("Download {x}", { x: r.t }),
+                "data-tip": r.m.length > 1 || paged(r) ? t("Download its images") : t("Download the image"),
+                onclick: (e) => { e.stopPropagation(); download_records([r.key]); } }, "↓") : null,
             h("div", { class: "card-body" },
                 h("div", { class: "card-title" }, r.t),
                 h("div", { class: "card-meta" }, [r.d, r.c].filter(Boolean).join(" · ") || " "),
@@ -732,6 +785,9 @@ function draw_selbar() {
     bar.replaceChildren(
         h("span", {}, h("b", {}, nf.format(n)), n === 1 ? t(" document chosen") : t(" documents chosen")),
         h("button", { type: "button", class: "btn ghost small", onclick: () => { state.picked.clear(); draw_results(); draw_selbar(); } }, t("Clear")),
+        [...state.picked].some((k) => can_download(catalogue.get(k) ?? {}))
+            ? h("button", { type: "button", class: "btn small", disabled: saving, "data-tip": t("Download the images of the documents chosen, under their own names"),
+                onclick: () => download_records([...state.picked]) }, saving ? t("Downloading…") : t("Download images")) : null,
         h("button", { type: "button", class: "btn create", disabled: !!adding, onclick: () => add_records([...state.picked]) }, t("Add {n} to Arvest", { n: nf.format(n) })));
 }
 

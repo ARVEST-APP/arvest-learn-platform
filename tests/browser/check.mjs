@@ -430,6 +430,7 @@ try {
     await click(".card:nth-child(3) .card-sel input");
     await click(".card:nth-child(4) .card-sel input");
     check(await js(`/2 documents chosen/.test(document.getElementById("selbar").textContent)`), "choosing cards shows the selection bar");
+    check(await js(`!!document.querySelector(".card .card-dl") && [...document.querySelectorAll("#selbar .btn")].some((b) => /Download images/.test(b.textContent))`), "image cards and the selection bar offer a download");
     await shot("10_chosen");
     await click("#selbar .btn.create");
     check(await until(`!!document.querySelector(".adlg")`), "adding several asks first, in Arvest's dialog");
