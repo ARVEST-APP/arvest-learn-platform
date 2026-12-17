@@ -273,6 +273,7 @@ PIP_PREZI = 'need(("iiif_prezi3", "iiif-prezi3", None, "nodeps"), ("pydantic", "
 # Arvest Learn's own records, added to an account as the collection pages add them; examples when
 # an account has nothing a notebook can work on (so every notebook ends with a result in Arvest).
 LEARN = '''
+import unicodedata
 LEARN_DATA = os.environ.get("ARVEST_LEARN_DATA") or "@RAW@/data/collections/"
 EXAMPLES = {"image": ("fsa", "fsa-color"), "video": ("avignon", "excerpts")}   # FSA photographs; Café Müller excerpts (PeerTube)
 
@@ -282,6 +283,91 @@ def learn_json(path):
         return requests.get(LEARN_DATA + path, timeout=120).json()
     with open(os.path.join(LEARN_DATA, path), encoding="utf-8") as f:
         return json.load(f)
+
+PAGE_KEY = "arvest_learn_page"   # in a document's own metadata: the page of the record it was made from (the site writes it too)
+
+def fold(s):
+    """Lower case, no accents, single spaces (as the site compares titles)."""
+    s = unicodedata.normalize("NFD", str(s or ""))
+    return re.sub(r"\s+", " ", "".join(ch for ch in s if not unicodedata.combining(ch))).lower().strip()
+
+def media_url(config, c, name):
+    """The address of a record's image or video (images kept by Arvest Learn's site: on the site)."""
+    if name.startswith("http"):
+        return name
+    url = (c.get("image_url") or config["image_url"]).replace("{name}", name)
+    return url if url.startswith("http") else "@SITE@/" + url.lstrip("/")
+
+def learn_page(config, c, r):
+    """A record's page at its source: its document's homepage, and how the document is found again."""
+    if r.get("u"):
+        return r["u"]
+    if r.get("a"):
+        return (c.get("record_url") or config["record_url"]).replace("{ir}", r["a"]).replace("{id}", r["i"])
+    return media_url(config, c, r["m"][0])
+
+def learn_folder(config, c):
+    """Where a corpus's documents go: one folder per corpus, inside the collection's."""
+    return f"{config.get('folder') or config['name']}/{c['title'].replace('/', '-')}"
+
+def learn_documents(ar, docs=None, wanted=None):
+    """
+    {record page: document} for your documents made from Arvest Learn's records: by the page kept
+    in their metadata, else by their manifest's homepage. `wanted` ({page: title}): only documents
+    titled like one of these are read (one request each), the others are left alone.
+    """
+    docs = ar.get_documents() if docs is None else docs
+    found, rest = {}, []
+    for d in docs or []:
+        if not d.editable:
+            continue
+        if d._meta.get(PAGE_KEY):
+            found.setdefault(d._meta[PAGE_KEY], d)
+        else:
+            rest.append(d)
+    if wanted is not None:
+        titles = {fold(t)[:80] for page, t in wanted.items() if page not in found}
+        rest = [d for d in rest if fold(d.title).rstrip("…")[:80] in titles]
+    for d in rest:
+        for h in (d.get_content() or {}).get("homepage") or []:
+            if h.get("id") and h["id"] not in found:
+                found[h["id"]] = d
+    return found
+
+def describe_record(doc, config, c, r):
+    """Writes a record's description into its document's manifest, as the collection pages do."""
+    page = learn_page(config, c, r)
+    content = doc.get_content(refresh=True)
+    aid = next((i["title"] for i in c.get("irs") or [] if i.get("id") == r.get("a")), r.get("a"))
+    content["label"] = {"fr": [r["t"]]}
+    content["metadata"] = [{"label": {"fr": [k]}, "value": {"fr": [v]}} for k, v in [
+        ("Cote", r.get("c")), ("Date", r.get("d")), ("Corpus", c["title"]),
+        ("Instrument de recherche", f"{aid} ({r['a']})" if r.get("a") else ""), ("Classement", " › ".join(r.get("p") or [])),
+        ("Lieux", " ; ".join(r.get("g") or [])), ("Personnes", " ; ".join(r.get("h") or [])), ("Sujets", " ; ".join(r.get("s") or [])),
+        ("Note", r.get("n")), ("Notice", page), ("Source", config.get("source_note")), ("Droits", c.get("rights"))] if v]
+    content["homepage"] = [{"id": page, "type": "Text", "format": "text/html", "label": {"fr": [r["t"]]}}]
+    content["requiredStatement"] = {"label": {"fr": ["Attribution"]}, "value": {"fr": [c.get("attribution") or config.get("attribution")]}}
+    doc.update_content(content)
+
+def add_record(ar, config, c, r, data=None, types=None, mark=None, path=None):
+    """
+    One record of Arvest Learn's collections as a document of your Arvest, as its collection pages
+    add it (same folder, description, metadata, page and credit), with `data` in its Data. `path`:
+    a file of yours that shows it (an image you saved), instead of its address. A record of several
+    images gets its first here (the site's pages add them all). Returns the document, or None.
+    """
+    page = learn_page(config, c, r)
+    media = path or r.get("v") or media_url(config, c, r["m"][0])
+    doc = ar.add_document(media, title=r["t"], folder=learn_folder(config, c),
+                          mark={**(mark or {"arvest_learn": "arvest-learn:examples"}), PAGE_KEY: page},
+                          description=" · ".join(x for x in (r.get("c"), r.get("d"), c["title"]) if x), data=data or None)
+    if doc is None:
+        return None
+    if types:
+        doc.set_data({}, types=types)
+    describe_record(doc, config, c, r)
+    time.sleep(0.5)   # gently: Arvest's server fetches each media from its site
+    return doc
 
 def add_from_learn(ar, collection, corpus, records=None, n=6, add=True, mark=None):
     """
@@ -295,43 +381,19 @@ def add_from_learn(ar, collection, corpus, records=None, n=6, add=True, mark=Non
     c = next(x for x in config["corpora"] if x["id"] == corpus)
     if records is None:
         records = learn_json(f"{collection}/corpus/{corpus}.json")["records"][:n]
-    top = config.get("folder") or config["name"]
-    folder = f"{top}/{c['title'].replace('/', '-')}"
-    page_of = lambda r: r.get("u") or config["record_url"].replace("{ir}", r.get("a") or "").replace("{id}", r["i"])
-    mine = {}
-    for d in ar.get_documents(folder=top):
-        for h in (d.get_content() or {}).get("homepage") or []:
-            mine[h.get("id")] = d
+    mine = learn_documents(ar, ar.get_documents(folder=config.get("folder") or config["name"]))
     out = {}
     for r in tqdm(records, desc="Your Arvest"):
-        page = page_of(r)
+        page = learn_page(config, c, r)
         if page in mine or not add:
             if page in mine:
                 out[page] = mine[page]
             continue
-        name = r.get("v") or r["m"][0]
-        media = name if name.startswith("http") else config["image_url"].replace("{name}", name)
-        if not media.startswith("http"):
-            media = "@SITE@/" + media.lstrip("/")
-        doc = ar.add_document(media, title=r["t"], folder=folder, mark=mark or {"arvest_learn": "arvest-learn:examples"},
-                              description=" · ".join(x for x in (r.get("c"), r.get("d"), c["title"]) if x),
-                              data={k: v for k, v in {"year": (r.get("y") or [None])[0], "places": r.get("g"), "people": r.get("h"),
-                                                      "subjects": r.get("s")}.items() if v})
-        if doc is None:
-            continue
-        content = doc.get_content(refresh=True)
-        aid = next((i["title"] for i in c.get("irs") or [] if i.get("id") == r.get("a")), r.get("a"))
-        content["label"] = {"fr": [r["t"]]}
-        content["metadata"] = [{"label": {"fr": [k]}, "value": {"fr": [v]}} for k, v in [
-            ("Cote", r.get("c")), ("Date", r.get("d")), ("Corpus", c["title"]),
-            ("Instrument de recherche", f"{aid} ({r['a']})" if r.get("a") else ""), ("Classement", " › ".join(r.get("p") or [])),
-            ("Lieux", " ; ".join(r.get("g") or [])), ("Personnes", " ; ".join(r.get("h") or [])), ("Sujets", " ; ".join(r.get("s") or [])),
-            ("Note", r.get("n")), ("Notice", page), ("Source", config.get("source_note")), ("Droits", c.get("rights"))] if v]
-        content["homepage"] = [{"id": page, "type": "Text", "format": "text/html", "label": {"fr": [r["t"]]}}]
-        content["requiredStatement"] = {"label": {"fr": ["Attribution"]}, "value": {"fr": [c.get("attribution") or config.get("attribution")]}}
-        doc.update_content(content)
-        out[page] = doc
-        time.sleep(0.5)   # gently: Arvest's server fetches each media from its site
+        doc = add_record(ar, config, c, r, mark=mark,
+                         data={k: v for k, v in {"year": (r.get("y") or [None])[0], "places": r.get("g"), "people": r.get("h"),
+                                                 "subjects": r.get("s")}.items() if v})
+        if doc is not None:
+            out[page] = doc
     return out
 
 def examples(ar, kind=None):
@@ -1159,6 +1221,290 @@ print(f"Read back: {len(table_of(made))} annotations")
 ''')
 cleanup_step(nb)
 next_md(nb, [("Edit titles, descriptions and data in a table", site_nb("edit-descriptions")), ("Video shot decomposition", site_nb("video-shot-decomposition"))])
+
+# ------------------------------------------------------------------
+# A list of records (CSV) -> documents of Arvest Learn's collections, with Data. The same reading as
+# the site's list page (js/lists.js): change both.
+LIST_CODE = '''
+import csv, io
+from IPython.display import display
+import pandas as pd
+LISTS = os.environ.get("ARVEST_LEARN_LISTS") or "@RAW@/data/lists/"
+COLLECTIONS = ["fsa", "avignon", "pictoria"]   # looked in in this order; PictorIA (large) only for lines not found before
+LIST_SEP = "|"   # a list of values in one cell: "Paris | Lyon"
+ID_NAMES = {"id", "identifier", "identifiant", "record", "notice", "file", "filename", "file name", "fichier", "nom du fichier", "image", "ark"}
+
+def read_list(source):
+    \"\"\"A CSV table (commas, semicolons or tabs): "example:<name>" (Arvest Learn's examples), a file's path, or None (Colab's file picker).\"\"\"
+    if source is None:
+        from google.colab import files
+        name, data = next(iter(files.upload().items()))
+        text = data.decode("utf-8-sig")
+    elif source.startswith("example:"):
+        name = source.split(":", 1)[1].strip()
+        url = LISTS + name + ("" if name.endswith(".csv") else ".csv")
+        text = requests.get(url, timeout=60).text if url.startswith("http") else open(url, encoding="utf-8-sig").read()
+    else:
+        text = open(source, encoding="utf-8-sig").read()
+    first = text.split("\\n", 1)[0]
+    sep = max([",", ";", "\\t"], key=lambda c: re.sub(r'"[^"]*"', "", first).count(c))
+    rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text), delimiter=sep) if any(c.strip() for c in r)]
+    header = [h or f"column {n + 1}" for n, h in enumerate(rows[0])] if rows else []
+    return header, [(r + [""] * len(header))[:len(header)] for r in rows[1:]]
+
+def column_roles(header):
+    \"\"\"Which column is the identifier (named so, else the first), the collection, the corpus; the others are Data.\"\"\"
+    names = [fold(h) for h in header]
+    find = lambda wanted: next((n for n, x in enumerate(names) if x in wanted), None)
+    roles = {"id": find(ID_NAMES), "collection": find({"collection"}), "corpus": find({"corpus"})}
+    if roles["id"] is None and header:
+        roles["id"] = 0
+    roles["data"] = [(n, h.strip()) for n, h in enumerate(header) if n not in roles.values()]
+    return roles
+
+def column_kinds(rows, data):
+    \"\"\"Each Data column's kind: number, date (ISO), list (a cell holds LIST_SEP) or text.\"\"\"
+    kinds = {}
+    for n, name in data:
+        cells = [r[n] for r in rows if r[n] != ""]
+        kinds[name] = ("text" if not cells else "list" if any(LIST_SEP in c for c in cells)
+                       else "number" if all(re.fullmatch(r"-?\\d+(\\.\\d+)?", c) for c in cells)
+                       else "date" if all(re.fullmatch(r"\\d{4}-\\d{2}(-\\d{2})?", c) for c in cells) else "text")
+    return kinds
+
+def cell_value(cell, kind):
+    c = (cell or "").strip()
+    if c == "":
+        return None   # an empty cell leaves the value as it is
+    if kind == "number":
+        return float(c) if "." in c else int(c)
+    if kind == "list":
+        return [x.strip() for x in c.split(LIST_SEP) if x.strip()]
+    return c
+
+def norm_key(s):
+    from urllib.parse import unquote
+    k = unquote(str(s or "").strip()).lower()
+    k = re.sub(r"^https?://(www\\.)?", "", k)
+    return re.sub(r"[?#].*$", "", k).rstrip("/")
+
+def file_key(s):
+    \"\"\"A file's name without folder, extension or "-medium": FRAN_0198_0002_L-medium.jpg -> fran_0198_0002_l.\"\"\"
+    base = norm_key(s).split("/")[-1]
+    return re.sub(r"-(medium|small|large|thumb)$", "", re.sub(r"\\.(jpe?g|png|webp|tiff?|gif)$", "", base))
+
+class Finder:
+    \"\"\"The records of the collections read so far, by any of their identifiers; then call number; then title.\"\"\"
+    def __init__(self):
+        self.strong, self.calls, self.titles, self.loaded = {}, {}, {}, set()
+        self.configs = {}
+
+    def add(self, collection, corpus_id, records):
+        config = self.configs[collection]
+        c = next(x for x in config["corpora"] if x["id"] == corpus_id)
+        for r in records:
+            e = (collection, corpus_id, r)
+            keys = {norm_key(r["i"]), norm_key(learn_page(config, c, r)) if (r.get("m") or r.get("u") or r.get("a")) else ""}
+            if r.get("a"):
+                keys |= {norm_key(f"{r['a']}/{r['i']}"), norm_key(f"{r['a']}:{r['i']}")}
+            keys |= {file_key(m) for m in r.get("m") or []}
+            if r.get("v"):
+                keys.add(norm_key(r["v"]))
+                y = re.search(r"(?:v=|youtu\\.be/|embed/)([\\w-]{11})", r["v"])
+                if y:
+                    keys.add(y.group(1).lower())
+            if r.get("u"):
+                keys.add(norm_key(r["u"]))
+            for k in keys - {""}:
+                self.strong.setdefault(k, []).append(e)
+            if r.get("c"):
+                self.calls.setdefault(norm_key(r["c"]), []).append(e)
+            self.titles.setdefault(fold(r["t"]), []).append(e)
+
+    def load(self, collection, corpora=None, enough=lambda: False):
+        \"\"\"Reads a collection's corpora (those named, else all), once each, smallest first, until `enough()`.\"\"\"
+        if collection not in self.configs:
+            self.configs[collection] = learn_json(f"{collection}/corpora.json")
+        built = learn_json(f"{collection}/corpus/index.json")
+        for cid in sorted(built, key=lambda c: built[c].get("kb", 0)):
+            if (corpora and cid not in corpora) or (collection, cid) in self.loaded:
+                continue
+            print(f"  reading {collection}/{cid} ({built[cid].get('records', '?')} records)")
+            self.add(collection, cid, learn_json(f"{collection}/corpus/{cid}.json")["records"])
+            self.loaded.add((collection, cid))
+            if enough():
+                return
+
+    def find(self, identifier, collection=None, corpus=None):
+        ok = lambda e: (not collection or e[0] == collection) and (not corpus or e[1] == corpus)
+        for by, table, key in [("identifier", self.strong, norm_key(identifier)), ("identifier", self.strong, file_key(identifier)),
+                               ("call number", self.calls, norm_key(identifier)), ("title", self.titles, fold(identifier))]:
+            hits = [e for e in table.get(key, []) if ok(e)] if key else []
+            if hits:
+                return hits, by
+        return [], None
+
+def which(name, options):
+    \"\"\"A collection or corpus named in the list (its id, title or name), as an id.\"\"\"
+    if not name:
+        return None
+    f = fold(name)
+    for oid, labels in options.items():
+        if f in {fold(x) for x in labels if x}:
+            return oid
+    return "?" + name
+
+def find_records(header, rows, finder=None):
+    \"\"\"Each line of the list with its record: a table (pandas) of lines, what was found, and their Data.\"\"\"
+    roles = column_roles(header)
+    kinds = column_kinds(rows, roles["data"])
+    finder = finder or Finder()
+    for coll in COLLECTIONS:
+        finder.configs.setdefault(coll, learn_json(f"{coll}/corpora.json"))
+    coll_names = {k: [k, v.get("name"), v.get("folder")] for k, v in finder.configs.items()}
+    corpus_names = {(k, c["id"]): [c["id"], c["title"], (c.get("fr") or {}).get("title")] for k, v in finder.configs.items() for c in v["corpora"]}
+    lines = []
+    for n, row in enumerate(rows, 2):
+        coll = which(row[roles["collection"]], coll_names) if roles["collection"] is not None else None
+        corpus = None
+        if roles["corpus"] is not None and row[roles["corpus"]]:
+            hit = which(row[roles["corpus"]], {k: v for k, v in corpus_names.items() if not coll or k[0] == coll})
+            corpus, coll = (hit[1], hit[0]) if isinstance(hit, tuple) else (hit, coll)
+        lines.append({"line": n, "identifier": row[roles["id"]], "collection": coll, "corpus": corpus,
+                      "data": {name: v for i, name in roles["data"] if (v := cell_value(row[i], kinds[name])) is not None}})
+    for coll in COLLECTIONS:   # read only what the lines still need
+        todo = lambda: [l for l in lines if l["identifier"] and l["collection"] in (None, coll) and not str(l["corpus"] or "").startswith("?")
+                        and not finder.find(l["identifier"], l["collection"], l["corpus"])[0]]
+        if todo():
+            named = {l["corpus"] for l in todo() if l["corpus"]}
+            finder.load(coll, None if any(not l["corpus"] for l in todo()) else named, enough=lambda: not todo())
+    for l in lines:
+        if not l["identifier"]:
+            l.update(status="no identifier", record=None)
+            continue
+        if str(l["collection"] or "").startswith("?") or str(l["corpus"] or "").startswith("?"):
+            l.update(status=f"unknown collection or corpus: {str(l['corpus'] or l['collection'])[1:]}", record=None)
+            continue
+        hits, by = finder.find(l["identifier"], l["collection"], l["corpus"])
+        if len(hits) == 1:
+            coll, cid, r = hits[0]
+            config = finder.configs[coll]
+            c = next(x for x in config["corpora"] if x["id"] == cid)
+            l.update(status="found" + ("" if by == "identifier" else f" (by its {by})"), collection=coll, corpus=cid, record=r,
+                     config=config, c=c, page=learn_page(config, c, r) if (r.get("m") or r.get("u")) else None)
+        else:
+            l.update(status=f"{len(hits)} records have this {by}: add a corpus column, or use the identifier its card shows" if hits else "not found",
+                     record=None)
+    return lines, kinds
+
+def staging(lines, kinds, ar=None, mine=None):
+    \"\"\"What each line will do in your Arvest, before anything is sent: add, update its Data, nothing; or why not.\"\"\"
+    out = []
+    for l in lines:
+        r, doc = l.get("record"), (mine or {}).get(l.get("page"))
+        if r is None:
+            action = "—"
+        elif doc is not None:
+            changed = {k: v for k, v in l["data"].items() if doc.data.get(k) != v}
+            action = "update Data: " + ", ".join(f"{k} {doc.data.get(k, '∅')!r} → {v!r}" for k, v in changed.items()) if changed else "nothing to change"
+        elif not (r.get("m") or r.get("v")):
+            action = "cannot be added: no image online"
+        else:
+            action = f"add, to {learn_folder(l['config'], l['c'])}" + (" (with your saved image)" if l.get("saved") else "")
+            if l["collection"] == "pictoria" and not l.get("saved"):
+                action = "add it from the list page (images of the Archives nationales are not fetched by programs), or save its image into SAVED"
+        l["action"] = action
+        out.append({"line": l["line"], "identifier": l["identifier"], "found": l["status"],
+                    "record": (r or {}).get("t", "")[:70], "corpus": l.get("corpus") or "", "will": action,
+                    **{k: (LIST_SEP.join(v) if isinstance(v, list) else v) for k, v in l["data"].items()}})
+    return pd.DataFrame(out).set_index("line").fillna("")
+'''
+
+nb = notebook(id="add-a-list", section="arvest", title="Add a list of records to Arvest",
+    lead="A CSV table, one record of Arvest Learn's collections per line (PictorIA, FSA / OWI, Café Müller) and your own values in the other columns: each record becomes a document of your Arvest in its corpus's folder, the values its Data; a record already there gets its Data updated.",
+    schema="upload", task="Add content", media="Any · Metadata", level="Beginner", minutes=10,
+    needs="An Arvest account; a CSV list of records (or Arvest Learn's examples)",
+    steps=["Your list", "Find its records", "Connect to Arvest", "See what will happen", "Into your Arvest", "Back in Arvest"])
+setup(nb, imports=LIST_CODE.replace("@RAW@", RAW))
+nb.step("Your list", f"""
+A CSV table (from a spreadsheet: *Save as CSV*; commas or semicolons), one record per line:
+
+| column | what it holds |
+|---|---|
+| `id` (or the first column) | the record's **identifier**, as its card on Arvest Learn shows it (`FRAN_IR_058572/d_1`, `2017877351`, `TelAviv1981`), or the name of one of its images as you saved it (`FRAN_0198_0002_L-medium.jpg`, `8a19084v.jpg`), or its page at the source; its call number or title also work when no other record has the same |
+| `collection`, `corpus` (optional) | where to look (`pictoria`, `fsa`, `avignon`; a corpus's id or title): needed only when an identifier is shared |
+| any other column | a **Data** value of that name: a number, a date (`1936-11-02`), text, or a list (`Paris \\| Lyon`); an empty cell leaves the value as it is |
+
+`LIST` names your file (in Colab, upload it first in the *Files* panel, or set `LIST = None` to choose it), or one of Arvest Learn's examples, whose values come from the records' own descriptions: `example:fsa-photographers`, `example:fsa-saved-images`, `example:pictoria-cadastre`, `example:pictoria-inventaires`, `example:pictoria-photos`, `example:cafe-muller`, `example:mixed`. The same lists work on the [list page]({SITE}/import.html), which shows what will happen before adding.
+""")
+nb.code('''
+LIST = "example:fsa-photographers"   # or "my_list.csv", or None (Colab's file picker)
+header, rows = read_list(LIST)
+print(f"{len(rows)} lines; columns: {', '.join(header)}")
+pd.DataFrame(rows, columns=header).head(10)
+''')
+nb.step("Find its records", "Each line's record, in Arvest Learn's collections (their descriptions are read from its site: the PictorIA ones, larger, only when a line is not found elsewhere). A line whose identifier is shared by several records, or found nowhere, is left out.")
+nb.code('''
+lines, kinds = find_records(header, rows)
+print("Data columns:", ", ".join(f"{k} ({v})" for k, v in kinds.items()) or "none")
+found = [l for l in lines if l["record"] is not None]
+print(f"👍 {len(found)} of {len(lines)} lines found")
+staging(lines, kinds)[["identifier", "found", "record", "corpus"]]
+''')
+connect_step(nb)
+nb.step("See what will happen", """
+Nothing is sent yet: the table says what each line will do. A record already in your Arvest (added from Arvest Learn, by a list or from its collection page) has its **Data** updated, old → new values shown; the others are **added**, each to its corpus's folder, with its description, as the collection pages add them.
+
+The Archives nationales ask programs not to fetch their images: a PictorIA record not yet in your Arvest is added here only from an image you saved from Arvest Learn (put the files in `SAVED`, or upload them when the cell asks), else from the [list page]({SITE}/import.html) in your browser. Records without an image online (films, some dossiers) cannot be added.
+""".replace("{SITE}", SITE))
+nb.code('''
+SAVED = "my_images"   # images you saved from Arvest Learn (PictorIA): FRAN_0198_0002_L-medium.jpg…
+if any(l["collection"] == "pictoria" for l in found):
+    os.makedirs(SAVED, exist_ok=True)
+    try:
+        from google.colab import files
+        print(f"Your saved PictorIA images, if any (Cancel if none):")
+        for name, data in files.upload().items():
+            open(os.path.join(SAVED, name), "wb").write(data)
+    except ImportError:
+        pass
+saved = {file_key(f): os.path.join(SAVED, f) for f in (os.listdir(SAVED) if os.path.isdir(SAVED) else [])}
+for l in found:
+    l["saved"] = next((saved[file_key(m)] for m in l["record"].get("m") or [] if file_key(m) in saved), None)
+
+mine = learn_documents(ar, wanted={l["page"]: l["record"]["t"] for l in found if l["page"]})
+plan = staging(lines, kinds, ar, mine)
+print(plan["will"].str.split(":").str[0].str.split(",").str[0].value_counts().to_string())
+plan
+''')
+nb.step("Into your Arvest", "Now the lines are sent, one at a time: Data written into the documents already there, the others added. Run it again after changing the list: the documents are found again, never added twice.")
+nb.code('''
+done = []
+for l in tqdm([l for l in found if not l["action"].startswith(("cannot", "add it from", "nothing"))], desc="Your Arvest"):
+    doc = mine.get(l["page"])
+    if doc is not None:
+        doc.set_data(l["data"], types={k: kinds[k] for k in l["data"] if kinds[k] != "text"})
+        if not doc._meta.get(PAGE_KEY):
+            doc.mark(PAGE_KEY, l["page"])   # found faster next time
+    else:
+        doc = add_record(ar, l["config"], l["c"], l["record"], data=l["data"], mark=MARK, path=l.get("saved"),
+                         types={k: kinds[k] for k in l["data"] if kinds[k] != "text"})
+        if doc is None:
+            print(f"⏭️ line {l['line']}: Arvest did not take it")
+            continue
+        mine[l["page"]] = doc
+    done.append(doc)
+print(f"👏 {len(done)} documents in your Arvest, with their Data")
+''')
+nb.step("Back in Arvest", "Your documents, in their corpora's folders: open one, its **Data** tab holds the list's values; on the Documents page, the values are columns and filters, and the graph view plots them.")
+nb.code('''
+show(done)
+for folder in sorted({d.folder for d in done}):
+    print("📁", folder)
+print("Your documents:", ar._servers["viewer"] + "/documents")
+''')
+cleanup_step(nb)
+next_md(nb, [("Edit titles, descriptions and data in a table", site_nb("edit-descriptions")), ("Build a project from your documents", site_nb("build-project"))])
 
 # ================================================================== workflows
 

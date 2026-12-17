@@ -39,6 +39,13 @@ title), numbered steps, *Back in Arvest*, *Clean up*.
   where something was read); only when none was updated do they save a chart, and the
   participant's uploaded images become documents only when no document shows them. AN images are
   never added by a program.
+- **Found again**: a document made from a collection's record keeps the record's page in its
+  own metadata (`arvest_learn_page`, written by the site and by `add_record()`), so a list or
+  an example adds it once and updates its Data after. Documents made before that key are
+  found by their manifest's homepage (`learn_documents()`: read only for those titled like a
+  wanted record). *Add a list of records* reads a CSV the way the site's list page does
+  (`LIST_CODE` mirrors `js/lists.js`: change both), stages what each line will do, then sends.
+  PictorIA records not yet in the account are added only from images the participant saved.
 - **Reading images** (PictorIA plans, inventories, cards): Kraken with the McCATMuS model
   (`HTR` block: `read_all()` keeps readings in `readings.json`; `find_terms()` matches words
   approximately; `annotate_found()` places them on the document's page, scaled). Each notebook

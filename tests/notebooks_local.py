@@ -140,6 +140,9 @@ def main(only):
         for r in exc["records"]:
             r["v"] = f"{pt.origin}/w/vid480"   # their page (homepage) stays theirs
         json.dump(exc, open(os.path.join(learn, "avignon", "corpus", "excerpts.json"), "w"))
+        for col, ids in (("fsa", {"fsa-color": len(fsa["records"])}), ("avignon", {"excerpts": len(exc["records"])})):   # the corpora copied
+            json.dump({k: {"records": n, "kb": 1} for k, n in ids.items()}, open(os.path.join(learn, col, "corpus", "index.json"), "w"))
+        os.symlink(ROOT / "data/collections/pictoria", os.path.join(learn, "pictoria"))   # read as it is (no image is fetched)
         base["ARVEST_LEARN_DATA"] = learn + "/"
         fsa_dir = os.path.join(learn, "fsa")
 
@@ -252,6 +255,16 @@ def main(only):
         card_image = next(r["m"][0] for r in pic("ecclesiastiques") if r.get("m") and "Périgueux" in (r.get("p") or [""])[0] and r.get("n"))
 
         local_data = {"LOCAL_DATA": str(ROOT / "data/collections/pictoria") + "/"}
+        # A list: one FSA photograph already in the account (no page key: found by its homepage), one
+        # to add, a PeerTube excerpt, the cadastre plan already there, a PictorIA photograph from its
+        # saved image, and a line that names nothing.
+        photo = next(r for r in pic("photos-idf") if r.get("m"))
+        lists = os.path.join(tmp, "lists")
+        os.makedirs(lists)
+        with open(os.path.join(lists, "test.csv"), "w", encoding="utf-8") as f:
+            f.write("id;corpus;group;year;subjects\n"
+                    f"{fsa['records'][0]['i']};;A;1941;Commuters | Buses\n{fsa['records'][1]['i']};;B;;\n"
+                    f"{exc['records'][0]['i']};;A;1985;\n{rec['a']}/{rec['i']};;C;1809;\n{photo['i']};photos-idf;D;;\nnothing-like-this;;E;;\n")
         plan = {
             "connect-and-explore": dict(env={"ARVEST_PICK": "seed rehearsal"}),
             "upload-media": dict(after=my_files),
@@ -286,6 +299,8 @@ def main(only):
                 "{'text': 'e le 3 mars 1852 a Sarlat', 'box': {'x': 20, 'y': 30, 'w': 200, 'h': 24}, 'conf': 0.9}, "
                 "{'text': 'Renseignements. tres bon pretre', 'box': {'x': 20, 'y': 80, 'w': 200, 'h': 24}, 'conf': 0.9}]} for p in paths}")]),
             "pictoria-photos-objects": dict(env=local_data, after=my_photos),
+            "add-a-list": dict(env={"ARVEST_LEARN_LISTS": lists + "/"}, edits=[('LIST = "example:fsa-photographers"', 'LIST = "example:test"')],
+                               after=saved("my_images", [photo["m"][0]])),
             "pictoria-films-descriptions": dict(env=local_data),
             "pictoria-lapie-places": dict(env=local_data, after=images_in("my_lapie")),
             "pictoria-emigres-similar": dict(env=local_data, after=images_in("my_emigres")),
@@ -332,6 +347,13 @@ def main(only):
                 and len(ar.get_manifest(cadastre_doc.id).annotations()) == 2
                 and not any(d.title.startswith("Plans cadastraux de Paris") for d in ar.get_documents()),
             "pictoria-photos-objects": lambda: True,
+            "add-a-list": lambda: (lambda had, plan, made: had.data == {**had.data, "group": "A", "year": 1941, "subjects": ["Commuters", "Buses"]}
+                and had._meta.get("arvest_learn_page") == fsa["records"][0]["u"] and had._meta.get("dimension_info", {}).get("subjects", {}).get("type") == "list"
+                and plan.data.get("group") == "C" and plan.data.get("year") == 1809
+                and sorted(d.data.get("group") for d in made) == ["A", "B", "D"]
+                and {d.folder for d in made} == {"FSA-OWI/Colour photographs (1939–1944)", "Café Müller/Two scenes across productions",
+                                                 "PictorIA/Photographies de la région parisienne (années 1930)"} or print({d.title: (d.folder, d.data) for d in made}))(
+                ar.get_manifest(seed[-1].id), ar.get_manifest(cadastre_doc.id), ar.marked("arvest_learn", "arvest-learn:add-a-list")["documents"]),
             "pictoria-iad-people": lambda: any(d.data.get("Mots retrouvés (part)") == 1.0 and len(d.annotations()) >= 2 for d in ar.get_documents()),
             "pictoria-ecclesiastiques-fields": lambda: any(d.data.get("Année de naissance (fiche)") == 1852 and "date de naissance" in d.data.get("À compléter (fiche)", [])
                                                            and len(d.annotations()) == 2 for d in ar.get_documents()),

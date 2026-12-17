@@ -361,6 +361,48 @@
    }
   },
   {
+   "id": "add-a-list",
+   "section": "arvest",
+   "title": "Add a list of records to Arvest",
+   "about": "A CSV table, one record of Arvest Learn's collections per line (PictorIA, FSA / OWI, Café Müller) and your own values in the other columns: each record becomes a document of your Arvest in its corpus's folder, the values its Data; a record already there gets its Data updated.",
+   "schema": "notebooks/schemas/upload.svg?v=6e1200f1",
+   "task": "Add content",
+   "media": "Any · Metadata",
+   "level": "Beginner",
+   "minutes": 10,
+   "needs": "An Arvest account; a CSV list of records (or Arvest Learn's examples)",
+   "steps": [
+    "Your list",
+    "Find its records",
+    "Connect to Arvest",
+    "See what will happen",
+    "Into your Arvest",
+    "Back in Arvest"
+   ],
+   "collection": null,
+   "corpus": null,
+   "path": "notebooks/arvest/add-a-list.ipynb",
+   "colab": "https://colab.research.google.com/github/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/add-a-list.ipynb",
+   "github": "https://github.com/ARVEST-APP/arvest-learn-platform/blob/main/notebooks/arvest/add-a-list.ipynb",
+   "credits": [],
+   "fr": {
+    "title": "Ajouter une liste de notices à Arvest",
+    "about": "Un tableau CSV, une notice des collections d'Arvest Learn par ligne (PictorIA, FSA / OWI, Café Müller) et vos propres valeurs dans les autres colonnes : chaque notice devient un document de votre Arvest dans le dossier de son corpus, les valeurs ses Données ; une notice déjà présente voit ses Données mises à jour.",
+    "steps": [
+     "Votre liste",
+     "Retrouver ses notices",
+     "Se connecter à Arvest",
+     "Voir ce qui va se passer",
+     "Dans votre Arvest",
+     "De retour dans Arvest"
+    ],
+    "task": "Ajouter des contenus",
+    "media": "Tous · Métadonnées",
+    "level": "Débutant",
+    "needs": "Un compte Arvest ; une liste de notices en CSV (ou les exemples d'Arvest Learn)"
+   }
+  },
+  {
    "id": "image-embeddings-projection",
    "section": "workflows",
    "title": "Lay out a collection of images by likeness",

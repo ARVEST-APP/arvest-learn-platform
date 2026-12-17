@@ -100,7 +100,13 @@ function api(method, url, body) {
             idCreator: 7, created_at: new Date().toISOString(), shared: false, thumbnailUrl: null });
         return [201, {}];
     }
-    if (p === "/link-manifest-group/manifest" && method === "PATCH") { arvest.patched.push(JSON.parse(body)); return [200, JSON.parse(body)]; }
+    if (p === "/link-manifest-group/manifest" && method === "PATCH") {
+        const b = JSON.parse(body);
+        arvest.patched.push(b);
+        const m = arvest.manifests.find((x) => x.id === b.id);
+        if (m && b.metadata) m.metadata = b.metadata;   // kept, as Arvest keeps it
+        return [200, b];
+    }
     if (p === "/link-manifest-group/manifest/updateJson") { arvest.json_written.push(JSON.parse(body)); return [200, {}]; }
     return [404, { message: "not mocked" }];
 }
@@ -252,7 +258,7 @@ try {
     check(await js(`document.querySelectorAll(".coll-card.soon").length === 0 && /478 documents/.test(document.querySelectorAll(".coll-card")[1].textContent) && /18 documents/.test(document.querySelectorAll(".coll-card")[2].textContent)`), "FSA (478 documents) and Avignon (Café Müller, 18) are built");
     await shot("0_collections");
     await send("Page.navigate", { url: PAGE + "notebooks.html" });
-    check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 8`), "the notebooks page has four tabs, the first (Arvest basics, 8) open");
+    check(await until(`document.querySelectorAll(".tab").length === 4 && document.querySelectorAll(".nb-card").length === 9`), "the notebooks page has four tabs, the first (Arvest basics, 9) open");
     check(await js(`[...document.querySelectorAll(".tab")].map((t) => t.firstChild.textContent).join("|") === "Arvest basics|Workflows|PictorIA exercises|FSA / OWI exercises"`), "one tab per kind");
     check(await js(`[...document.querySelectorAll(".nb-schema")].every((i) => i.src.includes("/notebooks/schemas/") && i.src.includes(".svg?v=") && i.src.split("?v=")[1].length === 8)`), "each card shows its diagram");
     await click("#tab-workflows");
@@ -535,6 +541,44 @@ try {
     check(await until(`(() => { const shown = [...document.querySelectorAll(".enc-item")].filter((x) => !x.hidden); return shown.length > 0 && shown.length < 15 && shown.every((x) => x.open); })()`), "its search keeps and opens the entries that match");
     await shot("23_encyclopedia");
 
+    // Add a list: an example, what each line will do (one photograph is already in the account), then sent
+    arvest.manifests.push({ id: 900, title: "Commuters, who have just come off the train, waiting for the bus to go home, Lowell, Mass.", hash: "h900", path: "m900.json",
+        origin: "create", idCreator: 7, created_at: new Date(0).toISOString(), shared: false,
+        metadata: { folder: "Mine", arvest_learn_page: "https://www.loc.gov/item/2017877351/", dimensions: { year: 1940, mine: "kept" } } });
+    await send("Page.navigate", { url: PAGE + "collections.html" });
+    await until(`document.querySelector('.nb-head a[href="import.html"]')`);
+    await click('.nb-head a[href="import.html"]');
+    check(await until(`location.pathname.endsWith("/import.html") && document.querySelectorAll(".imp-ex").length === 7`), "the collections page opens Add a list, which offers seven examples");
+    check(await js(`document.getElementById("step-stage").hidden`), "nothing is staged before a list is given");
+    await click(".imp-ex-btn");
+    check(await until(`document.querySelectorAll("#table tbody tr").length === 15 && !!document.querySelector(".imp-k.update")`, 8000), "an example: its 15 lines staged");
+    const made_before = arvest.made, patched_before = arvest.patched.length;
+    check(await js(`/14\\s*Add/.test(document.getElementById("summary").textContent) && /1\\s*Update/.test(document.getElementById("summary").textContent)`), "14 to add, 1 already in the account to update");
+    check(await js(`(() => { const r = document.querySelector("tr.imp-update"); return r && /1940\\s*→\\s*1941/.test(r.textContent) && /Jack Delano/.test(r.textContent); })()`), "the update shows its old → new values");
+    check(await js(`/subjects\\s· list/.test(document.getElementById("kinds").textContent) && /year\\s· number/.test(document.getElementById("kinds").textContent)`), "the Data columns and how they are read");
+    check(await js(`/to FSA-OWI\\/Colour photographs/.test(document.querySelector("tr.imp-add").textContent)`), "an added line says its folder");
+    check(arvest.made === made_before && arvest.patched.length === patched_before, "nothing sent while staging");
+    await shot("27_list_staged");
+    await click(".imp-k.update");
+    check(await until(`document.querySelectorAll("#table tbody tr").length === 1`), "a count shows its lines alone");
+    await click(".imp-k.update");
+    await js(`document.querySelector("#go .btn.create").id = "send-list"`);
+    check(await js(`document.getElementById("send-list").textContent === "Add 14 and update 1"`), "the button says what it will do");
+    await click("#send-list");
+    check(await until(`/Done/.test(document.getElementById("go").textContent)`, 60000), "sent, one at a time");
+    check(arvest.made === made_before + 14, `14 documents made (${arvest.made - made_before})`);
+    const mine = arvest.manifests.find((m) => m.id === 900).metadata;
+    check(mine.dimensions.year === 1941 && mine.dimensions.mine === "kept" && mine.folder === "Mine" && mine.dimensions.photographer === "Jack Delano"
+        && mine.dimension_info?.year?.type === "number", "the one there: its Data updated, its other values and folder kept");
+    const added = arvest.manifests.filter((m) => m.id > 100 && m.id < 900).slice(-14).map((m) => m.metadata ?? {});
+    check(added.every((m) => m.folder?.startsWith("FSA-OWI/") && /loc\.gov\/item/.test(m.arvest_learn_page) && typeof m.dimensions?.year === "number")
+        && added.some((m) => Array.isArray(m.dimensions?.subjects) && m.dimension_info?.subjects?.type === "list"), "the new ones: folder, record page and typed Data");
+    await shot("28_list_sent");
+    await js(`(() => { const p = document.getElementById("paste"); p.value = "id;corpus;note\\nd_1;cadastre;x\\nno-such-record;;y\\n2017877351;;z"; p.dispatchEvent(new Event("input")); })()`);
+    check(await until(`document.querySelectorAll("#table tbody tr").length === 3 && !!document.querySelector("tr.imp-ambiguous") && !!document.querySelector("tr.imp-missing") && !!document.querySelector("tr.imp-update")`, 30000),
+        "a pasted list: a shared id is ambiguous, an unknown one not found, a record sent before found again");
+    await shot("29_list_pasted");
+
     // In French: every page, nothing left in English (window.__i18n_missing), the switch back.
     const no_missing = async (what) => {
         const left = await js(`[...(window.__i18n_missing ?? [])]`);
@@ -592,6 +636,10 @@ try {
     await send("Page.navigate", { url: PAGE + "reference.html" });
     check(await until(`/Aide-mémoire/.test(document.body.innerText)`), "the quick reference in French");
     await no_missing("the quick reference");
+    await send("Page.navigate", { url: PAGE + "import.html?list=cafe-muller" });
+    check(await until(`document.querySelectorAll("#table tbody tr").length === 18 && /Ajouter/.test(document.getElementById("summary").textContent)`, 8000), "Add a list in French");
+    await no_missing("Add a list");
+    await shot("30_fr_list");
     await send("Page.navigate", { url: PAGE + "collection.html?c=fsa" });
     await until(`document.querySelectorAll(".card").length > 10`);
     await click('.lang button[lang="en"]');
@@ -615,7 +663,7 @@ try {
 
     // small screens: a phone and a tablet; nothing may be wider than the screen
         // WIDE=1: print what is wider than the screen
-    const small_pages = [["home", ""], ["collections", "collections.html"], ["notebooks", "notebooks.html"], ["collection", "collection.html?c=pictoria&corpus=photos-idf"],
+    const small_pages = [["home", ""], ["collections", "collections.html"], ["notebooks", "notebooks.html"], ["collection", "collection.html?c=pictoria&corpus=photos-idf"], ["list", "import.html?list=mixed"],
         ["guides", "guides.html"], ["iiif", "guide-iiif.html"], ["ecosystem", "guide-ecosystem.html"], ["encyclopedia", "encyclopedia.html"], ["reference", "reference.html"]];
     for (const [w, h, tag] of [[390, 844, "phone"], [768, 1024, "tablet"]]) {
         await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });

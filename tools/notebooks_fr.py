@@ -31,6 +31,7 @@ TERMS = {
     "Transcribe": "Transcrire",
     # media (a notebook's media are joined by " · ")
     "Any": "Tous",
+    "Any · Metadata": "Tous · Métadonnées",
     "IIIF manifests": "Manifestes IIIF",
     "Images": "Images",
     "Video": "Vidéo",
@@ -52,6 +53,7 @@ TERMS = {
     "An Arvest account ([arvest.app](https://arvest.app))": "Un compte Arvest ([arvest.app](https://arvest.app))",
     "An Arvest account with video documents whose video is a file (uploaded to Arvest, or a direct link)":
         "Un compte Arvest avec des documents vidéo dont la vidéo est un fichier (téléversé dans Arvest, ou un lien direct)",
+    "An Arvest account; a CSV list of records (or Arvest Learn's examples)": "Un compte Arvest ; une liste de notices en CSV (ou les exemples d'Arvest Learn)",
     "An Arvest account, addresses of IIIF manifests": "Un compte Arvest, des adresses de manifestes IIIF",
     "An Arvest account, addresses of online media you may use": "Un compte Arvest, des adresses de médias en ligne que vous avez le droit d'utiliser",
     "An Arvest account; images in your Arvest documents, or the example (FSA colour photographs)":
@@ -109,6 +111,11 @@ NOTEBOOKS = {
         "title": "Construire un projet par le code",
         "about": "Écrire un projet en JSON : vos documents disposés selon une règle (grille, frise chronologique, une colonne par dossier), des groupes, des liens, des notes et un objet Métadonnées ; l'envoyer dans Arvest, puis le relire et le modifier.",
         "steps": ["Se connecter à Arvest", "Choisir des documents", "Choisir une disposition", "Écrire le JSON du projet", "L'envoyer comme projet", "Le relire et le modifier"],
+    },
+    "add-a-list": {
+        "title": "Ajouter une liste de notices à Arvest",
+        "about": "Un tableau CSV, une notice des collections d'Arvest Learn par ligne (PictorIA, FSA / OWI, Café Müller) et vos propres valeurs dans les autres colonnes : chaque notice devient un document de votre Arvest dans le dossier de son corpus, les valeurs ses Données ; une notice déjà présente voit ses Données mises à jour.",
+        "steps": ["Votre liste", "Retrouver ses notices", "Se connecter à Arvest", "Voir ce qui va se passer", "Dans votre Arvest", "De retour dans Arvest"],
     },
     "annotations-table": {
         "title": "Des annotations vers et depuis un tableau",

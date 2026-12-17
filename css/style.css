@@ -596,6 +596,75 @@ kbd{font:600 11px var(--mono); border:1px solid var(--line2); border-bottom-widt
 .enc-item mark{background:var(--sel-strong); color:inherit}
 .enc-empty{color:var(--fg2); font-size:13px}
 
+/* Add a list (import.html): the list, what each line will do (the staging table), sending */
+body[data-page="import"] .landing-main{max-width:1240px}
+.imp-step{background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:16px 18px 18px; margin:0 0 16px}
+.imp-step h3{display:flex; align-items:center; gap:10px; margin:0 0 12px; font:italic 400 22px/1.2 var(--title)}
+.imp-n{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--on-accent);
+  font:600 12px/1 var(--mono); font-style:normal}
+.imp-lead{margin:-6px 0 10px}
+.imp-in{display:grid; grid-template-columns:minmax(220px,1fr) 2fr; gap:12px}
+.imp-drop{display:flex; flex-direction:column; justify-content:center; gap:6px; padding:16px; border:2px dashed var(--line2); border-radius:8px; cursor:pointer;
+  background:var(--bg3); text-align:center; min-height:120px}
+.imp-drop:hover,.imp-drop.over{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--bg3))}
+.imp-drop-main{font-weight:600}
+.imp-drop u{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:2px}
+#paste{width:100%; min-height:120px; resize:vertical; padding:8px 10px; font:12px/1.5 var(--mono); background:var(--bg2); color:var(--fg);
+  border:1px solid var(--line2); border-radius:var(--radius)}
+#paste:focus{outline:2px solid var(--accent2); outline-offset:-1px}
+.imp-examples{margin:14px 0 0; display:flex; flex-direction:column; gap:8px}
+.imp-ex-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px}
+.imp-ex{display:flex; align-items:stretch; border:1px solid var(--line2); border-radius:8px; background:var(--bg2); overflow:hidden}
+.imp-ex:hover{border-color:var(--accent)}
+.imp-ex-btn{all:unset; flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; padding:8px 10px; cursor:pointer; box-sizing:border-box}
+.imp-ex-btn:focus-visible{outline:2px solid var(--accent2); outline-offset:-2px}
+.imp-ex-btn b{font-weight:600; font-size:12.5px}
+.imp-ex-btn .muted{font-size:11.5px}
+.imp-ex-dl{display:flex; align-items:center; padding:0 12px; border-radius:0; border-left:1px solid var(--line); text-decoration:none; font-size:14px}
+.imp-help{margin:14px 0 0}
+.imp-help summary{cursor:pointer; color:var(--accent2); width:max-content}
+.imp-help summary:hover{color:var(--accent)}
+.imp-forms{border-collapse:collapse; margin:10px 0 6px; max-width:900px}
+.imp-forms th{text-align:left; vertical-align:top; padding:6px 14px 6px 0; white-space:nowrap; font-weight:600}
+.imp-forms td{padding:6px 0; line-height:1.5}
+.imp-forms tr + tr th,.imp-forms tr + tr td{border-top:1px solid var(--line)}
+.imp-step code,.imp-id code{font:inherit; font-size:12px; background:var(--bg3); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+.imp-reading{display:flex; align-items:center; gap:8px; margin:0 0 10px; color:var(--fg2)}
+.imp-summary{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px}
+.imp-total{font-weight:600; margin-right:4px}
+.imp-k.add{border-color:var(--ok)} .imp-k.update{border-color:var(--accent2)} .imp-k.warn{border-color:var(--danger)}
+.imp-kinds{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 12px; font-size:12px}
+.imp-table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); max-height:70vh}
+.imp-table .lrow{cursor:default}
+.imp-table td{vertical-align:top; padding-top:7px; padding-bottom:7px}
+.imp-table td.n{width:34px; text-align:right}
+.imp-id code{white-space:nowrap}
+.imp-rec{display:flex; gap:8px; align-items:flex-start; min-width:260px; max-width:440px}
+.imp-thumb{flex:none; width:44px; height:44px; border-radius:4px; background:var(--bg4); overflow:hidden; display:block}
+.imp-thumb img{width:100%; height:100%; object-fit:cover; display:block}
+.imp-title{color:var(--fg); text-decoration:none; font-weight:600}
+.imp-title:hover{color:var(--accent); text-decoration:underline}
+.imp-by{color:var(--accent2)}
+.imp-will-cell{min-width:170px; max-width:280px}
+.imp-will{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; border-radius:999px; padding:2px 9px; border:1px solid var(--line2); white-space:nowrap}
+.imp-will.add{color:var(--ok); border-color:var(--ok)}
+.imp-will.update{color:var(--accent2); border-color:var(--accent2)}
+.imp-will.same{color:var(--fg3)}
+.imp-will.warn{color:var(--danger); border-color:var(--danger)}
+.imp-will.busy{color:var(--accent); border-color:var(--accent)}
+.imp-will-cell > div{margin-top:4px; font-size:11.5px; line-height:1.4}
+.imp-res.ok{color:var(--ok)} .imp-res.err{color:var(--danger)}
+.imp-v{white-space:nowrap; max-width:260px; overflow:hidden; text-overflow:ellipsis}
+.imp-v.new b,.imp-v.new{color:var(--fg)}
+.imp-v.changed{background:color-mix(in srgb, var(--accent2) 10%, var(--bg2))}
+.imp-v.changed b{color:var(--accent2)}
+.imp-missing td,.imp-ambiguous td,.imp-empty td,.imp-badplace td,.imp-noimage td{background:color-mix(in srgb, var(--danger) 5%, var(--bg2))}
+.imp-twice td,.imp-same td,.imp-later td{color:var(--fg2)}
+.imp-plan{margin:6px 0 14px; padding-left:20px; line-height:1.6}
+.imp-progress{display:flex; align-items:center; gap:8px}
+#go progress{width:100%; max-width:480px; accent-color:var(--accent)}
+.nb-head .btn{flex:none}
+@media (max-width:760px){ .imp-in{grid-template-columns:1fr} .imp-step{padding:14px 12px} .imp-forms th{white-space:normal} }
 /* ---------------------------------------------------------------- small screens */
 .rail-btn, .rail-done, .rail-back{display:none}
 @media (max-width:900px){

@@ -19,6 +19,16 @@ says where its documents come from and on which terms they may be used (its ⓘ 
   source's site (a site that does not allow it opens the image instead, or is left out of a
   selection). Each collection is described in
   [docs/collections/](docs/collections/).
+- **Add a list** (`import.html`, from the Collections page): a CSV table of records, one per
+  line (the identifier a record's card shows, a saved image's file name, or its page), with
+  values of one's own in the other columns. The page finds each line's record, then shows
+  what each will do in the account before anything is sent: add a document (in its corpus's
+  folder, as the collection page adds it), update the Data of the one already there (old →
+  new), nothing, or why not (not found, shared by several records, no image online). Values
+  go into Arvest's Data typed (numbers, ISO dates, lists written `a | b`); an empty cell
+  leaves a value as it is. Examples, their values taken from the records' own descriptions,
+  are in `data/lists/` (`tools/make_lists.py`); the notebook *Add a list of records to
+  Arvest* does the same from Python.
 - **Notebooks** (`notebooks.html`): Python notebooks for Google Colab, nothing to install. The
   basics of the Arvest API, machine-learning workflows on your own documents, and exercises
   on the collections. They also run on your own computer (`tools/setup_notebooks_env.sh`).
@@ -40,6 +50,8 @@ A static site: plain HTML, CSS and JavaScript modules, no build step for the pag
 |---|---|
 | `index.html`, `collections.html`, `notebooks.html`, `js/landing.js` | the home page and the two overview pages (`data/platform.json`, `notebooks/catalogue.json`) |
 | `collection.html`, `js/app.js`, `js/catalogue.js` | a collection: search, filters, grid and list, adding to Arvest, downloading images |
+| `js/records.js` | a record as an Arvest document (images, pages, folder, description): shared by the collection and list pages |
+| `import.html`, `js/import.js`, `js/lists.js` | Add a list: reading the CSV, finding the records, the staging table, sending |
 | `js/account.js`, `js/arvest.js` | the login card and the calls to the Arvest API |
 | `js/dialog.js` | Arvest's own dialogs (the page never uses the browser's) |
 | `guides.html`, `encyclopedia.html`, `js/guides.js` | the Guides hub (challenges from `data/guides/challenges.json`) and the encyclopedia (`data/guides/encyclopedia.json`) |
@@ -67,12 +79,13 @@ python3 -I tools/build_fsa.py            # see docs/collections/fsa.md
 python3 -I tools/build_avignon.py        # see docs/collections/avignon.md
 python3 -I tools/notebook_schemas.py     # the notebooks' animated diagrams
 python3 -I tools/make_notebooks.py       # the notebooks and notebooks/catalogue.json
+python3 -I tools/make_lists.py           # the example lists (data/lists/), after rebuilding a collection
 ```
 
 ### Checks
 
 ```bash
-node --test tests/                                     # search, filters, counts, sorting
+node --test tests/                                     # search, filters, counts, sorting; reading lists
 python3 -I tests/test_build.py                         # reading the sources
 node --experimental-websocket tests/browser/check.mjs  # the pages in a headless Chrome
 .venv/bin/python tests/notebooks_local.py              # the notebooks, against a local Arvest (docs/notebooks.md)

@@ -55,6 +55,29 @@ function path_in_url(path) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** The key, in a document's own metadata, of the page of the record it was made from. */
+export const PAGE_KEY = "arvest_learn_page";
+
+/** A document's free metadata field as an object (Arvest may give it as a JSON string, or nothing). */
+export function meta_of(m) {
+    let meta = m?.metadata;
+    if (typeof meta === "string") { try { meta = JSON.parse(meta); } catch (e) { meta = {}; } }
+    return { ...(meta && typeof meta === "object" && !Array.isArray(meta) ? meta : {}) };
+}
+
+/** Its Data (Arvest's Data tab) with `values` merged in, as arvestapi's set_data() writes them:
+ *  `dimensions` {name: value}, and `dimension_info` {name: {type}} for the kinds given. */
+export function with_data(meta, values, types = {}) {
+    const out = { dimensions: { ...(meta.dimensions && typeof meta.dimensions === "object" ? meta.dimensions : {}), ...values } };
+    const kinds = Object.entries(types ?? {}).filter(([k]) => k in values);
+    if (kinds.length) {
+        const info = { ...(meta.dimension_info && typeof meta.dimension_info === "object" ? meta.dimension_info : {}) };
+        for (const [k, type] of kinds) info[k] = { ...(info[k] ?? {}), type };
+        out.dimension_info = info;
+    }
+    return out;
+}
+
 export class Arvest {
     constructor(target = arvest_target(), storage = globalThis.sessionStorage) {
         this.target = target;
@@ -151,13 +174,49 @@ export class Arvest {
         return this._json("/link-manifest-group/manifests", {}, t("Arvest's list of documents"));
     }
 
+    /** The account's own documents (not those shared with it): Arvest's list. */
+    async own_documents() {
+        return (await this._manifests()).filter((m) => !m.shared && String(m.idCreator) === String(this.profile.id));
+    }
+
+    /** A document's IIIF manifest (its JSON, where Arvest keeps it). */
+    async manifest_json(m) {
+        const url = m.origin === "upload" || m.origin === "create" || !m.url
+            ? `${this.target.resources}/${m.hash}/${path_in_url(m.path)}` : m.url;
+        const response = await fetch(url, { cache: "no-cache" }).catch(() => null);
+        return response?.ok ? response.json().catch(() => null) : null;
+    }
+
+    /**
+     * Merges values into a document's Data (and any other keys of its own metadata, `extra`),
+     * after a pause like the one between two documents. Its folder and the rest are kept.
+     * @returns {Promise<object>} its metadata as saved
+     */
+    set_data(m, values, types = {}, extra = {}) {
+        const run = this.queue.then(async () => {
+            const metadata = meta_of(m);
+            Object.assign(metadata, with_data(metadata, values, types), extra);
+            const saved = await this._fetch("/link-manifest-group/manifest", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: m.id, metadata }),
+            });
+            if (!saved.ok) throw new ArvestError("http", t("Arvest did not save its Data ({n}).", { n: saved.status }));
+            m.metadata = metadata;
+            return metadata;
+        });
+        this.queue = run.catch(() => {}).then(() => sleep(PAUSE_MS / 4));
+        return run;
+    }
+
     /**
      * Makes one Arvest document, waiting for any being made before (Arvest does not say which
      * document it made: it is found as the account's own newest one that was not there before).
      *
      * @param {{ title: string, description: string, images: string[], video?: string, thumbnail: string,
      *           metadata: [string, string][], homepage?: string, attribution?: string,
-     *           folder?: string }} doc   folder: a path in the account's Documents ("PictorIA/Plans…": collection/corpus)
+     *           folder?: string, data?: object, types?: object }} doc   folder: a path in the account's Documents
+     *           ("PictorIA/Plans…": collection/corpus); data, types: its Data values and their kinds (set_data)
      * @param {(step: string) => void} [on_step]
      * @returns {Promise<{ id, title, url }>}
      */
@@ -202,10 +261,11 @@ export class Arvest {
         on_step(doc.folder ? t("Writing its title, description and folder…") : t("Writing its title and description…"));
         // The folder is the document's own: metadata.folder, as Arvest's Documents page keeps it
         // (arvest-playground docs/folders.md). Whatever else its metadata holds is kept.
-        let metadata = made.metadata;
-        if (typeof metadata === "string") { try { metadata = JSON.parse(metadata); } catch (e) { metadata = {}; } }
-        metadata = { ...(metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {}) };
+        const metadata = meta_of(made);
         if (doc.folder) metadata.folder = norm_folder(doc.folder);
+        // The record's page: how this document is found again (a list adding it twice updates it).
+        if (doc.homepage) metadata[PAGE_KEY] = doc.homepage;
+        if (doc.data && Object.keys(doc.data).length) Object.assign(metadata, with_data(metadata, doc.data, doc.types));
         const saved = await this._fetch("/link-manifest-group/manifest", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -240,6 +300,7 @@ export class Arvest {
             if (e.kind === "expired") throw e;
             notes.push(t("its archival description could not be written"));
         }
-        return { id: made.id, title, url: `${this.target.app}/documents`, notes, cut: doc.images.length - images.length };
+        return { id: made.id, title, url: `${this.target.app}/documents`, notes, cut: doc.images.length - images.length,
+            manifest: { ...made, title, metadata } };
     }
 }
