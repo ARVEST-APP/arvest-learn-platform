@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a list · Arvest Learn</title>
+<meta name="description" content="Add a list of records to your Arvest account, with values of your own.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem("arvest-learn-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="js/dialog.js"></script>
+<script type="module" src="js/import.js"></script>
+</head>
+<body class="landing" data-page="import">
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="favicon.svg" alt="">
+    <h1>Arvest Learn</h1>
+  </a>
+  <span class="crumb">/ Add a list</span>
+  <nav class="topnav">
+    <a href="collections.html">Collections</a>
+    <a href="notebooks.html">Notebooks</a>
+    <a href="guides.html">Guides</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="account" id="account"></div>
+</header>
+<main class="landing-main">
+  <div class="nb-head">
+    <h2 class="page-title">Add a list to Arvest</h2>
+    <p>A table of records from the collections, one per line, with values of your own in the other columns. See what will happen to each line, then send them: each record becomes a document of your Arvest in its corpus's folder, your values its Data; a record already there has its Data updated.</p>
+  </div>
+
+  <section class="imp-step" id="step-list" aria-labelledby="h-list">
+    <h3 id="h-list"><span class="imp-n">1</span>Your list</h3>
+    <div class="imp-in">
+      <label class="imp-drop" id="drop">
+        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+        <span class="imp-drop-main">Drop a CSV file here, or <u>choose one</u></span>
+        <span class="muted">From a spreadsheet: Save as CSV (commas or semicolons). The first line names the columns.</span>
+      </label>
+      <textarea id="paste" spellcheck="false" aria-label="The list, as CSV" placeholder="id,year,group
+2017877351,1941,A
+FRAN_0198_0002_L-medium.jpg,1809,B"></textarea>
+    </div>
+    <div class="imp-examples">
+      <span class="muted">Or try an example, its values taken from the records' own descriptions:</span>
+      <div class="imp-ex-list" id="examples"></div>
+    </div>
+    <details class="imp-help">
+      <summary>How a line is read</summary>
+      <table class="imp-forms">
+        <tr><th>id <span class="muted">(or the first column)</span></th><td data-i18n-html>The record's <b>identifier</b>, as its card in a collection shows it (<code>FRAN_IR_058572/d_1</code>, <code>2017877351</code>, <code>TelAviv1981</code>); or the name of one of its images as you saved it (<code>FRAN_0198_0002_L-medium.jpg</code>, <code>8a19084v.jpg</code>); or its page at the source. Its call number or its title also work, when no other record has the same.</td></tr>
+        <tr><th>collection, corpus <span class="muted">(optional)</span></th><td data-i18n-html>Where to look: <code>pictoria</code>, <code>fsa</code>, <code>avignon</code>, or a corpus's id or title. Needed only when several records share an identifier.</td></tr>
+        <tr><th>every other column</th><td data-i18n-html>A <b>Data</b> value of that name, as Arvest's Data tab shows it: a number, a date (<code>1936-11-02</code>), text, or a list (<code>Paris | Lyon</code>). An empty cell leaves the value as it is.</td></tr>
+      </table>
+      <p class="muted" data-i18n-html>The same lists work in a notebook: <a href="notebooks.html#add-a-list">Add a list of records to Arvest</a>.</p>
+    </details>
+  </section>
+
+  <section class="imp-step" id="step-stage" aria-labelledby="h-stage" hidden>
+    <h3 id="h-stage"><span class="imp-n">2</span>What will happen</h3>
+    <p class="muted imp-lead">Nothing is sent yet. Each line, its record, and what it will do in your Arvest.</p>
+    <div class="imp-reading" id="reading" role="status" hidden></div>
+    <div class="imp-summary" id="summary"></div>
+    <div class="imp-kinds" id="kinds"></div>
+    <div class="list-wrap imp-table-wrap"><table class="list imp-table" id="table"></table></div>
+  </section>
+
+  <section class="imp-step" id="step-go" aria-labelledby="h-go" hidden>
+    <h3 id="h-go"><span class="imp-n">3</span>Into your Arvest</h3>
+    <div id="go"></div>
+  </section>
+
+  <footer class="landing-foot" data-i18n-html>Made with <a href="https://arvest.app" target="_blank" rel="noopener">Arvest</a>. Images are read from the collections' own sites, in your browser; each collection says on which terms its documents may be used.</footer>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

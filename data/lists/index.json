@@ -1,0 +1,137 @@
+[
+ {
+  "id": "fsa-photographers",
+  "file": "data/lists/fsa-photographers.csv",
+  "lines": 15,
+  "columns": [
+   "id",
+   "photographer",
+   "year",
+   "state",
+   "city",
+   "subjects"
+  ],
+  "collection": "fsa",
+  "title": "FSA / OWI: photographers, years and places",
+  "about": "15 photographs named by their Library of Congress number, with their photographer, year, state, city and subjects (a list).",
+  "fr": {
+   "title": "FSA / OWI : photographes, années et lieux",
+   "about": "15 photographies désignées par leur numéro à la Bibliothèque du Congrès, avec leur photographe, année, État, ville et sujets (une liste)."
+  }
+ },
+ {
+  "id": "fsa-saved-images",
+  "file": "data/lists/fsa-saved-images.csv",
+  "lines": 6,
+  "columns": [
+   "file",
+   "year",
+   "subject",
+   "note"
+  ],
+  "collection": "fsa",
+  "title": "FSA / OWI: images you saved",
+  "about": "6 of Dorothea Lange's photographs named by the files saved from the collection page (8b31…v.jpg), with a subject and a note of one's own (empty cells leave a value as it is).",
+  "fr": {
+   "title": "FSA / OWI : des images enregistrées",
+   "about": "6 photographies de Dorothea Lange désignées par les fichiers enregistrés depuis la page de la collection (8b31…v.jpg), avec un sujet et une note à soi (une cellule vide laisse la valeur telle quelle)."
+  }
+ },
+ {
+  "id": "pictoria-cadastre",
+  "file": "data/lists/pictoria-cadastre.csv",
+  "lines": 8,
+  "columns": [
+   "fichier",
+   "rue",
+   "arrondissement ancien",
+   "arrondissement actuel",
+   "propriétaire",
+   "année"
+  ],
+  "collection": "pictoria",
+  "title": "PictorIA: cadastre plans, by their saved images",
+  "about": "8 plans named by the image files saved from the collection page, with street, old and new arrondissement, owner and year, from the finding aid.",
+  "fr": {
+   "title": "PictorIA : plans cadastraux, par leurs images enregistrées",
+   "about": "8 plans désignés par les fichiers d'image enregistrés depuis la page de la collection, avec rue, arrondissement ancien et actuel, propriétaire et année, d'après l'instrument de recherche."
+  }
+ },
+ {
+  "id": "pictoria-inventaires",
+  "file": "data/lists/pictoria-inventaires.csv",
+  "lines": 6,
+  "columns": [
+   "id",
+   "défunt",
+   "notaire",
+   "date",
+   "étude"
+  ],
+  "collection": "pictoria",
+  "title": "PictorIA: 1751 inventories, by their identifiers",
+  "about": "6 inventories named by the identifier their card shows (finding aid/id), with the deceased, the notary, the date (an ISO date: a date in Arvest) and the notary's study.",
+  "fr": {
+   "title": "PictorIA : inventaires de 1751, par leurs identifiants",
+   "about": "6 inventaires désignés par l'identifiant de leur fiche (instrument de recherche/id), avec le défunt, le notaire, la date (une date ISO : une date dans Arvest) et l'étude."
+  }
+ },
+ {
+  "id": "pictoria-photos",
+  "file": "data/lists/pictoria-photos.csv",
+  "lines": 6,
+  "columns": [
+   "id",
+   "corpus",
+   "commune",
+   "département",
+   "photographe",
+   "année"
+  ],
+  "collection": "pictoria",
+  "title": "PictorIA: photographs, with a corpus column",
+  "about": "6 photographs of Île-de-France named by their record's id, with a corpus column (ids such as photo_60 could repeat in other corpora), commune, département, photographer and year.",
+  "fr": {
+   "title": "PictorIA : photographies, avec une colonne corpus",
+   "about": "6 photographies d'Île-de-France désignées par l'id de leur notice, avec une colonne corpus (un id comme photo_60 pourrait se répéter ailleurs), commune, département, photographe et année."
+  }
+ },
+ {
+  "id": "cafe-muller",
+  "file": "data/lists/cafe-muller.csv",
+  "lines": 18,
+  "columns": [
+   "id",
+   "kind",
+   "year",
+   "place",
+   "scene",
+   "pages"
+  ],
+  "collection": "avignon",
+  "title": "Café Müller: excerpts, recordings and programmes",
+  "about": "Every record of the collection (videos on PeerTube and YouTube, scanned programmes) with its kind, year, place, scene and number of pages.",
+  "fr": {
+   "title": "Café Müller : extraits, captations et programmes",
+   "about": "Toutes les notices de la collection (vidéos sur PeerTube et YouTube, programmes numérisés) avec leur genre, année, lieu, scène et nombre de pages."
+  }
+ },
+ {
+  "id": "mixed",
+  "file": "data/lists/mixed.csv",
+  "lines": 6,
+  "columns": [
+   "id",
+   "collection",
+   "group",
+   "year"
+  ],
+  "collection": null,
+  "title": "Three collections in one list",
+  "about": "Two records of each collection, with a collection column and a value of one's own: the workshop group that will study them.",
+  "fr": {
+   "title": "Trois collections dans une liste",
+   "about": "Deux notices de chaque collection, avec une colonne collection et une valeur à soi : le groupe d'atelier qui les étudiera."
+  }
+ }
+]

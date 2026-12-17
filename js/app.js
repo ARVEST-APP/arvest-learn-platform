@@ -4,6 +4,7 @@
 // menus and tips are drawn here too.
 import { Catalogue, FACETS, SORTERS, fold } from "./catalogue.js";
 import { ArvestError, MAX_IMAGES, clip } from "./arvest.js";
+import { Collection, absolute, video_site, record_id } from "./records.js";
 import { account, arvest, toast } from "./account.js";
 import { t, loc } from "./i18n.js";
 
@@ -64,80 +65,18 @@ const folds = { corpora: true, filters: false };   // open on load: the corpora,
 const added = new Map();     // record key -> Arvest document id (this visit)
 let adding = null;           // { keys, done, step } while documents are being made
 
-const corpus_of = (id) => config.corpora.find((c) => c.id === id);
+// The collection's records as Arvest documents (records.js): addresses, pages, folders.
+let coll = null;   // a Collection, once corpora.json is read
+const corpus_of = (id) => coll.corpus_of(id);
 /** A corpus's title as shown (in the page's language); its folder in Arvest keeps `c.title`. */
 const ctitle = (c) => loc(c, "title");
-
-// ------------------------------------------------------------------ the pages of a dossier
-// Most records list their images. Some link only the first one (corpora.json `pages`), and the
-// next ones are found by asking for them, one at a time, as a reader turning pages would:
-//   "page-number"  ET001_0449_01P001_L -> …P002_L, …P003_L (the 1751 inventories)
-//   "sequence"     FRAN_0451_000008_L -> …000009_L…, never past the next dossier's first (`b`)
-// A page that does not load ends the dossier. What is known is kept for the visit.
-const PAGE_GAP_MS = 120;
-const pages_known = new Map();   // record key -> { count, ended }
-
-function paged(r) {
-    return !!(r.m?.length === 1 && corpus_of(r.k)?.pages);
-}
-
-/** The name of image `n` (0 = the first) of record `r`, or null past its end. */
-function nth_image(r, n) {
-    if (n < r.m.length) return r.m[n];
-    const mode = corpus_of(r.k)?.pages;
-    if (!mode || r.m.length !== 1) return null;
-    if (r.b != null && n >= r.b) return null;
-    const first = r.m[0];
-    const m = mode === "page-number" ? first.match(/^(.*P)(\d+)(_L)$/) : first.match(/^(.*_)(\d+)(_L)$/);
-    if (!m) return null;
-    const next = String(Number(m[2]) + n).padStart(m[2].length, "0");
-    return m[1] + next + m[3];
-}
-
-function known(r) {
-    if (!paged(r)) return { count: r.m?.length ?? 0, ended: true };
-    return pages_known.get(r.key) ?? { count: 1, ended: r.b === 1 };
-}
-
-/** Loads one image in the browser: true when it is there. */
-function image_exists(url) {
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(img.naturalWidth > 0);
-        img.onerror = () => resolve(false);
-        img.src = url;
-    });
-}
-
-/** The images of a record, its following pages found one at a time (at most `max`). */
-async function all_images(r, max, on_count = () => {}) {
-    if (!paged(r)) return r.m.slice(0, max).map((name) => image_url(name, r.k));
-    let k = known(r);
-    const urls = [];
-    for (let n = 0; n < max; n++) {
-        const name = nth_image(r, n);
-        if (!name) { k = { count: n, ended: true }; break; }
-        if (n >= k.count) {
-            if (k.ended) break;
-            if (n > 0) await new Promise((res) => setTimeout(res, PAGE_GAP_MS));
-            if (!(await image_exists(image_url(name, r.k)))) { k = { count: n, ended: true }; break; }
-            k = { count: n + 1, ended: false };
-        }
-        urls.push(image_url(name, r.k));
-        on_count(urls.length);
-    }
-    pages_known.set(r.key, k);
-    return urls;
-}
-// Address templates: a corpus's own, else its collection's.
-const tpl = (k, key) => corpus_of(k)?.[key] ?? config[key];
-const image_url = (name, k) => (/^https?:/.test(name) ? name : (k ? tpl(k, "image_url") : config.image_url).replace("{name}", name));
-// Records made from image ranges (Lapie) have no notice of their own: their image stands for it.
-/** Where a video record plays (YouTube, PeerTube): the name of the site. */
-const video_site = (r) => (/youtu\.?be/.test(r.v) ? "YouTube" : "PeerTube");
-/** An address Arvest's server can read: images served by this site are given in full. */
-const absolute = (url) => new URL(url, location.href).href;
-const record_url = (r) => (r.u ? r.u : r.a ? tpl(r.k, "record_url").replace("{ir}", r.a).replace("{id}", r.i) : image_url(r.m[0], r.k));
+// A dossier's pages (records.js): those linking only their first image are turned like a reader would.
+const paged = (r) => coll.paged(r);
+const nth_image = (r, n) => coll.nth_image(r, n);
+const known = (r) => coll.known(r);
+const all_images = (r, max, on_count) => coll.all_images(r, max, on_count);
+const image_url = (name, k) => coll.image_url(name, k);
+const record_url = (r) => coll.record_url(r);
 // ------------------------------------------------------------------ quick download
 
 /** The file's own name, from the end of its address. */
@@ -695,7 +634,7 @@ function draw_detail() {
         img.addEventListener("error", () => {
             if (paged(r) && state.image > 0 && state.open === r.key) {
                 // The page asked for is not there: the dossier ends before it.
-                pages_known.set(r.key, { count: state.image, ended: true });
+                coll.pages_known.set(r.key, { count: state.image, ended: true });
                 state.image -= 1;
                 draw_detail();
                 return;
@@ -703,7 +642,7 @@ function draw_detail() {
             img.replaceWith(h("span", { class: "muted" }, t("Image unavailable")));
         });
         img.addEventListener("load", () => {
-            if (paged(r) && state.image >= known(r).count) pages_known.set(r.key, { count: state.image + 1, ended: !nth_image(r, state.image + 1) });
+            if (paged(r) && state.image >= known(r).count) coll.pages_known.set(r.key, { count: state.image + 1, ended: !nth_image(r, state.image + 1) });
             draw_viewer_nav();
         });
         viewer.append(img);
@@ -737,6 +676,7 @@ function draw_detail() {
             viewer,
             r.p?.length ? h("div", { class: "crumbs" }, ...r.p.map((p) => h("span", {}, p))) : null,
             h("dl", { class: "fields" },
+                ...field(t("Identifier"), h("span", { "data-tip": t("Give it in a list to add or update this document (Add a list to Arvest)") }, record_id(r))),
                 ...field(t("Call number"), r.c),
                 ...field(t("Date"), r.d),
                 ...field(t("Corpus"), ctitle(c)),
@@ -791,32 +731,8 @@ function draw_selbar() {
         h("button", { type: "button", class: "btn create", disabled: !!adding, onclick: () => add_records([...state.picked]) }, t("Add {n} to Arvest", { n: nf.format(n) })));
 }
 
-// Where added documents go in the account's Documents: one folder per corpus, inside one for
-// the hackathon. A "/" in a corpus's title would make a subfolder: it becomes a dash.
-const corpus_folder = (c) => `${config.folder ?? config.name}/${c.title.replace(/\//g, "-")}`;
-
-async function arvest_document(r, on_step) {
-    const c = corpus_of(r.k);
-    // A video record: Arvest's server makes the video document from its YouTube or PeerTube address.
-    const images = r.v ? [] : (await all_images(r, MAX_IMAGES, (n) => paged(r) && on_step(t("Finding its pages on the site of {src}: {n}…", { src: loc(config, "source"), n })))).map(absolute);
-    const aid_title = r.a ? c.irs.find((i) => i.id === r.a)?.title ?? r.a : "";
-    return {
-        title: r.t,
-        description: [r.c, r.d, c.title].filter(Boolean).join(" · "),
-        images,
-        video: r.v ?? null,
-        thumbnail: r.v ? absolute(r.tn ?? r.m[0]) : images[0],
-        homepage: record_url(r),
-        folder: corpus_folder(c),
-        attribution: c.attribution ?? config.attribution,
-        metadata: [
-            ["Cote", r.c], ["Date", r.d], ["Corpus", c.title],
-            ["Instrument de recherche", r.a ? `${aid_title} (${r.a})` : ""], ["Classement", r.p?.join(" › ")],
-            ["Lieux", r.g?.join(" ; ")], ["Personnes", r.h?.join(" ; ")], ["Sujets", r.s?.join(" ; ")],
-            ["Note", r.n], ["Notice", record_url(r)], ["Source", config.source_note], ["Droits", c.rights],
-        ],
-    };
-}
+const corpus_folder = (c) => coll.folder(c);
+const arvest_document = (r, on_step) => coll.document(r, on_step);
 
 async function add_records(keys) {
     if (adding) return;
@@ -971,6 +887,7 @@ async function start() {
     acct = account($("account"), { busy: () => adding, on_change: () => { draw_detail(); draw_selbar(); }, restore: false });
     try {
         config = await (await fetch(`${BASE}corpora.json`)).json();
+        coll = new Collection(COLLECTION, config);
         built = await fetch(`${BASE}corpus/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     } catch (e) {
         $("results").replaceChildren(h("div", { class: "empty" }, h("h2", {}, t("The corpora could not be read")), h("p", {}, t("Reload the page."))));
